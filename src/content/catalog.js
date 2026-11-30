@@ -58,7 +58,7 @@ const projects = [
     url: 'https://solascriptura.ro/centre', platforms: ['Web'], keywords: 'librării centre locale cărți program adresă'
   },
   {
-    id: 'adventist-romania', title: 'Adventist România', categories: ['comunicare'], cover: 'comunicare', preview: 'adventist-romania-site', previewAlt: 'Pagina oficială a Bisericii Adventiste din România', domain: 'adventist.ro',
+    id: 'adventist-romania', title: 'Uniunea Adventistă', categories: ['comunicare'], cover: 'comunicare', preview: 'adventist-romania-site', previewAlt: 'Pagina oficială a Bisericii Adventiste din România', domain: 'adventist.ro',
     summary: 'Citește știrile Bisericii Adventiste din România și găsește resursele sau departamentul de care ai nevoie.',
     detail: 'Website-ul Bisericii Adventiste de Ziua a Șaptea din România publică știri, declarații și prezentări ale convingerilor adventiste. Meniul de organizare te conduce la departamente, iar pagina de contact te pune în legătură cu Uniunea.',
     guideTitle: 'Cum găsești informația dorită',
@@ -76,7 +76,30 @@ const projects = [
       instagram: 'https://www.instagram.com/adventist.ro/',
       youtube: 'https://www.youtube.com/@adventistromania'
     },
-    url: 'https://adventist.ro/', platforms: ['Web'], keywords: 'uniune conferințe organizare știri convingeri comunicate departamente'
+    url: 'https://adventist.ro/', platforms: ['Web'], keywords: 'Adventist România uniune conferințe organizare știri convingeri comunicate departamente'
+  },
+  {
+    id: 'blogul-presedintelui', title: 'Blogul președintelui', categories: ['comunicare'],
+    coverImage: 'blogul-presedintelui-cover.webp', preview: 'blogul-presedintelui-site',
+    previewAlt: 'Pagina de întâmpinare a blogului pastorului Aurel Neațu', domain: 'presedinte.adventist.ro',
+    summary: 'Citește mesajele pastorului Aurel Neațu și urmărește activitatea sa ca președinte al Uniunii Adventiste.',
+    detail: 'Pe blogul său, pastorul Aurel Neațu le scrie comunităților adventiste din România. Găsești aici mesaje adresate bisericilor, comunicate și însemnări despre vizitele și întâlnirile sale.',
+    guideTitle: 'Cum găsești un mesaj sau o vizită',
+    steps: [
+      { title: 'Alege un mesaj', text: 'Deschide „Mesajele președintelui” și selectează data care te interesează pentru a citi mesajul integral.' },
+      { title: 'Consultă agenda', text: 'În „Din Agendă” poți alege un interval de date pentru a găsi o vizită sau o întâlnire.' }
+    ],
+    links: [
+      { label: 'Mesajele președintelui', url: 'https://presedinte.adventist.ro/mesaje/' },
+      { label: 'Agenda președintelui', url: 'https://presedinte.adventist.ro/agenda/' },
+      { label: 'Comunicate', url: 'https://presedinte.adventist.ro/comunicate/' }
+    ],
+    social: {
+      facebook: 'https://www.facebook.com/aurel.neatu.169',
+      instagram: 'https://www.instagram.com/aurel_neatu/',
+      youtube: 'https://www.youtube.com/playlist?list=PLsiMD_MMtLkKjuWYbWerXv2WaCy33ydhC'
+    },
+    url: 'https://presedinte.adventist.ro/', platforms: ['Web'], keywords: 'președinte Aurel Neațu pastor mesaje agendă vizite comunicate'
   },
   {
     id: 'resurse-pentru-slujire', title: 'Newsletter Resurse pentru slujire', categories: ['comunicare'], cover: 'comunicare', preview: 'resurse-pentru-slujire-site', previewAlt: 'Ediția 515 a newsletterului Resurse pentru slujire', domain: 'advent.ist/515',

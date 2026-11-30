@@ -55,6 +55,22 @@
     ],
     "previewAlt": "The Adventist Church in Romania website"
   },
+  "blogul-presedintelui": {
+    "summary": "Read Pastor Aurel Neațu’s messages and follow his work as president of the Romanian Adventist Union.",
+    "detail": "Pastor Aurel Neațu writes to Adventist congregations across Romania. His Romanian-language blog brings together messages to churches, public statements and diary entries about his visits and meetings.",
+    "guideTitle": "Find a message or a church visit",
+    "steps": [
+      {
+        "title": "Choose a message",
+        "text": "Open “Mesajele președintelui” and select a date to read the full message."
+      },
+      {
+        "title": "Browse the diary",
+        "text": "Open “Din Agendă” and choose a date range to find a visit or meeting."
+      }
+    ],
+    "previewAlt": "Welcome page of Pastor Aurel Neațu’s blog"
+  },
   "resurse-pentru-slujire": {
     "summary": "Read the Romanian Union newsletter for Sabbath resources, announcements and church news.",
     "detail": "Resurse pentru slujire brings together materials for pastors and local congregations. The link opens issue 515, dated 20 November 2026, in your browser.",
