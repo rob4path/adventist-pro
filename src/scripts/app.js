@@ -51,6 +51,9 @@ const signalBars = [12,21,32,19,35,57,40,24,45,70,48,32,67,83,60,46,73,92,65,47,
 const waveform = '<div class="waveform">' + signalBars.map(height => '<i style="height:' + height + '%"></i>').join('') + '</div>';
 
 function coverArt(project) {
+  if (project.coverImage) {
+    return '<div class="card-cover" aria-hidden="true">' + asset(project.coverImage, 'project-cover-image') + '</div>';
+  }
   let content;
   switch (project.cover) {
     case 'daruri':

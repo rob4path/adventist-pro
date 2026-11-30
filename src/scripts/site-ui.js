@@ -1,4 +1,6 @@
 const paths = {
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5"/>',
   facebook: '<path fill="currentColor" stroke="none" d="M14.3 22v-8.8h3l.5-3.5h-3.5V7.5c0-1 .3-1.7 1.8-1.7H18V2.6a22 22 0 0 0-2.8-.2c-2.8 0-4.7 1.7-4.7 4.8v2.5H7.4v3.5h3.1V22z"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.5" r="1.1" fill="currentColor" stroke="none"/>',
   youtube: '<path d="M21.3 7.4a2.5 2.5 0 0 0-1.8-1.8C17.9 5.1 14.9 5 12 5s-5.9.1-7.5.6a2.5 2.5 0 0 0-1.8 1.8C2.2 8.9 2.2 10.7 2.2 12s0 3.1.5 4.6a2.5 2.5 0 0 0 1.8 1.8c1.6.5 4.6.6 7.5.6s5.9-.1 7.5-.6a2.5 2.5 0 0 0 1.8-1.8c.5-1.5.5-3.3.5-4.6s0-3.1-.5-4.6Z"/><path fill="currentColor" stroke="none" d="M10 8.7v6.6l5.6-3.3z"/>',
@@ -22,7 +24,7 @@ const paths = {
   android: '<path d="M4 15.5a8 8 0 0 1 16 0H4ZM7 7 5 4m12 3 2-3"/><path d="M8.5 12.5h.3m6.4 0h.3" stroke-width="2"/>',
   apple: '<path fill="currentColor" stroke="none" d="M15.8 1.5c.2 1.4-.4 2.8-1.2 3.7-.9 1.1-2.2 1.8-3.6 1.7-.2-1.2.5-2.8 1.3-3.7.9-1 2.3-1.7 3.5-1.7Zm3.8 15.1c-.4 1.1-.8 2-1.5 3.1-.9 1.3-2.1 2.9-3.7 2.8-1.4 0-1.8-.9-3.6-.9-1.7 0-2.2.9-3.6.9-1.5.1-2.7-1.4-3.6-2.8-2.5-3.9-2.9-8.6-1.3-11C3.5 7 5.2 6 6.9 6c1.4 0 2.3.9 3.5.9 1.2 0 2-.9 3.8-1 1.5 0 3.1.8 4.2 2.2-3.6 2.1-3 6.7 1.2 8.5Z" transform="translate(1 0)"/>'
 };
-const platformIcon = { Web: 'globe', Android: 'android', iOS: 'apple' };
+const platformIcon = { Web: 'globe', Android: 'android', iOS: 'apple', Email: 'mail' };
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths[name] + '</svg>';
 document.querySelectorAll('[data-icon]').forEach(slot => { slot.innerHTML = icon(slot.dataset.icon); });
 

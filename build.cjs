@@ -13,7 +13,7 @@ const identity = home.split('<!-- shared-identity:start -->')[1].split('<!-- sha
 const footer = home.slice(home.indexOf('  <footer>'), home.indexOf('</body>'))
   .replace('Despre proiect', 'Despre catalog');
 const categoryById = new Map(categories.map(category => [category.id, category]));
-const platformIcons = { Web: 'globe', Android: 'android', iOS: 'apple' };
+const platformIcons = { Web: 'globe', Android: 'android', iOS: 'apple', Email: 'mail' };
 
 function html(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -41,20 +41,40 @@ function linksPanel(project) {
   ).join('');
   const sections = [
     ['Linkuri utile', resources],
-    ['Aplicația mobilă', stores],
+    ['Aplicația mobilă', project.url && stores],
     ['Rețele sociale', social]
   ].filter(([, rows]) => rows)
     .map(([heading, rows]) => '<section><h2>' + heading + '</h2>' + rows + '</section>');
   return sections.length ? '<aside class="links-panel" aria-label="Resurse oficiale">' + sections.join('\n') + '</aside>' : '';
 }
 
+function primaryLink(label, url, icon) {
+  return `<a class="dark-button" href="${html(url)}" target="_blank" rel="noopener noreferrer"><span data-icon="${icon}"></span>${html(label)}</a>`;
+}
+
+function mainLinks(project) {
+  if (project.platforms.includes('Email')) return primaryLink('Citește ediția', project.url, 'mail');
+  if (project.url) return primaryLink('Website', project.url, 'globe');
+  return Object.entries(project.stores).map(([platform, url]) =>
+    primaryLink(platform === 'Android' ? 'Google Play' : 'App Store', url, platformIcons[platform])
+  ).join(' ');
+}
+
 function projectPreview(project) {
+  if (!project.url) {
+    const screen = project.mobileScreenshots?.[0];
+    const art = `<img src="assets/projects/${html(project.coverImage)}" alt="${html(project.previewAlt)}" width="1000" height="500" fetchpriority="high">`;
+    const content = screen
+      ? `<a href="assets/projects/${html(screen.file)}" aria-label="Deschide captura din aplicația ${html(project.title)}">${art}</a>`
+      : art;
+    return `<figure class="project-visual app-cover">${content}</figure>`;
+  }
   const frame = `<div class="preview-frame">
               <div class="preview-toolbar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${html(project.domain)}</span></div>
               <img src="assets/projects/${html(project.preview)}.webp" alt="${html(project.previewAlt)}" fetchpriority="high">
             </div>`;
   const screen = project.mobileScreenshots?.[0];
-  const classes = 'project-visual visual-' + html(project.cover);
+  const classes = 'project-visual visual-' + html(project.cover || project.categories[0]);
   if (!screen) return `<figure class="${classes}">
             ${frame}
           </figure>`;
@@ -94,8 +114,8 @@ function projectPage(project) {
   <meta property="og:title" content="${title} · adventist.pro">
   <meta property="og:description" content="${html(project.summary)}">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="${origin}/assets/projects/${project.preview}.webp">
-  <meta property="og:image:alt" content="${html(project.previewAlt)}">
+  <meta property="og:image" content="${origin}/assets/projects/${html(project.coverImage || project.preview + '.webp')}">
+  <meta property="og:image:alt" content="${html(project.coverImage ? 'Copertă pentru ' + project.title : project.previewAlt)}">
   <link rel="canonical" href="${origin}/${route}">
   <link rel="icon" href="assets/semn.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/dm-sans-latin.woff2" type="font/woff2" crossorigin>
@@ -119,7 +139,7 @@ function projectPage(project) {
             <p class="intro-text">${html(project.detail)}</p>
             <div class="platform-list" aria-label="Platforme disponibile">${platforms}</div>
             <div class="project-actions">
-              <a class="dark-button" href="${html(project.url)}" target="_blank" rel="noopener noreferrer"><span data-icon="globe"></span>Website</a>
+              ${mainLinks(project)}
               <button class="copy-link" type="button" id="copy-link" hidden><span data-icon="link"></span>Copiază link</button>
             </div>
             <label class="share-fallback" hidden>Adresa paginii<input type="url" readonly></label>

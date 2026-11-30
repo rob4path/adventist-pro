@@ -35,6 +35,8 @@ Deschide [catalogul local](http://127.0.0.1:8000/). După ce editezi sursele, ru
 2. Alege un `id` unic, cu litere mici și cratime, și păstrează-l după publicare. Acesta devine adresa `/proiecte/<id>/` și identifică proiectul în lista „Salvate”. Alege identificatorii de categorie din lista `categories`.
 3. Completează `summary` pentru card și `detail`, `guideTitle` și `steps` pentru pagina de prezentare. Verifică adresa oficială din `url`, platformele disponibile și, pentru aplicații, linkurile din `stores`.
 4. Adaugă imaginile în [src/assets/projects/](src/assets/projects/). Pentru captura site-ului, `preview: 'bible-site'` indică fișierul `bible-site.webp`, iar `previewAlt` descrie imaginea. În `mobileScreenshots`, fiecare captură are numele complet al fișierului, dimensiunile, eticheta și textul alternativ. Prima captură apare peste imaginea site-ului pe pagina proiectului.
+   Pentru o copertă compusă, setează `coverImage` la numele complet al imaginii WebP. Aceasta apare în catalog și la distribuirea paginii. Pentru aplicații exclusiv mobile, urmează exemplul `speranta-plus`: folosește `stores` și platformele Android/iOS, iar pagina va afișa cele două butoane de instalare. Pentru un newsletter, platforma `Email` folosește adresa ediției din `url`.
+
 5. Regenerează site-ul. Caută proiectul în catalogul local, deschide pagina lui și verifică imaginile și linkurile.
 
 ### Alege aplicația promovată

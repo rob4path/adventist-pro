@@ -14,8 +14,8 @@ const categories = [
   { id: 'muzica', name: 'Muzică', icon: 'music' },
   { id: 'studiu', name: 'Studiu Biblic', icon: 'book' },
   { id: 'carti', name: 'Publicații', icon: 'library' },
-  { id: 'servicii', name: 'Servicii divine', icon: 'church' },
-  { id: 'media', name: 'Media', icon: 'radio' }
+  { id: 'media', name: 'Media', icon: 'radio' },
+  { id: 'tineri', name: 'Tineri și Copii', icon: 'people' }
 ];
 
 const sperantaStores = {
@@ -44,6 +44,18 @@ const projects = [
       { label: 'Propunere de program', url: 'https://all.things.new/#programul' }
     ],
     url: 'https://all.things.new/', platforms: ['Web'], keywords: 'OneVoice27 misiune pentru toți lansare program filme descărcări'
+  },
+  {
+    id: 'librarii-sola-scriptura', title: 'Librării Sola Scriptura', categories: ['misiune'],
+    coverImage: 'sola-cover.webp', preview: 'sola-site', previewAlt: 'Lista centrelor locale Sola Scriptura', domain: 'solascriptura.ro',
+    summary: 'Găsește adresa și programul unei librării Sola Scriptura din apropiere.',
+    detail: 'Directorul centrelor locale te ajută să pregătești o vizită la librărie. Fiecare centru are o fișă unde poți consulta informațiile de contact și programul afișat.',
+    guideTitle: 'Găsește o librărie',
+    steps: [
+      { title: 'Alege localitatea', text: 'Caută în lista centrelor locale orașul în care vrei să mergi.' },
+      { title: 'Deschide fișa centrului', text: 'Verifică adresa și programul. Folosește datele de contact afișate dacă ai o întrebare pentru librar.' }
+    ],
+    url: 'https://solascriptura.ro/centre', platforms: ['Web'], keywords: 'librării centre locale cărți program adresă'
   },
   {
     id: 'adventist-romania', title: 'Adventist România', categories: ['comunicare'], cover: 'comunicare', preview: 'adventist-romania-site', previewAlt: 'Pagina oficială a Bisericii Adventiste din România', domain: 'adventist.ro',
@@ -78,7 +90,7 @@ const projects = [
     links: [
       { label: 'Despre newsletter', url: 'https://adventist.pro/newsletter-resurse-pentru-slujire/' }
     ],
-    url: 'https://advent.ist/515', platforms: ['Web'], keywords: 'newsletter buletin informativ sabat anunțuri slujire resurse pentru pastori'
+    url: 'https://advent.ist/515', platforms: ['Email'], keywords: 'newsletter buletin informativ sabat anunțuri slujire resurse pentru pastori'
   },
   {
     id: 'zecimi-si-daruri', title: 'Zecimi și Daruri', categories: ['daruri'], cover: 'daruri', preview: 'daruri-site', previewAlt: 'Prezentarea oficială Zecimi și Daruri', domain: 'zecimisidaruri.ro',
@@ -120,7 +132,20 @@ const projects = [
     url: 'https://adra.ro/', platforms: ['Web'], keywords: 'ajutor umanitar voluntariat donații dezvoltare educație urgențe'
   },
   {
-    id: 'imnuri', title: 'Imnuri Creștine', categories: ['muzica', 'servicii'], cover: 'imnuri', preview: 'imnuri-site', previewAlt: 'Colecțiile de imnuri din MyBible', domain: 'mybible.eu/ro/hymns',
+    id: 'ispravnicie', title: 'Isprăvnicie', categories: ['daruri'],
+    coverImage: 'ispravnicie-cover.webp', preview: 'ispravnicie-site', previewAlt: 'Pagina Departamentului Administrarea Creștină a Vieții', domain: 'ispravnicie.ro',
+    summary: 'Explorează prelegeri, seminare și lecturi despre generozitate și administrarea resurselor.',
+    detail: 'Departamentul Administrarea Creștină a Vieții publică materiale pentru studiul personal și pentru biserica locală. Colecția include predici, cărți și comentarii pentru momentul zecimilor și darurilor.',
+    guideTitle: 'Pregătește un moment de dăruire',
+    steps: [
+      { title: 'Alege tipul de resursă', text: 'Deschide secțiunea Resurse și alege între comentarii, seminare, predici și cărți.' },
+      { title: 'Consultă materialul', text: 'Selectează titlul potrivit și folosește fișierul oferit pentru pregătirea întâlnirii.' }
+    ],
+    links: [{ label: 'Resurse pentru biserică', url: 'https://ispravnicie.ro/resurse/' }],
+    url: 'https://ispravnicie.ro', platforms: ['Web'], keywords: 'isprăvnicie administrare generozitate seminare dăruire'
+  },
+  {
+    id: 'imnuri', title: 'Imnuri Creștine', categories: ['muzica'], cover: 'imnuri', preview: 'imnuri-site', previewAlt: 'Colecțiile de imnuri din MyBible', domain: 'mybible.eu/ro/hymns',
     summary: 'Găsește imnul potrivit și proiectează versurile pentru cântarea din biserică.',
     detail: "Colecțiile de imnuri din MyBible te ajută să pregătești cântările pentru Sabat. Poți citi versurile de pe telefon sau le poți proiecta pentru întreaga biserică.",
     guideTitle: "Cum pregătești o cântare",
@@ -237,6 +262,19 @@ const projects = [
     url: 'https://semneletimpului.ro/', platforms: ['Web'], keywords: 'revistă articole analize opinie religie societate cultură spiritualitate'
   },
   {
+    id: 'speranta-plus', title: 'Speranța+', categories: ['media'],
+    coverImage: 'speranta-plus-cover.webp', preview: 'speranta-plus-cover', previewAlt: 'Sigla Speranța+ alături de ecranul principal al aplicației',
+    mobileScreenshots: [sperantaHome],
+    summary: 'Urmărește Speranța TV și ascultă radioul creștin din aceeași aplicație.',
+    detail: 'Speranța+ adună transmisiuni în direct, emisiuni, podcasturi și resurse de studiu biblic. Poți trece de la un program TV la unul audio direct de pe telefon.',
+    guideTitle: 'Cum urmărești un program',
+    steps: [
+      { title: 'Instalează Speranța+', text: 'Alege Google Play pentru Android sau App Store pentru iPhone.' },
+      { title: 'Alege ce vrei să urmărești', text: 'Deschide transmisia TV sau radio de pe ecranul principal. Pentru audiție la alegere, explorează emisiunile și podcasturile.' }
+    ],
+    stores: sperantaStores, platforms: ['Android', 'iOS'], keywords: 'speranța plus radio FM televiziune live podcast'
+  },
+  {
     id: 'radio-vocea-sperantei', title: 'Radio Vocea Speranței', categories: ['media'], cover: 'muzica', preview: 'rvs-site', previewAlt: 'Pagina principală Radio Vocea Speranței', domain: 'rvs.ro',
     mobileScreenshots: [
       { file: 'speranta-fm-live.webp', width: 480, height: 1039, label: 'Radio în direct', alt: 'Emisiunea Speranța FM în direct, cu butonul de redare din aplicația Speranța+' },
@@ -285,6 +323,61 @@ const projects = [
       youtube: 'https://www.youtube.com/@SperantaTVOficial'
     },
     stores: sperantaStores, url: 'https://www.sperantatv.ro/', platforms: ['Web', 'Android', 'iOS'], keywords: 'televiziune video live programe emisiuni speranta plus'
+  },
+  {
+    id: 'hope-discovery', title: 'Hope Discovery', categories: ['media'],
+    coverImage: 'discovery-cover.webp', preview: 'discovery-site', previewAlt: 'Proiecte video prezentate de Hope Discovery', domain: 'hopediscovery.ro',
+    summary: 'Descoperă producții video creștine și poveștile din spatele proiectelor Hope Discovery.',
+    detail: 'Hope Discovery își prezintă filmele și proiectele în lucru, de la ideea inițială la imagini din producție. Secțiunea video oferă un punct de plecare pentru a le cunoaște.',
+    guideTitle: 'Explorează producțiile',
+    steps: [
+      { title: 'Deschide un proiect', text: 'În secțiunea Proiecte, alege o producție și citește prezentarea ei.' },
+      { title: 'Urmărește materialele video', text: 'Mergi la Video pentru a vedea materialele publicate de echipă.' }
+    ],
+    links: [{ label: 'Proiectele Hope Discovery', url: 'https://hopediscovery.ro/#proiecte' }],
+    url: 'https://hopediscovery.ro/', platforms: ['Web'], keywords: 'filme producție animație video'
+  },
+  {
+    id: 'hope-play', title: 'Hope Play', categories: ['media'],
+    coverImage: 'play-cover.webp', preview: 'play-site', previewAlt: 'Prima pagină a platformei video Hope Play', domain: 'hopeplay.ro',
+    summary: 'Urmărește online filme, documentare și programe pentru copii cu teme creștine.',
+    detail: 'Hope Play este platforma gratuită de streaming a Trustului Media Speranța. Reunește producții din mai multe țări, inclusiv scurtmetraje și povești pentru întreaga familie.',
+    guideTitle: 'Alege ceva de vizionat',
+    steps: [
+      { title: 'Explorează catalogul video', text: 'Intră pe prima pagină și răsfoiește titlurile disponibile.' },
+      { title: 'Pornește vizionarea', text: 'Deschide titlul care te interesează și folosește opțiunea de redare.' }
+    ],
+    links: [{ label: 'Despre Hope Play', url: 'https://hopeplay.ro/despre-noi' }],
+    url: 'https://hopeplay.ro/', platforms: ['Web'], keywords: 'hopeplay streaming filme documentare scurtmetraje familie'
+  },
+  {
+    id: 'tineret-si-slujirea-copiilor', title: 'Tineret și Slujirea Copiilor', categories: ['tineri'],
+    coverImage: 'tin-cover.webp', preview: 'tin-site', previewAlt: 'Programe și evenimente de pe Tin.ro', domain: 'tin.ro',
+    summary: 'Găsește programe și evenimente pentru copii, adolescenți și studenți.',
+    detail: 'Tin.ro reunește inițiative precum Licurici, Exploratori, Companioni și AMiCUS. Poți porni de la programul potrivit vârstei sau poți consulta evenimentele anunțate.',
+    guideTitle: 'Găsește o activitate',
+    steps: [
+      { title: 'Alege programul', text: 'Deschide meniul Alege program și selectează grupa care te interesează.' },
+      { title: 'Consultă evenimentele', text: 'Intră la Evenimente și deschide fișa unei activități pentru detaliile publicate de organizatori.' }
+    ],
+    url: 'https://tin.ro', platforms: ['Web'], keywords: 'TIN licurici exploratori companioni AMiCUS tineret copii'
+  },
+  {
+    id: 'copiii-regelui', title: 'Copiii Regelui', categories: ['tineri'],
+    coverImage: 'copiii-cover.webp', preview: 'copiii-cover', previewAlt: 'Coroana colorată și o captură din aplicația Copiii Regelui',
+    mobileScreenshots: [{ file: 'copiii-regelui-app.webp', width: 221, height: 480, label: 'Activități zilnice', alt: 'Prezentarea activităților zilnice în aplicația Copiii Regelui' }],
+    summary: 'Descoperă împreună cu cei mici activități zilnice pentru credință, minte, trup și relații.',
+    detail: 'Aplicația organizează ziua în patru direcții, reprezentate printr-o coroană. Copiii pot citi din Biblie, se pot ruga și pot urmări activitățile în care au grijă de ei și de ceilalți.',
+    guideTitle: 'Începe o zi împreună cu copilul',
+    steps: [
+      { title: 'Deschide aplicația', text: 'Instalează Copiii Regelui din magazinul telefonului și explorează cele patru direcții ale coroanei.' },
+      { title: 'Alegeți o activitate', text: 'Începeți cu un verset sau cu o activitate din ziua respectivă. Reveniți în aplicație pentru a urmări progresul.' }
+    ],
+    stores: {
+      Android: 'https://play.google.com/store/apps/details?id=ro.adventist.copiiiregelui',
+      iOS: 'https://apps.apple.com/ro/app/copiii-regelui/id1667155182'
+    },
+    platforms: ['Android', 'iOS'], keywords: 'copii regelui coroană activități familie rugăciune'
   }
 ];
 
