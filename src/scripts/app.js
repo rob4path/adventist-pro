@@ -76,6 +76,9 @@ function coverArt(project) {
 
 function card(project) {
   const isSaved = saved.has(project.id);
+  const website = project.platforms.includes('Web') && project.url
+    ? `<a class="card-domain" href="${project.url}" target="_blank" rel="noopener noreferrer">${new URL(project.url).hostname}</a>`
+    : '';
   return `<article class="card">
     ${coverArt(project)}
     <div class="card-body">
@@ -84,6 +87,7 @@ function card(project) {
       </div>
       <h3 class="card-title"><a class="card-open" href="proiecte/${project.id}/">${project.title}</a></h3>
       <p>${project.summary}</p>
+      ${website}
       <div class="card-meta">${platformList(project)}<div class="card-social">${socialLinks(project)}</div></div>
     </div>
   </article>`;

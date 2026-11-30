@@ -429,6 +429,19 @@ h2:focus{outline:0}
 .card-open:focus-visible{outline:0}
 .card:has(.card-open:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
 .card-body p{color:var(--copy);font-size:1rem;line-height:1.6;margin:0 0 .95rem}
+.card-domain {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: auto 0 .65rem;
+  color: var(--primary);
+  font-size: .875rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.card-domain:hover, .card-domain:focus-visible { text-decoration: underline; text-underline-offset: .18em; }
+.card-domain + .card-meta { margin-top: 0; }
 .platform-list{gap:.75rem;flex-wrap:wrap}
 .card-meta {
   --social-target: 2rem;
