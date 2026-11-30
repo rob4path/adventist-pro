@@ -120,7 +120,7 @@ function projectPage(project) {
   <meta property="og:image" content="${origin}/assets/projects/${html(project.coverImage || project.preview + '.webp')}">
   <meta property="og:image:alt" content="${html(project.coverImage ? 'Copertă pentru ' + project.title : project.previewAlt)}">
   <link rel="canonical" href="${origin}/${route}">
-  <link rel="icon" href="assets/semn.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/semn.svg?v=polar" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/dm-sans-latin.woff2" type="font/woff2" crossorigin>
   <script src="language.js"></script>
   <script src="theme.js"></script>
@@ -204,7 +204,7 @@ function languagePage(markup, route, lang) {
       .replaceAll('Deschide captura din aplicația ', 'Open app screenshot: ')
       .replaceAll('content="Copertă pentru ', 'content="Project cover: ')
       .replace('content="ro_RO"', 'content="en_GB"')
-      .replace('assets/catalog-preview.jpg?v=2', 'assets/catalog-preview-en.jpg')
+      .replace('assets/catalog-preview.jpg', 'assets/catalog-preview-en.jpg')
       .replaceAll('content="' + origin + '/"', 'content="' + origin + '/en/"')
       .replace(' aria-current="true">RO', '>RO')
       .replace('aria-label="English">EN', 'aria-label="English" aria-current="true">EN')

@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="a" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#138b95"/><stop offset="1" stop-color="#035762"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#a)"/><g fill="white"><path d="M9 25.3 18.1 9.7h5.6L14.6 25.3z"/><path d="m18.2 25.3 7.3-12.4 3 5.1-4.3 7.3z"/><path d="m26.2 25.3 3.5-5.9 3.4 5.9z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 90 90" width="90" height="90" role="img" aria-labelledby="title">
+  <title id="title">adventist.pro · Polar</title>
+  <style>
+    :root { --globe: #135f58; --nodes: #ac6429; }
+    @media (prefers-color-scheme: dark) {
+      :root { --globe: #a5e5cf; --nodes: #ffd092; }
+    }
+    /* Use the small-size drawing in the site header, footer and browser tab. */
+    @media (max-width: 36px) {
+      .grid { stroke-width: 3.9; }
+      .rim { stroke-width: 4.8; }
+      .parallel { stroke-width: 4; }
+      .rear { display: none; }
+      .nodes circle { r: 4.5px; }
+      .nodes .pole { r: 4.8px; }
+      .gaps circle { r: 5.85px; }
+      .gaps .pole { r: 6.15px; }
+    }
+  </style>
+  <defs>
+    <mask id="gaps" class="gaps" maskUnits="userSpaceOnUse" x="5" y="5" width="90" height="90">
+      <rect x="5" y="5" width="90" height="90" fill="white"/>
+      <circle cx="38.525" cy="74.641" r="5.7"/>
+      <circle cx="62.288" cy="37.940" r="5.7"/>
+      <circle class="pole" cx="40.454" cy="23.773" r="6.1"/>
+    </mask>
+  </defs>
+  <g class="grid" mask="url(#gaps)" fill="none" stroke="var(--globe)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <circle class="rim" cx="50" cy="50" r="38.8" stroke-width="3.8"/>
+    <path d="M48.745 88.78 C45.133 88.663 41.788 84.655 39.414 77.6 C37.04 70.545 35.822 60.993 36.016 50.954 C36.21 40.914 37.801 31.171 40.454 23.773"/>
+    <path d="M79.055 75.715 C81.943 72.452 81.924 66.834 79.002 59.997 C76.08 53.161 70.473 45.617 63.317 38.891 C56.16 32.166 47.988 26.762 40.454 23.773"/>
+    <path class="rear" d="M44.594 11.579 C42.437 11.882 40.946 16.273 40.454 23.773"/>
+    <path class="parallel" d="M11.661 55.966 C12.859 63.659 18.621 69.776 27.465 72.74 C36.309 75.704 47.37 75.227 57.8 71.431 C68.23 67.634 77.011 60.89 81.88 52.935 C86.749 44.979 87.232 36.59 83.204 29.926"/>
+    <path class="parallel" d="M36.748 13.59 C28.202 16.7 21.458 22.741 19.056 29.438 C16.655 36.134 18.96 42.468 25.104 46.054 C31.248 49.64 40.298 49.933 48.843 46.822 C57.389 43.712 64.133 37.671 66.535 30.974 C68.936 24.278 66.631 17.944 60.487 14.358 C54.343 10.772 45.294 10.479 36.748 13.59"/>
+  </g>
+  <g class="nodes" fill="var(--nodes)">
+    <circle cx="38.525" cy="74.641" r="3.9"/>
+    <circle cx="62.288" cy="37.940" r="3.9"/>
+    <circle class="pole" cx="40.454" cy="23.773" r="4.3"/>
+  </g>
+</svg>
