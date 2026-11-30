@@ -209,7 +209,7 @@ function languagePage(markup, route, lang) {
       .replace(' aria-current="true">RO', '>RO')
       .replace('aria-label="English">EN', 'aria-label="English" aria-current="true">EN')
       .replace(/(src|href)="(assets\/[^"]+|[\w-]+\.(?:css|js))"/g, (match, attr, file) =>
-        file === 'catalog.js' ? match : attr + '="/' + file + '"')
+        ['catalog.js', 'app.js'].includes(file) ? match : attr + '="/' + file + '"')
       .replace('<script src="/language.js">', '<script src="strings.js"></script>\n  <script src="/language.js">');
   }
   const canonical = english ? en : ro;
@@ -220,6 +220,25 @@ function languagePage(markup, route, lang) {
   <link rel="alternate" hreflang="ro" href="${origin}${ro}">
   <link rel="alternate" hreflang="en" href="${origin}${en}">
   <link rel="alternate" hreflang="x-default" href="${origin}${ro}">`);
+}
+
+function writeCatalogApp(directory, locale) {
+  const vocabulary = require('./src/content/search/' + locale + '.json');
+  for (const project of projects) {
+    for (const field of ['aliases', 'primary', 'terms']) {
+      const entries = vocabulary[project.id]?.[field];
+      if (!Array.isArray(entries) || !entries.length ||
+          !entries.every(entry => typeof entry === 'string' && entry.trim())) {
+        throw new Error(`Missing search ${field} for ${project.id} (${locale})`);
+      }
+    }
+  }
+  const scripts = ['search.js', 'app.js'].map(name =>
+    fs.readFileSync(path.join(source, 'scripts', name), 'utf8')
+  );
+  fs.writeFileSync(path.join(directory, 'app.js'), [
+    'const searchTerms = ' + JSON.stringify(vocabulary) + ';', ...scripts
+  ].join('\n'));
 }
 
 function build(output) {
@@ -240,9 +259,12 @@ function build(output) {
   fs.cpSync(path.join(source, 'assets'), path.join(output, 'assets'), { recursive: true });
   // Keep the existing public URLs as contributors organize source files by role.
   fs.copyFileSync(path.join(source, 'content/catalog.js'), path.join(output, 'catalog.js'));
-  for (const folder of ['scripts', 'styles']) {
-    fs.cpSync(path.join(source, folder), output, { recursive: true });
-  }
+  fs.cpSync(path.join(source, 'styles'), output, { recursive: true });
+  fs.cpSync(path.join(source, 'scripts'), output, {
+    recursive: true, filter: file => !['search.js', 'app.js'].includes(path.basename(file))
+  });
+  writeCatalogApp(output, 'ro');
+  writeCatalogApp(en, 'en');
 
   const ids = new Set();
   for (const project of projects) {

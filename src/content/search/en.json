@@ -1,0 +1,185 @@
+{
+  "toate-lucrurile-noi": {
+    "primary": ["mission outreach", "evangelism series", "life of Jesus videos", "mission films for churches"],
+    "aliases": ["All Things New", "OneVoice27", "One Voice 27"],
+    "terms": [
+      "mission outreach", "evangelism series", "life of Jesus", "Jesus films", "video episodes",
+      "church screening", "download a mission video", "mission programme for my church"
+    ]
+  },
+  "librarii-sola-scriptura": {
+    "primary": ["bookshop near me", "bookstore near me", "local bookshops", "bookstore locations", "bookshop opening hours"],
+    "aliases": ["Sola Scriptura", "Sola Scriptura Bookshops", "Sola Scriptura Bookstores"],
+    "terms": [
+      "Christian bookshop near me", "local Adventist bookstore", "find a bookshop", "bookstore locations",
+      "opening hours", "shop address", "physical store", "local centres", "local centers"
+    ]
+  },
+  "adventist-romania": {
+    "primary": ["Romanian church news", "Adventist beliefs", "church departments", "church contacts", "official church website"],
+    "aliases": ["Adventist Romania", "Romanian Adventist Union", "Romanian Union Conference", "Adventist Church in Romania"],
+    "terms": [
+      "Seventh-day Adventist Church in Romania", "Romanian SDA Church", "official church website",
+      "church departments", "church organisation", "church organization", "church contact details",
+      "fundamental beliefs", "official statements", "Romanian church news"
+    ]
+  },
+  "blogul-presedintelui": {
+    "primary": ["president's messages", "president's diary", "president's blog", "pastoral messages"],
+    "aliases": ["President's Blog", "Union President's Blog", "Aurel Neațu", "Pastor Aurel Neațu"],
+    "terms": [
+      "president's messages", "messages from the president", "pastor's blog", "Romanian Union president",
+      "president's diary", "president's agenda", "church visits", "messages to congregations"
+    ]
+  },
+  "resurse-pentru-slujire": {
+    "primary": ["newsletter", "ministry resources", "church bulletin", "church announcements", "resources for pastors"],
+    "aliases": ["Resurse pentru slujire", "Ministry Resources Newsletter", "Romanian Union Newsletter"],
+    "terms": [
+      "email newsletter", "church bulletin", "pastoral resources", "resources for pastors",
+      "church announcements", "Sabbath service resources", "prepare a Sabbath service", "newsletter issue 515"
+    ]
+  },
+  "zecimi-si-daruri": {
+    "primary": ["tithe", "tithing", "offerings", "church donation", "online giving", "donate to my church"],
+    "aliases": ["Tithes and Offerings", "Tithe and Offering", "MyGiving", "My Giving"],
+    "terms": [
+      "online giving", "donation", "donations", "donate to my church", "give online", "church giving",
+      "return my tithe", "pay tithe", "tithing", "give an offering", "church offerings",
+      "support a church project", "make a contribution"
+    ]
+  },
+  "adra": {
+    "primary": ["humanitarian aid", "charity donation", "disaster relief", "volunteer", "volunteering", "emergency relief"],
+    "aliases": ["ADRA Romania", "Adventist Development and Relief Agency"],
+    "terms": [
+      "humanitarian aid", "humanitarian charity", "disaster relief", "emergency response", "relief projects",
+      "donate to charity", "charity donation", "volunteer", "volunteering", "become a volunteer",
+      "sponsor a project", "help vulnerable families", "support children's education"
+    ]
+  },
+  "ispravnicie": {
+    "primary": ["stewardship", "generosity", "offering readings", "offering appeal", "stewardship sermons"],
+    "aliases": ["Christian Stewardship", "Stewardship Department", "Romanian Adventist Stewardship"],
+    "terms": [
+      "stewardship resources", "Christian stewardship books", "generosity", "stewardship sermons",
+      "offering appeal", "offering readings", "tithe and offering readings", "stewardship seminars",
+      "prepare the offering at church"
+    ]
+  },
+  "imnuri": {
+    "primary": ["hymns", "hymnal", "hymn lyrics", "hymn projection", "project song lyrics", "church songbook"],
+    "aliases": ["Christian Hymns", "MyBible Hymns", "Romanian Adventist Hymnal"],
+    "terms": [
+      "hymn", "hymns", "hymnbook", "hymnal", "songbook", "hymn number", "youth hymns",
+      "hymn lyrics", "worship songs", "project hymns", "hymn projection", "project song lyrics",
+      "display lyrics", "projector hymns", "project lyrics on screen", "hymn words on a projector",
+      "worship lyrics projection", "church projector", "congregational singing", "Sabbath worship music"
+    ]
+  },
+  "mybible": {
+    "primary": ["Bible", "Bible study", "Bible reading plan", "Bible translations", "Sabbath School", "daily devotional"],
+    "aliases": ["My Bible", "MyBible App"],
+    "terms": [
+      "Bible", "online Bible", "Bible reader", "Bible app", "read Scripture", "read the Bible",
+      "look up a verse", "search Bible verses", "compare Bible translations", "Bible reading plan",
+      "daily devotional", "Sabbath School lessons", "Sabbath School quarterly"
+    ]
+  },
+  "academia-speranta": {
+    "primary": ["Bible courses", "Bible school", "online Bible classes", "video Bible lessons", "self-paced Bible courses"],
+    "aliases": ["Hope Academy", "Speranța Academy"],
+    "terms": [
+      "Bible school", "Bible course", "Bible courses", "online Bible classes", "study the Bible",
+      "self-paced Bible study", "video Bible lessons", "written Bible lessons", "Christian life course"
+    ]
+  },
+  "speranta-plus": {
+    "primary": ["radio and TV app", "Christian media app", "Christian podcasts", "live TV and radio", "TV and radio on my phone"],
+    "aliases": ["Speranța Plus", "Hope Plus", "Speranța TV and Radio App"],
+    "terms": [
+      "radio and TV app", "Christian media app", "Christian podcasts", "watch TV and listen to radio",
+      "live TV and radio", "Speranța FM app", "Radio Vocea Speranței app", "Speranța TV app",
+      "on-demand programmes", "watch and listen on my phone"
+    ]
+  },
+  "radio-vocea-sperantei": {
+    "primary": ["radio", "Christian radio", "live radio", "listen to the radio", "radio schedule", "Christian music"],
+    "aliases": ["RVS", "Voice of Hope Radio", "Radio Voice of Hope"],
+    "terms": [
+      "Christian radio", "radio station", "online radio", "listen live", "live radio stream", "listen to the radio",
+      "Christian music", "radio shows", "radio schedule", "broadcast times", "audio archive",
+      "interviews", "listen to previous episodes"
+    ]
+  },
+  "speranta-tv": {
+    "primary": ["TV", "Christian television", "live TV", "watch live TV", "TV guide", "TV archive"],
+    "aliases": ["SperantaTV", "Hope Channel Romania", "Hope TV Romania"],
+    "terms": [
+      "Christian television", "watch TV", "watch live TV", "live TV stream", "live broadcast",
+      "TV schedule", "TV guide", "Christian TV channel", "catch-up TV", "TV archive",
+      "televised sermons", "Christian concerts"
+    ]
+  },
+  "hope-discovery": {
+    "primary": ["Christian film production", "Christian animation", "filmmaking", "behind the scenes", "production footage"],
+    "aliases": ["HopeDiscovery", "Hope Discovery Productions"],
+    "terms": [
+      "Christian film production", "filmmaking", "Christian animation", "video productions",
+      "behind the scenes", "production footage", "films in production", "film projects"
+    ]
+  },
+  "hope-play": {
+    "primary": ["films", "Christian movies", "streaming", "documentaries", "family movies", "watch Christian films"],
+    "aliases": ["HopePlay"],
+    "terms": [
+      "Christian movies", "watch movies", "stream films", "free Christian streaming",
+      "Christian documentaries", "short films", "kids shows", "children's programmes", "family movies",
+      "watch a film with my family", "video on demand"
+    ]
+  },
+  "viata-si-sanatate": {
+    "primary": ["books", "Christian books", "online bookstore", "buy a Bible", "books for kids", "Adventist publisher"],
+    "aliases": ["Life and Health Publishing House", "Viață și Sănătate Publishing House", "Editura Viață și Sănătate"],
+    "terms": [
+      "online bookstore", "online bookshop", "Adventist publisher", "Christian books", "buy a Bible",
+      "order books online", "shop for Bibles", "spiritual reading", "children's books", "books for kids",
+      "family reading"
+    ]
+  },
+  "curierul-adventist": {
+    "primary": ["Adventist magazine", "magazine archive", "back issues", "church editorials", "church history magazine"],
+    "aliases": ["Adventist Courier", "Romanian Adventist Courier"],
+    "terms": [
+      "Adventist magazine", "Romanian church magazine", "magazine archive", "back issues",
+      "read past issues", "church history", "church life in Romania", "church editorials"
+    ]
+  },
+  "semnele-timpului": {
+    "primary": ["Christian journalism", "current affairs", "news analysis", "faith and culture", "religion and society"],
+    "aliases": ["Signs of the Times", "Signs of the Times Romania"],
+    "terms": [
+      "Christian magazine", "Christian journalism", "news analysis", "current affairs",
+      "Christian perspectives", "opinion articles", "religion and society", "faith and culture",
+      "psychology and relationships"
+    ]
+  },
+  "tineret-si-slujirea-copiilor": {
+    "primary": ["youth ministry", "children's ministry", "youth events", "Pathfinders", "Adventurers", "student ministry"],
+    "aliases": ["TIN", "Youth and Children's Ministries", "Romanian Adventist Youth Ministries"],
+    "terms": [
+      "youth ministry", "children's ministry", "kids ministry", "activities for teenagers",
+      "youth events", "student programmes", "student programs", "Pathfinders", "Exploratori",
+      "Adventurers", "Licurici", "Companioni", "AMiCUS", "campus ministry"
+    ]
+  },
+  "copiii-regelui": {
+    "primary": ["kids activities", "daily activities for kids", "kids app", "children's app", "Bible activities for children"],
+    "aliases": ["Copii Regelui", "Children of the King", "King's Children"],
+    "terms": [
+      "kids", "kids app", "children's app", "daily activities for kids", "Bible activities for children",
+      "children's prayer", "family worship activities", "daily Bible verse for kids", "healthy habits for children",
+      "track daily activities", "crown activities"
+    ]
+  }
+}

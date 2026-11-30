@@ -22,6 +22,7 @@ Deschide [catalogul local](http://127.0.0.1:8000/). După ce editezi sursele, ru
 | Fișier sau director | Rol |
 | --- | --- |
 | [src/content/catalog.js](src/content/catalog.js) | Proiectele, categoriile, platformele și promovarea de pe prima pagină. |
+| [src/content/search/](src/content/search/) | Vocabularul căutării pentru fiecare proiect, în română și engleză. |
 | [src/index.html](src/index.html) | Pagina principală, cele trei pictograme din antet și elementele comune preluate pe paginile proiectelor. |
 | [src/assets/](src/assets/) | Fonturi și identitate vizuală. Siglele și capturile proiectelor se află în [src/assets/projects/](src/assets/projects/). |
 | [src/scripts/](src/scripts/) · [src/styles/](src/styles/) | Interacțiunile din browser și stilurile catalogului. |
@@ -43,7 +44,8 @@ La adăugarea unui proiect, completează [descrierea și pașii în engleză](sr
 4. Adaugă imaginile în [src/assets/projects/](src/assets/projects/). Pentru captura site-ului, `preview: 'bible-site'` indică fișierul `bible-site.webp`, iar `previewAlt` descrie imaginea. În `mobileScreenshots`, fiecare captură are numele complet al fișierului, dimensiunile, eticheta și textul alternativ. Prima captură apare peste imaginea site-ului pe pagina proiectului.
    Pentru o copertă compusă, setează `coverImage` la numele complet al imaginii WebP. Aceasta apare în catalog și la distribuirea paginii. Pentru aplicații exclusiv mobile, urmează exemplul `speranta-plus`: folosește `stores` și platformele Android/iOS, iar pagina va afișa cele două butoane de instalare. Pentru un newsletter, platforma `Email` folosește adresa ediției din `url`.
 
-5. Regenerează site-ul. Caută proiectul în catalogul local, deschide pagina lui și verifică imaginile și linkurile.
+5. Adaugă proiectul cu același identificator în [vocabularul românesc](src/content/search/ro.json) și în [cel englezesc](src/content/search/en.json). În `aliases` treci denumiri alternative și abrevieri precum „RVS”. În `primary` scrie ce ar căuta cineva care are nevoie chiar de acel proiect, de exemplu „proiectare imnuri”. În `terms` adaugă alte formulări relevante, precum „cântări pe ecran”. Titlul, site-ul, platformele și textele de prezentare sunt deja indexate.
+6. Regenerează site-ul cu `node build.cjs` și verifică ordonarea cu `node --test`. Deschide proiectul în catalogul local și verifică imaginile și linkurile.
 
 ### Alege aplicația promovată
 

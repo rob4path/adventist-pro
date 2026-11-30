@@ -1,0 +1,201 @@
+{
+  "toate-lucrurile-noi": {
+    "primary": ["evanghelizare", "program misionar", "filme despre Isus", "materiale pentru evanghelizare"],
+    "aliases": ["OneVoice27", "One Voice 27", "All Things New"],
+    "terms": [
+      "misiune", "evanghelizare", "program misionar", "inițiativă misionară", "proiect de evanghelizare",
+      "viața lui Isus", "filme despre Isus", "film despre Iisus", "episoade biblice", "mesaje video",
+      "materiale pentru evanghelizare", "program pentru biserica locală", "proiecție de film la biserică",
+      "descarcă filmele", "vizionare fără internet"
+    ]
+  },
+  "librarii-sola-scriptura": {
+    "primary": ["librărie", "librării", "librărie în oraș", "librărie în apropiere", "adresă librărie", "program librărie"],
+    "aliases": ["Sola Scriptura", "Librăria Sola Scriptura", "Centre Sola Scriptura"],
+    "terms": [
+      "librărie", "librării", "librărie creștină", "librărie adventistă", "librării fizice",
+      "magazin de cărți", "carte creștină", "centre locale", "librărie în apropiere",
+      "unde găsesc o librărie", "adresă librărie", "program de vizitare", "orar librărie", "contact librar"
+    ]
+  },
+  "adventist-romania": {
+    "primary": ["știri adventiste", "convingeri fundamentale", "departamentele bisericii", "comunicate oficiale", "contact Uniune"],
+    "aliases": [
+      "Adventist România", "Uniunea Română", "Uniunea de Conferințe",
+      "Biserica Adventistă de Ziua a Șaptea din România", "Biserica Adventistă din România", "AZȘ"
+    ],
+    "terms": [
+      "site oficial", "știri adventiste", "noutăți din biserică", "comunicate oficiale", "declarații oficiale",
+      "convingeri fundamentale", "puncte de doctrină", "ce cred adventiștii", "organizarea bisericii",
+      "conferințe adventiste", "departamente", "contact Uniune", "ghiduri ale bisericii"
+    ]
+  },
+  "blogul-presedintelui": {
+    "primary": ["mesajul președintelui", "mesajele președintelui", "agenda președintelui", "mesaje pastorale"],
+    "aliases": ["Aurel Neațu", "Pastor Aurel Neațu", "Blogul lui Aurel Neațu", "Blog președinte"],
+    "terms": [
+      "președinte", "președintele Uniunii", "mesajul președintelui", "mesajele președintelui",
+      "mesaj pastoral", "comunicate", "buletine", "agenda președintelui", "din agendă",
+      "vizite în biserici", "întâlnirile președintelui", "jurnalul președintelui"
+    ]
+  },
+  "resurse-pentru-slujire": {
+    "primary": ["newsletter", "buletin informativ", "resurse pentru pastori", "materiale pentru Sabat", "pregătesc un serviciu divin", "anunțurile bisericii"],
+    "aliases": ["Resurse pentru slujire", "Newsletterul Uniunii", "Buletinul Uniunii Adventiste"],
+    "terms": [
+      "newsletter", "buletin informativ", "buletin pentru pastori", "newsletter adventist", "buletinul bisericii",
+      "ediția 515", "anunțuri", "anunțurile bisericii", "materiale pentru Sabat", "pregătire pentru Sabat",
+      "resurse pentru pastori", "resurse pentru slujire", "noutăți din biserică", "știri prin email"
+    ]
+  },
+  "zecimi-si-daruri": {
+    "primary": ["zecime", "zeciuială", "daruri", "donație", "donații", "plătesc zecimea online"],
+    "aliases": ["Zecime și daruri", "Zecimea și darurile", "MyGiving", "My Giving", "Tithes and Offerings"],
+    "terms": [
+      "zecime", "zecimea", "zecimi", "zeciuială", "dăruire", "dar", "daruri", "donație", "donații",
+      "donez", "donează online", "ofer un dar", "returnez zecimea", "plata zecimii", "plătesc zecimea online",
+      "donație pentru biserică", "contribuție pentru biserica locală", "susțin un proiect adventist",
+      "daruri de Sabat", "colectă pentru biserică", "aplicație pentru zecimi"
+    ]
+  },
+  "adra": {
+    "primary": ["ajutor umanitar", "voluntariat", "proiecte caritabile", "donații umanitare", "ajutor de urgență"],
+    "aliases": ["ADRA România", "Agenția Adventistă pentru Dezvoltare, Refacere și Ajutor"],
+    "terms": [
+      "ajutor umanitar", "ajutoare umanitare", "proiecte caritabile", "caritate", "donație", "donații",
+      "donez", "donez pentru o cauză", "donator", "voluntar", "voluntariat", "vreau să ajut",
+      "ajutor în caz de dezastru", "ajutor de urgență", "sprijin pentru familii vulnerabile",
+      "educația copiilor", "proiecte sociale", "sponsorizare"
+    ]
+  },
+  "ispravnicie": {
+    "primary": ["generozitate", "administrarea resurselor", "momentul darurilor", "comentarii pentru zecimi și daruri", "predici despre dăruire"],
+    "aliases": ["Administrarea Creștină a Vieții", "Departamentul Administrarea Creștină a Vieții", "ACV"],
+    "terms": [
+      "ispravnic", "isprăvnicie creștină", "generozitate", "administrarea resurselor", "administrarea banilor",
+      "administrarea vieții", "administrare creștină", "moment de dăruire", "momentul darurilor",
+      "comentarii pentru zecimi și daruri", "apel pentru daruri", "lecturi pentru colectă",
+      "prelegeri", "predici despre dăruire", "seminare de isprăvnicie", "resurse pentru biserică"
+    ]
+  },
+  "imnuri": {
+    "primary": ["imn", "imnuri", "cântări", "cântări creștine", "proiectare imnuri", "proiecție versuri"],
+    "aliases": ["Imnuri MyBible", "MyBible Imnuri", "Imnuri adventiste", "Imnuri pentru tineret"],
+    "terms": [
+      "imn", "imnuri", "cântare", "cântări", "cântec", "cântece creștine", "imnar", "carte de cântări",
+      "proiectare imnuri", "proiecție versuri", "proiectez versurile", "afișare versuri", "versuri imnuri",
+      "cântări pe ecran", "proiector biserică", "caut imn după număr", "caut cântarea după titlu",
+      "imnuri pentru copii", "cântări pentru Sabat", "închinare prin cântare", "muzică pentru serviciul divin"
+    ]
+  },
+  "mybible": {
+    "primary": ["Biblie", "Biblia", "studiu biblic", "Școala de Sabat", "lecțiuni", "plan de citire a Bibliei"],
+    "aliases": ["My Bible", "MyBible România"],
+    "terms": [
+      "Biblie", "Biblia", "Biblia online", "Biblia pe telefon", "Sfânta Scriptură", "citesc Biblia",
+      "verset biblic", "caut un verset", "căutare în Biblie", "pasaj biblic", "traduceri biblice",
+      "Biblia în paralel", "compară traducerile", "plan de citire a Bibliei", "planuri de lectură",
+      "studiu biblic", "studii biblice", "Școala de Sabat", "lecțiune", "lecțiuni", "studiul săptămânii",
+      "lecțiunea Școlii de Sabat", "studiile Școlii de Sabat", "devoțional", "devoționale"
+    ]
+  },
+  "academia-speranta": {
+    "primary": ["curs biblic", "cursuri biblice", "școală biblică online", "lecții biblice video", "cursuri de comunicare"],
+    "aliases": ["Academia Speranța România", "Școala Biblică Speranța"],
+    "terms": [
+      "curs biblic", "cursuri biblice", "cursuri online", "lecții biblice", "lecție biblică video",
+      "studiu biblic", "studii biblice", "învăț Biblia", "școală biblică online",
+      "cursuri despre relații", "cursuri de comunicare", "lecții scrise", "studiez în ritmul meu"
+    ]
+  },
+  "speranta-plus": {
+    "primary": ["aplicație radio și TV", "TV și radio pe telefon", "podcasturi creștine", "versetul zilei"],
+    "aliases": ["Speranța Plus", "SperantaPlus", "Aplicația Speranța"],
+    "terms": [
+      "aplicație radio și TV", "radio și televiziune pe telefon", "aplicația Speranța TV", "aplicația RVS",
+      "TV live pe mobil", "ascult radio pe telefon", "transmisiuni în direct", "emisiuni audio și video",
+      "podcast", "podcasturi creștine", "versetul zilei", "Speranța FM pe telefon", "instalez Speranța Plus"
+    ]
+  },
+  "radio-vocea-sperantei": {
+    "primary": ["radio", "radio creștin", "radio în direct", "radio online", "program radio", "ascult radio"],
+    "aliases": ["RVS", "Vocea Speranței", "Speranța FM", "Radio Speranța FM"],
+    "terms": [
+      "radio", "radio creștin", "radio adventist", "radio online", "radio live", "radio în direct",
+      "ascult radio", "ascultă radioul", "post de radio", "program radio", "grilă radio", "emisiuni radio",
+      "arhivă emisiuni radio", "interviuri audio", "muzică creștină", "cântece la radio", "radio pe telefon"
+    ]
+  },
+  "speranta-tv": {
+    "primary": ["televiziune", "TV", "TV în direct", "TV live", "program TV", "arhivă TV"],
+    "aliases": ["TV Speranța", "Televiziunea Speranța", "SperantaTV"],
+    "terms": [
+      "televiziune", "televiziune creștină", "post TV adventist", "TV în direct", "TV live", "TV online",
+      "urmăresc Speranța TV", "mă uit la televizor", "program TV", "grilă de programe", "arhivă TV",
+      "emisiuni TV", "redifuzare emisiuni", "predici video", "concerte creștine", "televiziune pe telefon"
+    ]
+  },
+  "hope-discovery": {
+    "primary": ["producție video", "producții video creștine", "studio de film", "culisele filmărilor", "proiecte de film"],
+    "aliases": ["HopeDiscovery"],
+    "terms": [
+      "producție video", "producții video creștine", "studio de film", "proiecte de film", "filme creștine",
+      "animație", "filme de animație", "culisele filmărilor", "imagini din producție",
+      "cum se fac filmele", "filme în pregătire", "echipa de producție"
+    ]
+  },
+  "hope-play": {
+    "primary": ["filme", "filme creștine", "documentare", "filme pentru copii", "filme online gratis", "streaming"],
+    "aliases": ["HopePlay"],
+    "terms": [
+      "film creștin", "filme creștine", "unde văd filme", "platformă de streaming", "filme online gratis",
+      "vizionare gratuită", "video la cerere", "documentar", "documentare creștine", "scurtmetraj",
+      "scurtmetraje", "filme pentru familie", "programe pentru copii", "filme pentru copii"
+    ]
+  },
+  "viata-si-sanatate": {
+    "primary": ["cărți", "carte", "librărie online", "cărți pentru copii", "cumpăr o Biblie", "editură adventistă"],
+    "aliases": ["Editura Viață și Sănătate", "Librăria Viață și Sănătate"],
+    "terms": [
+      "editură adventistă", "librărie online", "cumpăr o carte", "comandă cărți", "magazin online de cărți",
+      "carte creștină", "cărți adventiste", "cărți creștine", "cărți de spiritualitate", "cărți pentru copii",
+      "Biblie tipărită", "Biblii", "cumpăr o Biblie", "preț carte", "ediții ale Bibliei", "carte cadou"
+    ]
+  },
+  "curierul-adventist": {
+    "primary": ["revistă adventistă", "revista bisericii", "arhivă de reviste", "numere vechi", "viața bisericii"],
+    "aliases": ["Curierul", "Curier Adventist", "Revista Curierul Adventist"],
+    "terms": [
+      "revistă adventistă", "revista bisericii", "publicații adventiste", "arhivă de reviste", "numere vechi",
+      "ediții anterioare", "numărul revistei", "revistă online", "editorial", "editoriale",
+      "articole de teologie", "viața bisericii", "pagina copiilor"
+    ]
+  },
+  "semnele-timpului": {
+    "primary": ["credință și societate", "analize creștine", "articole de opinie", "actualitate religioasă", "presă creștină"],
+    "aliases": ["ST", "Revista Semnele Timpului"],
+    "terms": [
+      "revistă creștină", "presă creștină", "știri și analize", "articole de opinie", "actualitate religioasă",
+      "credință și societate", "cultură", "psihologie", "religie", "spiritualitate", "relații",
+      "perspectivă creștină", "articole din revistă"
+    ]
+  },
+  "tineret-si-slujirea-copiilor": {
+    "primary": ["evenimente de tineret", "programe pentru tineri", "cluburi pentru copii", "exploratori", "licurici", "AMiCUS"],
+    "aliases": ["TIN", "Tineret Adventist", "Departamentul de Tineret și Slujirea Copiilor"],
+    "terms": [
+      "tineri", "tineret", "slujirea copiilor", "copii", "adolescenți", "studenți", "Licurici", "Exploratori",
+      "Companioni", "AMiCUS", "clubul exploratorilor", "cluburi pentru copii", "programe pentru tineri",
+      "activități pentru adolescenți", "evenimente de tineret", "întâlniri pentru studenți"
+    ]
+  },
+  "copiii-regelui": {
+    "primary": ["activități pentru copii", "aplicație pentru copii", "activități zilnice pentru copii", "rugăciune pentru copii", "devoțional pentru copii"],
+    "aliases": ["Copii Regelui", "CopiiiRegelui"],
+    "terms": [
+      "aplicație pentru copii", "activități zilnice pentru copii", "activități în familie", "copil", "copii",
+      "rugăciune pentru copii", "rugăciuni", "verset pentru copii", "citim Biblia în familie", "obiceiuri zilnice",
+      "credință pentru cei mici", "activitate de azi", "coroană", "progresul copilului"
+    ]
+  }
+}

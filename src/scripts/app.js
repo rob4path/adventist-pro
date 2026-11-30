@@ -9,16 +9,15 @@ if (previousFilters) {
   search.value = previousFilters.search;
   platform.value = previousFilters.platform;
 }
+const linkedQuery = new URLSearchParams(location.search).get('q');
+if (linkedQuery !== null) search.value = linkedQuery;
 const syncPlatformMenu = setupPlatformMenu(platform);
 let savedOnly = new URLSearchParams(location.search).get('salvate') === '1';
 let saved = readSavedProjects();
 
 const category = id => categories.find(item => item.id === id);
-const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('ro').trim();
-const index = new Map(projects.map(project => [project.id, normalize([
-  project.title, project.summary, project.detail, project.domain, project.keywords,
-  ...project.categories.map(id => category(id).name), ...project.platforms
-].join(' '))]));
+const rankProjects = createProjectSearch(projects, categories, searchTerms, document.documentElement.lang);
+const featuredCard = document.querySelector('.featured-card');
 
 function platformList(project) {
   return '<div class="platform-list" aria-label="' + t('Platforme') + '">' + project.platforms.map(name =>
@@ -96,15 +95,19 @@ function card(project) {
 categoriesBar.innerHTML = categories.map(item => `<button type="button" class="category-btn" data-category="${item.id}" aria-pressed="false">${icon(item.icon)}${item.name}</button>`).join('');
 
 function render() {
-  const words = normalize(search.value).split(/\s+/).filter(Boolean);
-  const filtered = projects.filter(project =>
+  const eligible = projects.filter(project =>
     (!savedOnly || saved.has(project.id)) &&
     (selected === 'all' || project.categories.includes(selected)) &&
-    (!platform.value || project.platforms.includes(platform.value)) &&
-    words.every(word => index.get(project.id).includes(word))
+    (!platform.value || project.platforms.includes(platform.value))
   );
+  const filtered = rankProjects(eligible, search.value);
+  const searching = Boolean(search.value.trim());
+  if (featuredCard) featuredCard.hidden = searching;
   cards.innerHTML = filtered.map(card).join('');
-  get('catalog-title').innerHTML = savedOnly ? t('Proiecte salvate') : `<span class="wide-title">${t('Explorează proiectele')}</span><span class="compact-title">${t('Proiecte')}</span>`;
+  const heading = get('catalog-title');
+  if (savedOnly) heading.textContent = t('Proiecte salvate');
+  else if (searching) heading.textContent = t('Rezultate');
+  else heading.innerHTML = `<span class="wide-title">${t('Explorează proiectele')}</span><span class="compact-title">${t('Proiecte')}</span>`;
   get('total').textContent = String(filtered.length);
   get('result-status').textContent = filtered.length === 1 ? t('Un proiect afișat.') : filtered.length + ' ' + t('proiecte afișate.');
   updateSavedCount(saved.size);
@@ -123,6 +126,16 @@ function resetFilters() {
   platform.value = '';
   syncPlatformMenu();
   search.value = '';
+  syncSearchUrl();
+}
+// Commit on blur or submit so editing a query does not create history entries.
+function syncSearchUrl() {
+  const url = new URL(location.href);
+  const query = search.value.trim();
+  if ((url.searchParams.get('q') || '') === query) return;
+  if (query) url.searchParams.set('q', query);
+  else url.searchParams.delete('q');
+  history.replaceState(history.state, '', url);
 }
 function scrollToCatalog() {
   get('catalog').scrollIntoView({ block: 'start' });
@@ -172,8 +185,9 @@ cards.addEventListener('click', event => {
   if (saveButton) toggleSave(saveButton.dataset.save);
 });
 search.addEventListener('input', render);
-get('search-form').addEventListener('submit', event => { event.preventDefault(); scrollToCatalog(); });
-get('clear-search').addEventListener('click', () => { search.value = ''; render(); search.focus(); });
+search.addEventListener('change', syncSearchUrl);
+get('search-form').addEventListener('submit', event => { event.preventDefault(); syncSearchUrl(); scrollToCatalog(); });
+get('clear-search').addEventListener('click', () => { search.value = ''; syncSearchUrl(); render(); search.focus(); });
 categoriesBar.addEventListener('click', event => {
   const button = event.target.closest('[data-category]');
   if (button) { selected = button.dataset.category; render(); }
