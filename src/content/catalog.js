@@ -13,8 +13,8 @@ const categories = [
   { id: 'daruri', name: 'Dăruire', icon: 'heart' },
   { id: 'muzica', name: 'Muzică', icon: 'music' },
   { id: 'studiu', name: 'Studiu Biblic', icon: 'book' },
-  { id: 'carti', name: 'Publicații', icon: 'library' },
   { id: 'media', name: 'Media', icon: 'radio' },
+  { id: 'carti', name: 'Publicații', icon: 'library' },
   { id: 'tineri', name: 'Tineri și Copii', icon: 'people' }
 ];
 
@@ -203,65 +203,6 @@ const projects = [
     url: 'https://academiasperanta.ro/', platforms: ['Web'], keywords: 'cursuri biblie lecții studiu video școala biblică speranța'
   },
   {
-    id: 'viata-si-sanatate', title: 'Viață și Sănătate', categories: ['carti'], cover: 'carti', wordmark: 'editura-logo.svg', preview: 'editura-site', previewAlt: 'Librăria online Viață și Sănătate', domain: 'viatasisanatate.ro',
-    summary: 'Descoperă Biblii, cărți de spiritualitate și lecturi pentru copii în librăria editurii.',
-    detail: "Librăria online a Editurii Viață și Sănătate reunește Biblii, cărți pentru copii și lecturi de spiritualitate. Fișa fiecărui titlu te ajută să alegi o ediție pentru tine sau pentru a o oferi în dar.",
-    guideTitle: "Cum găsești o carte",
-    steps: [
-      { title: "Pornește de la un titlu sau o categorie", text: "Folosește căutarea dacă știi numele cărții. Pentru idei, răsfoiește secțiunile Biblii sau Cărți pentru copii." },
-      { title: "Compară edițiile", text: "Pentru Biblii, filtrează după mărime sau copertă. Deschide titlurile care te interesează și citește descrierile." },
-      { title: "Verifică detaliile cărții", text: "În pagina produsului găsești prețul și informațiile despre ediție. De acolo poți adăuga cartea în coș." },
-    ],
-    links: [
-      { label: "Biblii", url: "https://viatasisanatate.ro/produse/biblii" },
-      { label: "Cărți pentru copii", url: "https://viatasisanatate.ro/produse/carti/copii" },
-    ],
-    social: {
-      facebook: 'https://www.facebook.com/edituraviatasisanatate',
-      instagram: 'https://www.instagram.com/edituraviatasisanatate/',
-      youtube: 'https://www.youtube.com/c/viatasisanatate_video'
-    },
-    url: 'https://viatasisanatate.ro/', platforms: ['Web'], keywords: 'editura librărie lectură familie biblii cărți copii carte'
-  },
-  {
-    id: 'curierul-adventist', title: 'Curierul Adventist', categories: ['carti'], cover: 'revista', preview: 'curierul-adventist-site', previewAlt: 'Ediția prezentată pe website-ul Curierul Adventist', domain: 'curieruladventist.ro',
-    summary: 'Citește revista Curierul Adventist și răsfoiește numerele anterioare în arhiva digitală.',
-    detail: 'Curierul Adventist publică articole despre teologie, educație și viața bisericii. Website-ul reunește rubricile revistei și o arhivă de ediții în limba română, ordonate pe ani.',
-    guideTitle: 'Cum găsești un număr al revistei',
-    steps: [
-      { title: 'Deschide ediția de pe prima pagină', text: 'Sub titlul revistei găsești luna și linkul de lectură al numărului prezentat.' },
-      { title: 'Caută în arhivă', text: 'Alege intervalul de ani din meniul Arhivă, apoi numărul pe care dorești să îl citești.' },
-      { title: 'Răsfoiește pe teme', text: 'În Categorii găsești rubrici precum Editorial, Teologie sau Pagina copiilor.' }
-    ],
-    links: [
-      { label: 'Arhiva edițiilor recente', url: 'https://curieruladventist.ro/isuu-romana/' },
-      { label: 'Editoriale', url: 'https://curieruladventist.ro/category/editorial/' }
-    ],
-    social: {
-      facebook: 'https://www.facebook.com/CurierulAdventist'
-    },
-    url: 'https://curieruladventist.ro/', platforms: ['Web'], keywords: 'revistă publicații ediții arhivă biserică editorial'
-  },
-  {
-    id: 'semnele-timpului', title: 'Semnele Timpului', categories: ['carti'], cover: 'revista', preview: 'semnele-timpului-site', previewAlt: 'Pagina publicației Semnele Timpului', domain: 'semneletimpului.ro',
-    summary: 'Citește analize și opinii despre religie, societate și viața de zi cu zi dintr-o perspectivă creștină.',
-    detail: 'Semnele Timpului publică articole despre credință, cultură, psihologie și relații. Pe website găsești atât textele recente, cât și articolele din revistă.',
-    guideTitle: 'Cum găsești o lectură',
-    steps: [
-      { title: 'Alege un articol', text: 'Pe prima pagină poți deschide materialele recente din domeniul care te interesează.' },
-      { title: 'Explorează revista', text: 'Intră în secțiunea Revista și alege dintre ultimele articole, recomandări sau cele mai populare texte.' }
-    ],
-    links: [
-      { label: 'Articole din revistă', url: 'https://semneletimpului.ro/revista' }
-    ],
-    social: {
-      facebook: 'https://www.facebook.com/semneletimpului',
-      instagram: 'https://www.instagram.com/semnele.timpului/',
-      youtube: 'https://www.youtube.com/@semneletimpului1493'
-    },
-    url: 'https://semneletimpului.ro/', platforms: ['Web'], keywords: 'revistă articole analize opinie religie societate cultură spiritualitate'
-  },
-  {
     id: 'speranta-plus', title: 'Speranța+', categories: ['media'],
     coverImage: 'speranta-plus-cover.webp', preview: 'speranta-plus-cover', previewAlt: 'Sigla Speranța+ alături de ecranul principal al aplicației',
     mobileScreenshots: [sperantaHome],
@@ -349,6 +290,65 @@ const projects = [
     ],
     links: [{ label: 'Despre Hope Play', url: 'https://hopeplay.ro/despre-noi' }],
     url: 'https://hopeplay.ro/', platforms: ['Web'], keywords: 'hopeplay streaming filme documentare scurtmetraje familie'
+  },
+  {
+    id: 'viata-si-sanatate', title: 'Viață și Sănătate', categories: ['carti'], cover: 'carti', wordmark: 'editura-logo.svg', preview: 'editura-site', previewAlt: 'Librăria online Viață și Sănătate', domain: 'viatasisanatate.ro',
+    summary: 'Descoperă Biblii, cărți de spiritualitate și lecturi pentru copii în librăria editurii.',
+    detail: "Librăria online a Editurii Viață și Sănătate reunește Biblii, cărți pentru copii și lecturi de spiritualitate. Fișa fiecărui titlu te ajută să alegi o ediție pentru tine sau pentru a o oferi în dar.",
+    guideTitle: "Cum găsești o carte",
+    steps: [
+      { title: "Pornește de la un titlu sau o categorie", text: "Folosește căutarea dacă știi numele cărții. Pentru idei, răsfoiește secțiunile Biblii sau Cărți pentru copii." },
+      { title: "Compară edițiile", text: "Pentru Biblii, filtrează după mărime sau copertă. Deschide titlurile care te interesează și citește descrierile." },
+      { title: "Verifică detaliile cărții", text: "În pagina produsului găsești prețul și informațiile despre ediție. De acolo poți adăuga cartea în coș." },
+    ],
+    links: [
+      { label: "Biblii", url: "https://viatasisanatate.ro/produse/biblii" },
+      { label: "Cărți pentru copii", url: "https://viatasisanatate.ro/produse/carti/copii" },
+    ],
+    social: {
+      facebook: 'https://www.facebook.com/edituraviatasisanatate',
+      instagram: 'https://www.instagram.com/edituraviatasisanatate/',
+      youtube: 'https://www.youtube.com/c/viatasisanatate_video'
+    },
+    url: 'https://viatasisanatate.ro/', platforms: ['Web'], keywords: 'editura librărie lectură familie biblii cărți copii carte'
+  },
+  {
+    id: 'curierul-adventist', title: 'Curierul Adventist', categories: ['carti'], cover: 'revista', preview: 'curierul-adventist-site', previewAlt: 'Ediția prezentată pe website-ul Curierul Adventist', domain: 'curieruladventist.ro',
+    summary: 'Citește revista Curierul Adventist și răsfoiește numerele anterioare în arhiva digitală.',
+    detail: 'Curierul Adventist publică articole despre teologie, educație și viața bisericii. Website-ul reunește rubricile revistei și o arhivă de ediții în limba română, ordonate pe ani.',
+    guideTitle: 'Cum găsești un număr al revistei',
+    steps: [
+      { title: 'Deschide ediția de pe prima pagină', text: 'Sub titlul revistei găsești luna și linkul de lectură al numărului prezentat.' },
+      { title: 'Caută în arhivă', text: 'Alege intervalul de ani din meniul Arhivă, apoi numărul pe care dorești să îl citești.' },
+      { title: 'Răsfoiește pe teme', text: 'În Categorii găsești rubrici precum Editorial, Teologie sau Pagina copiilor.' }
+    ],
+    links: [
+      { label: 'Arhiva edițiilor recente', url: 'https://curieruladventist.ro/isuu-romana/' },
+      { label: 'Editoriale', url: 'https://curieruladventist.ro/category/editorial/' }
+    ],
+    social: {
+      facebook: 'https://www.facebook.com/CurierulAdventist'
+    },
+    url: 'https://curieruladventist.ro/', platforms: ['Web'], keywords: 'revistă publicații ediții arhivă biserică editorial'
+  },
+  {
+    id: 'semnele-timpului', title: 'Semnele Timpului', categories: ['carti'], cover: 'revista', preview: 'semnele-timpului-site', previewAlt: 'Pagina publicației Semnele Timpului', domain: 'semneletimpului.ro',
+    summary: 'Citește analize și opinii despre religie, societate și viața de zi cu zi dintr-o perspectivă creștină.',
+    detail: 'Semnele Timpului publică articole despre credință, cultură, psihologie și relații. Pe website găsești atât textele recente, cât și articolele din revistă.',
+    guideTitle: 'Cum găsești o lectură',
+    steps: [
+      { title: 'Alege un articol', text: 'Pe prima pagină poți deschide materialele recente din domeniul care te interesează.' },
+      { title: 'Explorează revista', text: 'Intră în secțiunea Revista și alege dintre ultimele articole, recomandări sau cele mai populare texte.' }
+    ],
+    links: [
+      { label: 'Articole din revistă', url: 'https://semneletimpului.ro/revista' }
+    ],
+    social: {
+      facebook: 'https://www.facebook.com/semneletimpului',
+      instagram: 'https://www.instagram.com/semnele.timpului/',
+      youtube: 'https://www.youtube.com/@semneletimpului1493'
+    },
+    url: 'https://semneletimpului.ro/', platforms: ['Web'], keywords: 'revistă articole analize opinie religie societate cultură spiritualitate'
   },
   {
     id: 'tineret-si-slujirea-copiilor', title: 'Tineret și Slujirea Copiilor', categories: ['tineri'],
