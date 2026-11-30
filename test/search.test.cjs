@@ -39,6 +39,21 @@ for (const locale of ['ro', 'en']) {
   const rank = createProjectSearch(projects, categories, vocabulary, locale);
   const first = query => rank(projects, query)[0]?.id;
 
+  test(locale + ' — project names remain visible at every typed prefix', () => {
+    for (const project of projects) {
+      const name = project.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+      for (let length = 1; length <= name.length; length++) {
+        const prefix = name.slice(0, length);
+        assert.ok(rank(projects, prefix).some(hit => hit.id === project.id), prefix + ' → ' + project.title);
+      }
+    }
+    for (const prefix of ['my', 'MY', 'myb', 'my bi', 'mybibl']) {
+      assert.equal(first(prefix), 'mybible', prefix);
+    }
+    assert.equal(first('my giv'), 'zecimi-si-daruri');
+    assert.equal(rank(projects, '?!').length, 0);
+  });
+
   test(locale + ' — project names, primary intents and known spellings', () => {
     for (const project of projects) {
       const plain = project.title.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();

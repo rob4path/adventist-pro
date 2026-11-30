@@ -137,8 +137,15 @@ function createProjectSearch(projects, categories, vocabulary, locale) {
         if (row.address.startsWith(address)) return [3, -row.address.length];
         return null;
       }
-      if (key === row.titleKey) return [6, 0];
-      if (row.nameKeys.has(key)) return [5, 0];
+      // Match the literal name before using words normalized for topic searches.
+      // "my" is meaningful in MyBible even though we ignore it in "pay my tithe".
+      if (!key) return null;
+      if (key === row.titleKey) return [8, 0];
+      if (row.nameKeys.has(key)) return [7, 0];
+      if (row.titleKey.startsWith(key)) return [6, 0];
+      if (key.length >= 2 && [...row.nameKeys].some(name => name.startsWith(key))) {
+        return [row.topics.has(phrase) ? 5 : 4, 0];
+      }
       if (!words.length) return null;
       let strength = 0;
       for (const [i, word] of words.entries()) {
@@ -148,7 +155,7 @@ function createProjectSearch(projects, categories, vocabulary, locale) {
         if (!weight) return null;
         strength += weight;
       }
-      if (row.topics.has(phrase)) return [4, strength];
+      if (row.topics.has(phrase)) return [5, strength];
       if (row.titleWords.join(' ').startsWith(phrase + ' ')) return [3, strength];
       if (row.phrases.has(phrase)) return [2, strength];
       const sameIntent = words.length > 1 && row.intents.some(intent => words.every(word => intent.has(word)));
