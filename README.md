@@ -1,6 +1,6 @@
 # adventist.pro
 
-Catalog în limba română pentru aplicații, site-uri și resurse adventiste. Poți căuta un proiect după nume, categorie sau platformă. Pe pagina fiecărui proiect găsești o prezentare, indicații de utilizare și linkuri către resursele oficiale.
+Catalog în română și engleză pentru aplicații, site-uri și resurse adventiste din România. Poți căuta un proiect după nume, categorie sau platformă. Pe pagina fiecărui proiect găsești o prezentare, indicații de utilizare și linkuri către resursele oficiale.
 
 [Deschide catalogul](https://adventist-pro.techandfriends.ro/) · [Proiectul pe GitHub](https://github.com/rob4path/adventist-pro)
 
@@ -28,6 +28,12 @@ Deschide [catalogul local](http://127.0.0.1:8000/). După ce editezi sursele, ru
 | [build.cjs](build.cjs) | Copiază fișierele statice și generează câte o pagină de prezentare pentru fiecare proiect. |
 | `dist/` | Site-ul generat pentru previzualizare și publicare. Git ignoră acest director. |
 | [wrangler.jsonc](wrangler.jsonc) | Configurația Cloudflare pentru generarea site-ului și publicarea pe domeniul public. |
+
+## Limbile catalogului
+
+Pagina principală și paginile proiectelor se deschid implicit în română. Selectorul **RO / EN** din antet schimbă limba paginii curente și salvează alegerea în `localStorage`, la cheia `adventist.pro.language`. Un link către [/en/](https://adventist-pro.techandfriends.ro/en/) deschide direct versiunea engleză.
+
+La adăugarea unui proiect, completează [descrierea și pașii în engleză](src/content/en/projects.json) sub același `id`. [Dicționarul interfeței](src/content/en/interface.json) conține etichetele, categoriile și descrierile capturilor de telefon. Generatorul produce pagini HTML pentru ambele limbi. Numele proiectelor, capturile originale și adresele oficiale sunt comune.
 
 ## Adaugă sau actualizează un proiect
 

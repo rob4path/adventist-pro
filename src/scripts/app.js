@@ -21,7 +21,7 @@ const index = new Map(projects.map(project => [project.id, normalize([
 ].join(' '))]));
 
 function platformList(project) {
-  return '<div class="platform-list" aria-label="Platforme">' + project.platforms.map(name =>
+  return '<div class="platform-list" aria-label="' + t('Platforme') + '">' + project.platforms.map(name =>
     '<span class="platform-item">' + icon(platformIcon[name]) + name + '</span>'
   ).join('') + '</div>';
 }
@@ -39,7 +39,7 @@ function categoryTag(project) {
 }
 
 function asset(file, className) {
-  return '<img class="' + className + '" src="assets/projects/' + file + '" alt="" loading="lazy" draggable="false">';
+  return '<img class="' + className + '" src="' + assetBase + 'projects/' + file + '" alt="" loading="lazy" draggable="false">';
 }
 
 function browserPreview(project) {
@@ -83,7 +83,7 @@ function card(project) {
     ${coverArt(project)}
     <div class="card-body">
       <div class="card-top">${categoryTag(project)}
-        <button type="button" class="round-button save-card" data-save="${project.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Elimină din proiectele salvate' : 'Salvează proiectul'} · ${project.title}">${icon('bookmark')}</button>
+        <button type="button" class="round-button save-card" data-save="${project.id}" aria-pressed="${isSaved}" aria-label="${t(isSaved ? 'Elimină din proiectele salvate' : 'Salvează proiectul')} · ${project.title}">${icon('bookmark')}</button>
       </div>
       <h3 class="card-title"><a class="card-open" href="proiecte/${project.id}/">${project.title}</a></h3>
       <p>${project.summary}</p>
@@ -104,9 +104,9 @@ function render() {
     words.every(word => index.get(project.id).includes(word))
   );
   cards.innerHTML = filtered.map(card).join('');
-  get('catalog-title').innerHTML = savedOnly ? 'Proiecte salvate' : '<span class="wide-title">Explorează proiectele</span><span class="compact-title">Proiecte</span>';
+  get('catalog-title').innerHTML = savedOnly ? t('Proiecte salvate') : `<span class="wide-title">${t('Explorează proiectele')}</span><span class="compact-title">${t('Proiecte')}</span>`;
   get('total').textContent = String(filtered.length);
-  get('result-status').textContent = filtered.length === 1 ? 'Un proiect afișat.' : filtered.length + ' proiecte afișate.';
+  get('result-status').textContent = filtered.length === 1 ? t('Un proiect afișat.') : filtered.length + ' ' + t('proiecte afișate.');
   updateSavedCount(saved.size);
   savedNav.setAttribute('aria-pressed', String(savedOnly));
   categoriesBar.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === selected)));
@@ -114,8 +114,8 @@ function render() {
   get('clear-search').hidden = !search.value;
   get('empty').hidden = filtered.length !== 0;
   const noSaved = savedOnly && !saved.size;
-  get('empty-title').textContent = noSaved ? 'Lista ta de proiecte este goală' : 'Niciun proiect găsit';
-  get('empty-description').textContent = noSaved ? 'Apasă semnul de carte de pe un proiect ca să îl găsești aici.' : 'Încearcă alt cuvânt sau schimbă filtrele pentru a vedea mai multe proiecte.';
+  get('empty-title').textContent = noSaved ? t('Lista ta de proiecte este goală') : t('Niciun proiect găsit');
+  get('empty-description').textContent = noSaved ? t('Apasă semnul de carte de pe un proiect ca să îl găsești aici.') : t('Încearcă alt cuvânt sau schimbă filtrele pentru a vedea mai multe proiecte.');
 }
 
 function resetFilters() {
@@ -148,7 +148,7 @@ function toggleSave(id) {
   render();
   const target = cards.querySelector('[data-save="' + id + '"]') || cards.querySelector('[data-save]') || get('reset');
   target.focus({ preventScroll: true });
-  notify(removing ? 'Proiect eliminat din lista ta.' : 'Proiect adăugat în lista ta.');
+  notify(removing ? t('Proiect eliminat din lista ta.') : t('Proiect adăugat în lista ta.'));
 }
 
 window.addEventListener('pageshow', () => {

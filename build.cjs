@@ -1,6 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { projects, categories, socialNetworkNames } = require('./src/content/catalog.js');
+const { projects, categories, socialNetworkNames, promotion } = require('./src/content/catalog.js');
+
+const englishText = require('./src/content/en/interface.json');
+const englishProjects = require('./src/content/en/projects.json');
 
 const root = __dirname;
 const source = path.join(root, 'src');
@@ -119,6 +122,7 @@ function projectPage(project) {
   <link rel="canonical" href="${origin}/${route}">
   <link rel="icon" href="assets/semn.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/dm-sans-latin.woff2" type="font/woff2" crossorigin>
+  <script src="language.js"></script>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="project.css">
@@ -163,8 +167,76 @@ ${footer}</body>
 `;
 }
 
+// Translatable homepage/template text is keyed by its Romanian source. Project
+// names, external URLs, store listings and screenshots belong to their publishers.
+function englishLabel(text) {
+  if (!Object.hasOwn(englishText, text)) throw new Error(`Missing English text: ${text}`);
+  return englishText[text];
+}
+
+function englishProject(project) {
+  const translation = englishProjects[project.id];
+  if (!translation) throw new Error(`Missing English project: ${project.id}`);
+  return {
+    ...project, ...translation,
+    links: project.links?.map(link => ({ ...link, label: englishLabel(link.label) })),
+    mobileScreenshots: project.mobileScreenshots?.map(screen => ({
+      ...screen, label: englishLabel(screen.label), alt: englishLabel(screen.alt)
+    }))
+  };
+}
+
+function translateText(text) {
+  const value = text.trim();
+  return Object.hasOwn(englishText, value) ? text.replace(value, html(englishText[value])) : text;
+}
+
+function languagePage(markup, route, lang) {
+  const english = lang === 'en';
+  const ro = '/' + route;
+  const en = '/en/' + route;
+  if (english) {
+    markup = markup
+      .replace('<html lang="ro"', '<html lang="en"')
+      .replace(/>([^<>]+)</g, (_, text) => '>' + translateText(text) + '<')
+      .replace(/(aria-label|placeholder|content)="([^"]*)"/g, (_, attribute, text) =>
+        attribute + '="' + translateText(text) + '"')
+      .replaceAll('Deschide captura din aplicația ', 'Open app screenshot: ')
+      .replaceAll('content="Copertă pentru ', 'content="Project cover: ')
+      .replace('content="ro_RO"', 'content="en_GB"')
+      .replace('assets/catalog-preview.jpg?v=2', 'assets/catalog-preview-en.jpg')
+      .replaceAll('content="' + origin + '/"', 'content="' + origin + '/en/"')
+      .replace(' aria-current="true">RO', '>RO')
+      .replace('aria-label="English">EN', 'aria-label="English" aria-current="true">EN')
+      .replace(/(src|href)="(assets\/[^"]+|[\w-]+\.(?:css|js))"/g, (match, attr, file) =>
+        file === 'catalog.js' ? match : attr + '="/' + file + '"')
+      .replace('<script src="/language.js">', '<script src="strings.js"></script>\n  <script src="/language.js">');
+  }
+  const canonical = english ? en : ro;
+  return markup
+    .replace('data-language="ro" href="/"', 'data-language="ro" href="' + ro + '"')
+    .replace('data-language="en" href="/en/"', 'data-language="en" href="' + en + '"')
+    .replace(/<link rel="canonical" href="[^"]+">/, `<link rel="canonical" href="${origin}${canonical}">
+  <link rel="alternate" hreflang="ro" href="${origin}${ro}">
+  <link rel="alternate" hreflang="en" href="${origin}${en}">
+  <link rel="alternate" hreflang="x-default" href="${origin}${ro}">`);
+}
+
 function build(output) {
-  fs.copyFileSync(path.join(source, 'index.html'), path.join(output, 'index.html'));
+  const en = path.join(output, 'en');
+  fs.mkdirSync(en);
+  fs.writeFileSync(path.join(output, 'index.html'), languagePage(home, '', 'ro'));
+  fs.writeFileSync(path.join(en, 'index.html'), languagePage(home, '', 'en'));
+  const localized = projects.map(englishProject);
+  const englishCatalog = {
+    categories: categories.map(category => ({ ...category, name: englishLabel(category.name) })),
+    projects: localized, socialNetworkNames, promotion
+  };
+  const declarations = Object.entries(englishCatalog).map(([name, value]) =>
+    `const ${name} = ${JSON.stringify(value)};`
+  );
+  fs.writeFileSync(path.join(en, 'catalog.js'), declarations.join('\n'));
+  fs.writeFileSync(path.join(en, 'strings.js'), 'window.catalogStrings = ' + JSON.stringify(englishText) + ';');
   fs.cpSync(path.join(source, 'assets'), path.join(output, 'assets'), { recursive: true });
   // Keep the existing public URLs as contributors organize source files by role.
   fs.copyFileSync(path.join(source, 'content/catalog.js'), path.join(output, 'catalog.js'));
@@ -178,9 +250,13 @@ function build(output) {
       throw new Error(`Invalid or duplicate project ID: ${project.id}`);
     }
     ids.add(project.id);
-    const directory = path.join(output, 'proiecte', project.id);
-    fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(path.join(directory, 'index.html'), projectPage(project));
+    const route = 'proiecte/' + project.id + '/';
+    const english = localized.find(entry => entry.id === project.id);
+    for (const [language, directory, entry] of [['ro', output, project], ['en', en, english]]) {
+      const target = path.join(directory, route);
+      fs.mkdirSync(target, { recursive: true });
+      fs.writeFileSync(path.join(target, 'index.html'), languagePage(projectPage(entry), route, language));
+    }
   }
 }
 
@@ -193,4 +269,4 @@ try {
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }
-console.log(`Built the catalog and ${projects.length} project pages in dist/.`);
+console.log(`Built Romanian and English catalogs with ${projects.length} project pages each.`);

@@ -1,0 +1,366 @@
+{
+  "toate-lucrurile-noi": {
+    "summary": "Find films and materials to introduce the OneVoice27 mission initiative at your church.",
+    "detail": "Toate Lucrurile Noi brings together Romanian-language OneVoice27 resources about the life of Jesus. The site offers video episodes and a suggested programme for local churches.",
+    "guideTitle": "Prepare a church programme",
+    "steps": [
+      {
+        "title": "Read about the initiative",
+        "text": "Open the description to learn how OneVoice27 relates to the life and work of Jesus."
+      },
+      {
+        "title": "Choose a video",
+        "text": "Browse the episodes and select a message for your community."
+      },
+      {
+        "title": "Prepare the screening",
+        "text": "Watch online or use the download link if you plan to show the video offline."
+      }
+    ],
+    "previewAlt": "The Romanian OneVoice27 initiative website"
+  },
+  "librarii-sola-scriptura": {
+    "summary": "Find the address and opening hours of a Sola Scriptura bookshop near you.",
+    "detail": "The directory lists local Sola Scriptura centres in Romania. Open a centre’s page to check its address, hours and contact details before visiting.",
+    "guideTitle": "Find a bookshop",
+    "steps": [
+      {
+        "title": "Choose a town",
+        "text": "Browse the list of local centres for the town you plan to visit."
+      },
+      {
+        "title": "Check the centre’s details",
+        "text": "Look up the address and opening hours, or contact the bookseller with your question."
+      }
+    ],
+    "previewAlt": "The directory of local Sola Scriptura centres"
+  },
+  "adventist-romania": {
+    "summary": "Read news from the Adventist Church in Romania and find church departments and resources.",
+    "detail": "The Romanian Adventist Church website publishes news, statements and explanations of Adventist beliefs. Its organisation and contact pages help you reach the right department.",
+    "guideTitle": "Find information on the church website",
+    "steps": [
+      {
+        "title": "Read the news",
+        "text": "Open the news section for reports from churches, conferences and the Romanian Union."
+      },
+      {
+        "title": "Look up a document",
+        "text": "Visit the beliefs section for fundamental beliefs, statements and guidelines."
+      },
+      {
+        "title": "Find a department",
+        "text": "Open the organisation menu and choose the department responsible for your area of interest."
+      }
+    ],
+    "previewAlt": "The Adventist Church in Romania website"
+  },
+  "resurse-pentru-slujire": {
+    "summary": "Read the Romanian Union newsletter for Sabbath resources, announcements and church news.",
+    "detail": "Resurse pentru slujire brings together materials for pastors and local congregations. The link opens issue 515, dated 20 November 2026, in your browser.",
+    "guideTitle": "Explore a newsletter issue",
+    "steps": [
+      {
+        "title": "Check the contents",
+        "text": "Look for a topic under headings such as Sabbath resources, announcements, publications and media."
+      },
+      {
+        "title": "Open an item",
+        "text": "Follow the link in the relevant section to read the full article or access the resource."
+      }
+    ],
+    "previewAlt": "Issue 515 of the ministry newsletter"
+  },
+  "zecimi-si-daruri": {
+    "summary": "Give tithe and offerings online to support your local church or an Adventist project.",
+    "detail": "Zecimi și Daruri lets you choose where your contribution goes and how much to give. You can use the website or its Android and iOS apps.",
+    "guideTitle": "Make a contribution",
+    "steps": [
+      {
+        "title": "Choose a destination",
+        "text": "Find your local church or open a project to see what your gift will support."
+      },
+      {
+        "title": "Enter the amount",
+        "text": "Choose the type of contribution and enter the amount you want to give."
+      },
+      {
+        "title": "Review and confirm",
+        "text": "Check the destination and amount, then follow the payment instructions."
+      }
+    ],
+    "previewAlt": "The official Zecimi și Daruri website"
+  },
+  "adra": {
+    "summary": "Explore ADRA Romania’s humanitarian projects and find ways to donate or volunteer.",
+    "detail": "ADRA Romania supports vulnerable people through education, health and emergency response projects. The website introduces its work and explains how individuals and organisations can take part.",
+    "guideTitle": "Support a project",
+    "steps": [
+      {
+        "title": "Explore the projects",
+        "text": "Choose a cause, such as children’s education or help for people affected by disasters."
+      },
+      {
+        "title": "Choose how to help",
+        "text": "Browse the options for donors, volunteers and sponsors."
+      },
+      {
+        "title": "Follow the instructions",
+        "text": "Open the page for your chosen way to help and check the details provided by ADRA."
+      }
+    ],
+    "previewAlt": "The ADRA Romania website"
+  },
+  "ispravnicie": {
+    "summary": "Explore readings, sermons and seminars about generosity and Christian stewardship.",
+    "detail": "The Christian Stewardship Department shares materials for personal study and local churches, including books and readings for the tithe and offerings part of a service.",
+    "guideTitle": "Prepare an offering reading",
+    "steps": [
+      {
+        "title": "Choose a resource",
+        "text": "Open the resources section and browse readings, seminars, sermons or books."
+      },
+      {
+        "title": "Use the material",
+        "text": "Select a title and open its file to prepare for your meeting."
+      }
+    ],
+    "previewAlt": "The Christian Stewardship Department website"
+  },
+  "imnuri": {
+    "summary": "Find a hymn and display the lyrics for congregational singing.",
+    "detail": "The MyBible hymn collection brings Romanian hymn lyrics together in one place. Choose the collection for your group, then open the hymn you want to sing.",
+    "guideTitle": "Find a hymn for a service",
+    "steps": [
+      {
+        "title": "Choose a collection",
+        "text": "Select the main hymnbook or the youth collection."
+      },
+      {
+        "title": "Find a hymn",
+        "text": "Look up the hymn by its number or title."
+      },
+      {
+        "title": "Display the lyrics",
+        "text": "Open the selected hymn and use its lyrics for singing or projection."
+      }
+    ],
+    "previewAlt": "The MyBible hymn collections"
+  },
+  "mybible": {
+    "summary": "Read the Bible in multiple translations and follow a reading plan at your own pace.",
+    "detail": "MyBible brings Bible translations, devotionals and Sabbath School study resources together. Read a passage, compare versions or return to a reading plan on the web or in the mobile app.",
+    "guideTitle": "Study a passage",
+    "steps": [
+      {
+        "title": "Open the Bible",
+        "text": "Choose the book and chapter you want to read."
+      },
+      {
+        "title": "Compare translations",
+        "text": "Read the same passage in another available version."
+      },
+      {
+        "title": "Follow a plan",
+        "text": "Open the reading plans and continue with the passage for the day."
+      }
+    ],
+    "previewAlt": "The MyBible reading screen"
+  },
+  "academia-speranta": {
+    "summary": "Study the Bible at your own pace through video courses and written lessons.",
+    "detail": "Academia Speranța offers Romanian-language courses on the Bible and Christian life. Explore the course library to find a subject and a lesson format that suit you.",
+    "guideTitle": "Start a course",
+    "steps": [
+      {
+        "title": "Browse the library",
+        "text": "Open the courses section to see the available topics."
+      },
+      {
+        "title": "Choose a topic",
+        "text": "Read the course description and review the lessons."
+      },
+      {
+        "title": "Begin studying",
+        "text": "Open the first lesson and follow the materials provided."
+      }
+    ],
+    "previewAlt": "The Romanian Academia Speranța course platform"
+  },
+  "speranta-plus": {
+    "summary": "Watch Speranța TV and listen to Christian radio in a single app.",
+    "detail": "Speranța+ brings together live broadcasts, shows, podcasts and Bible study resources. Switch between television and audio programmes directly on your phone.",
+    "guideTitle": "Watch or listen",
+    "steps": [
+      {
+        "title": "Install the app",
+        "text": "Choose Google Play for Android or the App Store for iPhone."
+      },
+      {
+        "title": "Choose a programme",
+        "text": "Start live TV or radio from the home screen, or browse shows and podcasts on demand."
+      }
+    ],
+    "previewAlt": "The Speranța+ icon and app home screen"
+  },
+  "radio-vocea-sperantei": {
+    "summary": "Listen to Christian music and conversations about faith, family and everyday life.",
+    "detail": "Radio Vocea Speranței broadcasts music, interviews and programmes about faith and society. Listen live on the website or explore earlier episodes in the archive.",
+    "guideTitle": "Listen to the station",
+    "steps": [
+      {
+        "title": "Start live radio",
+        "text": "Open the website and start the audio player."
+      },
+      {
+        "title": "Find a programme",
+        "text": "Check the schedule for broadcast times or look up a show in the archive."
+      },
+      {
+        "title": "Listen on your phone",
+        "text": "Install Speranța+ and select the radio station to listen on the go."
+      }
+    ],
+    "previewAlt": "The Radio Vocea Speranței home page"
+  },
+  "speranta-tv": {
+    "summary": "Watch live Christian television or choose a programme from the video archive.",
+    "detail": "Speranța TV broadcasts sermons, interviews, concerts and other Christian programmes. Watch on the website, revisit an episode or use the Speranța+ mobile app.",
+    "guideTitle": "Watch a programme",
+    "steps": [
+      {
+        "title": "Check the schedule",
+        "text": "Open the TV guide to find a programme and its broadcast time."
+      },
+      {
+        "title": "Watch live",
+        "text": "Open the live section and start the player. The live channel is also available in Speranța+."
+      },
+      {
+        "title": "Catch up",
+        "text": "Browse the archive by programme or episode."
+      }
+    ],
+    "previewAlt": "The Speranța TV home page"
+  },
+  "hope-discovery": {
+    "summary": "Discover Christian video productions and the stories behind Hope Discovery’s projects.",
+    "detail": "Hope Discovery presents its films and works in progress, from the initial idea to footage from production. Its video section is a good place to start exploring.",
+    "guideTitle": "Explore the productions",
+    "steps": [
+      {
+        "title": "Choose a project",
+        "text": "Open the projects section and read about a production that interests you."
+      },
+      {
+        "title": "Watch the videos",
+        "text": "Visit the video section to see material published by the team."
+      }
+    ],
+    "previewAlt": "Video productions on Hope Discovery"
+  },
+  "hope-play": {
+    "summary": "Watch Christian films, documentaries and children’s programmes online.",
+    "detail": "Hope Play is a free streaming platform from Speranța Media Group. It brings together productions from several countries, including short films and stories for the whole family.",
+    "guideTitle": "Choose something to watch",
+    "steps": [
+      {
+        "title": "Browse the catalogue",
+        "text": "Explore the titles available on the home page."
+      },
+      {
+        "title": "Start watching",
+        "text": "Open a title that interests you and select the playback option."
+      }
+    ],
+    "previewAlt": "The Hope Play streaming catalogue"
+  },
+  "viata-si-sanatate": {
+    "summary": "Browse Bibles, Christian books and children’s reading in the publisher’s online shop.",
+    "detail": "The Viață și Sănătate bookshop presents titles from the Romanian Adventist publishing house. Browse by subject or look up a particular edition.",
+    "guideTitle": "Find a book",
+    "steps": [
+      {
+        "title": "Start with a title or category",
+        "text": "Search for a book or open a section such as Bibles or children’s books."
+      },
+      {
+        "title": "Compare editions",
+        "text": "Browse the available versions and formats."
+      },
+      {
+        "title": "Read the details",
+        "text": "Open the book’s page for its description and ordering information."
+      }
+    ],
+    "previewAlt": "The Viață și Sănătate online bookshop"
+  },
+  "curierul-adventist": {
+    "summary": "Read Curierul Adventist magazine and explore earlier issues in its digital archive.",
+    "detail": "Curierul Adventist covers Adventist church life in Romania. The site offers magazine issues and articles on church history, faith and current events.",
+    "guideTitle": "Read an issue",
+    "steps": [
+      {
+        "title": "Open the current issue",
+        "text": "Start with the magazine issue featured on the home page."
+      },
+      {
+        "title": "Browse the archive",
+        "text": "Look up an earlier issue in the digital collection."
+      },
+      {
+        "title": "Explore a topic",
+        "text": "Open the editorials or another section to find related articles."
+      }
+    ],
+    "previewAlt": "The featured issue of Curierul Adventist"
+  },
+  "semnele-timpului": {
+    "summary": "Read Christian perspectives on religion, society and everyday life.",
+    "detail": "Semnele Timpului publishes analysis and commentary on faith, culture, psychology and relationships. The website includes recent pieces and articles from the magazine.",
+    "guideTitle": "Find an article",
+    "steps": [
+      {
+        "title": "Choose a topic",
+        "text": "Browse recent articles on the home page or select a subject that interests you."
+      },
+      {
+        "title": "Explore the magazine",
+        "text": "Open the magazine section for its latest articles and recommendations."
+      }
+    ],
+    "previewAlt": "The Semnele Timpului magazine website"
+  },
+  "tineret-si-slujirea-copiilor": {
+    "summary": "Find programmes and events for children, teenagers and university students.",
+    "detail": "Tin.ro brings together initiatives including Licurici, Exploratori, Companioni and AMiCUS. Start with an age group or explore upcoming events.",
+    "guideTitle": "Find an activity",
+    "steps": [
+      {
+        "title": "Choose a programme",
+        "text": "Open the programme menu and select the group you are interested in."
+      },
+      {
+        "title": "Browse events",
+        "text": "Open an event listing for the details provided by its organisers."
+      }
+    ],
+    "previewAlt": "Programmes and events on Tin.ro"
+  },
+  "copiii-regelui": {
+    "summary": "Explore daily activities for children centred on faith, learning, health and relationships.",
+    "detail": "Copiii Regelui organises the day around four areas represented by a crown. Children can read the Bible, pray and keep track of ways they care for themselves and others.",
+    "guideTitle": "Start the day together",
+    "steps": [
+      {
+        "title": "Open the app",
+        "text": "Install Copiii Regelui from your phone’s app store and explore the four areas of the crown."
+      },
+      {
+        "title": "Choose an activity",
+        "text": "Start with a verse or an activity for the day. Return to the app to follow your progress."
+      }
+    ],
+    "previewAlt": "The colourful crown and an activity screen from Copiii Regelui"
+  }
+}

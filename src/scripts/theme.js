@@ -16,7 +16,7 @@
     themeColor.content = theme === 'dark' ? '#0d171b' : '#f7faf9';
     const button = document.getElementById('theme-toggle');
     if (button) {
-      const action = theme === 'dark' ? 'Activează tema luminoasă' : 'Activează tema întunecată';
+      const action = t(theme === 'dark' ? 'Activează tema luminoasă' : 'Activează tema întunecată');
       button.setAttribute('aria-label', action);
       button.title = action;
     }

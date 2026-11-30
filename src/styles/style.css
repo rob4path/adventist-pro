@@ -93,6 +93,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
   align-items: center;
   padding-top: clamp(1rem, 2vw, 1.65rem);
 }
+.language-picker { margin-inline-start: auto; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #57777a; border-radius: .65rem; }
+.language-picker a { display: grid; place-items: center; min-width: 2.35rem; min-height: 2rem; border-radius: .45rem; color: #deeeec; font-size: .85rem; font-weight: 650; }
+.language-picker a[aria-current] { background: #a0e1d6; color: #102e32; }
+.language-picker a:hover { text-decoration: underline; }
 .feature-identity .brand { color: #f4fbfa; }
 .feature-identity .brand-suffix { color: #9ae6da; }
 .feature-identity :focus-visible { outline-color: #a5e9df; }

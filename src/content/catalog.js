@@ -384,4 +384,4 @@ const projects = [
 const socialNetworkNames = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
 
 // The static page generator uses the same project records as the browser catalog.
-if (typeof module !== 'undefined') module.exports = { projects, categories, socialNetworkNames };
+if (typeof module !== 'undefined') module.exports = { projects, categories, socialNetworkNames, promotion };

@@ -11,8 +11,8 @@
   const link = feature.querySelector('.promoted-link');
   link.href = 'proiecte/' + encodeURIComponent(project.id) + '/';
   if (project.platforms.includes('Android') || project.platforms.includes('iOS')) {
-    feature.querySelector('.featured-kicker').textContent = promotion.appLabel || 'Aplicație recomandată';
-    link.textContent = 'Descoperă aplicația';
+    feature.querySelector('.featured-kicker').textContent = t(promotion.appLabel || 'Aplicație recomandată');
+    link.textContent = t('Descoperă aplicația');
   }
 
   const figure = feature.querySelector('.featured-preview');
@@ -24,13 +24,13 @@
       const image = new Image(screen.width, screen.height);
       image.className = index === 0 ? 'featured-phone' : 'featured-phone-secondary';
       image.alt = index === 0 ? screen.alt : '';
-      image.src = 'assets/projects/' + screen.file;
+      image.src = assetBase + 'projects/' + screen.file;
       figure.append(image);
     });
   } else {
     const image = new Image();
     image.alt = project.previewAlt;
-    image.src = 'assets/projects/' + project.preview + '.webp';
+    image.src = assetBase + 'projects/' + project.preview + '.webp';
     figure.append(image);
   }
   template.replaceWith(feature);

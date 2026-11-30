@@ -26,7 +26,7 @@ function setupPlatformMenu(select) {
   function syncSelection() {
     if (select.selectedIndex < 0) select.selectedIndex = 0;
     label.textContent = select.selectedOptions[0].label;
-    trigger.setAttribute('aria-label', 'Filtrează după platformă: ' + label.textContent);
+    trigger.setAttribute('aria-label', t('Filtrează după platformă') + ': ' + label.textContent);
     trigger.classList.toggle('is-filtered', select.value !== '');
     trigger.querySelector('.platform-symbol').innerHTML = icon(platformIcon[select.value] || 'sliders');
     buttons.forEach((button, index) => {

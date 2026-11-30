@@ -54,7 +54,7 @@ function notify(message) {
 }
 
 document.querySelectorAll('.about').forEach(button => button.addEventListener('click', () => {
-  get('dialog-content').innerHTML = '<div class="dialog-body about-body"><img class="about-mark" src="assets/semn.svg" alt=""><h2 id="dialog-title" class="dialog-title">Despre adventist.pro</h2><p>O carte pentru acasă, un imn pentru Sabat sau o aplicație pentru daruri. Aici poți descoperi proiectele digitale ale comunității adventiste din România și poți ajunge direct la cei care le dezvoltă.</p><p>Proiectele pe care le salvezi rămân în acest browser.</p></div>';
+  get('dialog-content').innerHTML = `<div class="dialog-body about-body"><img class="about-mark" src="${assetBase}semn.svg" alt=""><h2 id="dialog-title" class="dialog-title">${t('Despre adventist.pro')}</h2><p>${t('O carte pentru acasă, un imn pentru Sabat sau o aplicație pentru daruri. Aici poți descoperi proiectele digitale ale comunității adventiste din România și poți ajunge direct la cei care le dezvoltă.')}</p><p>${t('Proiectele pe care le salvezi rămân în acest browser.')}</p></div>`;
   dialog.showModal();
   get('close-dialog').focus({ preventScroll: true });
 }));
