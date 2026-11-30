@@ -50,7 +50,7 @@
   },
   "zecimi-si-daruri": {
     "primary": ["zecime", "zeciuială", "daruri", "donație", "donații", "plătesc zecimea online"],
-    "aliases": ["Zecime și daruri", "Zecimea și darurile", "MyGiving", "My Giving", "Tithes and Offerings"],
+    "aliases": ["Zecime și daruri", "Zecimea și darurile", "Tithes and Offerings"],
     "terms": [
       "zecime", "zecimea", "zecimi", "zeciuială", "dăruire", "dar", "daruri", "donație", "donații",
       "donez", "donează online", "ofer un dar", "returnez zecimea", "plata zecimii", "plătesc zecimea online",

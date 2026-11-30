@@ -130,7 +130,7 @@ const projects = [
       { title: "Verifică și confirmă", text: "Recitește destinația și suma afișate, apoi urmează pașii de plată din platformă." },
     ],
     stores: { Android: 'https://play.google.com/store/apps/details?id=ro.adventist.offerings', iOS: 'https://apps.apple.com/ro/app/tithes-and-offerings/id6830202200' },
-    url: 'https://zecimisidaruri.ro/', platforms: ['Web', 'Android', 'iOS'], keywords: 'donații dăruire zecime contribuții dar mygiving'
+    url: 'https://zecimisidaruri.ro/', platforms: ['Web', 'Android', 'iOS'], keywords: 'donații dăruire zecime contribuții dar'
   },
   {
     id: 'adra', title: 'ADRA', categories: ['daruri'], cover: 'umanitar', preview: 'adra-site', previewAlt: 'Pagina ADRA România cu proiecte și modalități de implicare', domain: 'adra.ro',

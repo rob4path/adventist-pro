@@ -50,8 +50,18 @@ for (const locale of ['ro', 'en']) {
     for (const prefix of ['my', 'MY', 'myb', 'my bi', 'mybibl']) {
       assert.equal(first(prefix), 'mybible', prefix);
     }
-    assert.equal(first('my giv'), 'zecimi-si-daruri');
     assert.equal(rank(projects, '?!').length, 0);
+  });
+
+  test(locale + ' — My Giving is an English-only search alias', () => {
+    for (const query of ['my giv', 'My Giving', 'MyGiving']) {
+      const hits = rank(projects, query).map(project => project.id);
+      if (locale === 'en') assert.equal(hits[0], 'zecimi-si-daruri', query);
+      else assert.ok(!hits.includes('zecimi-si-daruri'), query);
+    }
+    if (locale === 'ro') {
+      assert.ok(!rank(projects, 'my').some(project => project.id === 'zecimi-si-daruri'));
+    }
   });
 
   test(locale + ' — project names, primary intents and known spellings', () => {
