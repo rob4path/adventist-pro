@@ -93,10 +93,31 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
   align-items: center;
   padding-top: clamp(1rem, 2vw, 1.65rem);
 }
-.language-picker { margin-inline-start: auto; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #57777a; border-radius: .65rem; }
-.language-picker a { display: grid; place-items: center; min-width: 2.35rem; min-height: 2rem; border-radius: .45rem; color: #deeeec; font-size: .85rem; font-weight: 650; }
-.language-picker a[aria-current] { background: #a0e1d6; color: #102e32; }
-.language-picker a:hover { text-decoration: underline; }
+.language-picker { margin-inline-start: auto; }
+.language-picker a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .45rem .78rem;
+  border: 1px solid #537677;
+  border-radius: .8rem;
+  background: #193b40;
+  color: #f2f8f6;
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1;
+}
+.language-picker a:hover { background: #244b50; border-color: #80a5a1; }
+.language-flag {
+  width: 1.38rem;
+  height: .92rem;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px #ffffff30;
+}
 .feature-identity .brand { color: #f4fbfa; color-scheme: dark; }
 .feature-identity .brand-suffix { color: #9ae6da; }
 .feature-identity :focus-visible { outline-color: #a5e9df; }

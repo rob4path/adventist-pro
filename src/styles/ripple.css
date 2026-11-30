@@ -1,0 +1,33 @@
+.tap-ripple-host {
+  position: relative;
+}
+
+.tap-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tap-ripple::before {
+  content: "";
+  position: absolute;
+  left: var(--ripple-x);
+  top: var(--ripple-y);
+  width: var(--ripple-size);
+  height: var(--ripple-size);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, currentColor 0%, currentColor 55%, transparent 100%);
+  animation: tap-ripple 420ms cubic-bezier(.18, .65, .26, 1) both;
+}
+
+@keyframes tap-ripple {
+  from { transform: translate(-50%, -50%) scale(.12); opacity: .19; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-ripple { display: none; }
+}

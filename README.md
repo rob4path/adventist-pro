@@ -32,7 +32,7 @@ Deschide [catalogul local](http://127.0.0.1:8000/). După ce editezi sursele, ru
 
 ## Limbile catalogului
 
-Pagina principală și paginile proiectelor se deschid implicit în română. Selectorul **RO / EN** din antet schimbă limba paginii curente și salvează alegerea în `localStorage`, la cheia `adventist.pro.language`. Un link către [/en/](https://adventist-pro.techandfriends.ro/en/) deschide direct versiunea engleză.
+Pagina principală și paginile proiectelor se deschid implicit în română. Butonul din dreapta sus afișează steagul și codul limbii curente. O apăsare comută aceeași pagină între română și engleză și salvează alegerea în `localStorage`, la cheia `adventist.pro.language`. Un link către [/en/](https://adventist-pro.techandfriends.ro/en/) deschide direct versiunea engleză.
 
 La adăugarea unui proiect, completează [descrierea și pașii în engleză](src/content/en/projects.json) sub același `id`. [Dicționarul interfeței](src/content/en/interface.json) conține etichetele, categoriile și descrierile capturilor de telefon. Generatorul produce pagini HTML pentru ambele limbi. Numele proiectelor, capturile originale și adresele oficiale sunt comune.
 

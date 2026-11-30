@@ -126,6 +126,8 @@ function projectPage(project) {
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="ripple.css">
+  <script src="ripple.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="site-ui.js" defer></script>
   <script src="project.js" defer></script>
@@ -191,6 +193,20 @@ function translateText(text) {
   return Object.hasOwn(englishText, value) ? text.replace(value, html(englishText[value])) : text;
 }
 
+// Show the current language. The link goes to the same page in the other one.
+function languageToggle(lang, destination) {
+  const english = lang === 'en';
+  const target = english ? 'ro' : 'en';
+  const code = lang.toUpperCase();
+  const name = english ? 'English' : 'Română';
+  const action = english ? 'Switch to Romanian' : 'Schimbă în engleză';
+  return `<a data-language="${target}" href="${html(destination)}" hreflang="${target}"
+              aria-label="${code} · ${name}. ${action}" title="${action}">
+              <img class="language-flag" src="/assets/flags/${english ? 'gb' : 'ro'}.svg" width="24" height="16" alt="">
+              <span>${code}</span>
+            </a>`;
+}
+
 function languagePage(markup, route, lang) {
   const english = lang === 'en';
   const ro = '/' + route;
@@ -206,16 +222,13 @@ function languagePage(markup, route, lang) {
       .replace('content="ro_RO"', 'content="en_GB"')
       .replace('assets/catalog-preview.jpg', 'assets/catalog-preview-en.jpg')
       .replaceAll('content="' + origin + '/"', 'content="' + origin + '/en/"')
-      .replace(' aria-current="true">RO', '>RO')
-      .replace('aria-label="English">EN', 'aria-label="English" aria-current="true">EN')
       .replace(/(src|href)="(assets\/[^"]+|[\w-]+\.(?:css|js))"/g, (match, attr, file) =>
         ['catalog.js', 'app.js'].includes(file) ? match : attr + '="/' + file + '"')
       .replace('<script src="/language.js">', '<script src="strings.js"></script>\n  <script src="/language.js">');
   }
   const canonical = english ? en : ro;
   return markup
-    .replace('data-language="ro" href="/"', 'data-language="ro" href="' + ro + '"')
-    .replace('data-language="en" href="/en/"', 'data-language="en" href="' + en + '"')
+    .replace('<!-- language-toggle -->', languageToggle(lang, english ? ro : en))
     .replace(/<link rel="canonical" href="[^"]+">/, `<link rel="canonical" href="${origin}${canonical}">
   <link rel="alternate" hreflang="ro" href="${origin}${ro}">
   <link rel="alternate" hreflang="en" href="${origin}${en}">
