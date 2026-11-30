@@ -154,7 +154,7 @@ h1 span{color:#9ae6da}
 .search input::placeholder{color:var(--search-hint);opacity:1}
 .search input::-webkit-search-cancel-button{display:none}
 .search .icon{width:1.1rem;height:1.1rem}
-kbd{font:normal .83rem var(--sans);height:1.48rem;width:1.43rem;display:grid;place-items:center;border:1px solid var(--control-line);border-radius:.32rem;background:var(--hover);color:var(--muted)}
+kbd{font:normal .83rem var(--sans);height:1.48rem;padding:0 .4rem;flex:none;white-space:nowrap;display:grid;place-items:center;border:1px solid var(--control-line);border-radius:.32rem;background:var(--hover);color:var(--muted)}
 #clear-search{padding:.3rem;color:var(--search-hint)}
 .hero-art{position:relative;align-self:stretch;isolation:isolate;min-width:0;container-type:inline-size}
 .hero-art::before{content:"";position:absolute;inset:-25% -9% -20% -16%;background-image:linear-gradient(#bbf5e911 1px,transparent 1px),linear-gradient(90deg,#bbf5e911 1px,transparent 1px);background-size:35px 35px;transform:skewY(-15deg);mask-image:radial-gradient(ellipse at 51% 52%,black,transparent 68%)}

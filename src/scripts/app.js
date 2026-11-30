@@ -1,4 +1,8 @@
 const search = get('search-input');
+const appleKeyboard = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform);
+const shortcut = get('shortcut');
+shortcut.textContent = appleKeyboard ? '⌘ K' : 'Ctrl K';
+search.setAttribute('aria-keyshortcuts', appleKeyboard ? 'Meta+K' : 'Control+K');
 const platform = get('platform');
 const categoriesBar = get('categories');
 const cards = get('cards');
@@ -113,7 +117,7 @@ function render() {
   updateSavedCount(saved.size);
   savedNav.setAttribute('aria-pressed', String(savedOnly));
   categoriesBar.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === selected)));
-  get('shortcut').hidden = !!search.value;
+  shortcut.hidden = !!search.value;
   get('clear-search').hidden = !search.value;
   get('empty').hidden = filtered.length !== 0;
   const noSaved = savedOnly && !saved.size;
@@ -209,10 +213,15 @@ document.querySelectorAll('.home').forEach(link => link.addEventListener('click'
   window.scrollTo(0, 0);
 }));
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !dialog.open && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-    event.preventDefault();
-    search.focus();
-    search.select();
-  }
+  if (event.defaultPrevented || event.isComposing || event.altKey || dialog.open) return;
+  const commandK = event.key.toLowerCase() === 'k' && !event.shiftKey &&
+    (appleKeyboard ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey);
+  const active = document.activeElement;
+  const slash = event.key === '/' && !event.ctrlKey && !event.metaKey &&
+    !active.isContentEditable && !active.matches('input, select, textarea');
+  if (!commandK && !slash) return;
+  event.preventDefault();
+  search.focus();
+  search.select();
 });
 render();
