@@ -101,10 +101,15 @@ categoriesBar.innerHTML = categories.map(item => `<button type="button" class="c
 function render() {
   const eligible = projects.filter(project =>
     (!savedOnly || saved.has(project.id)) &&
-    (selected === 'all' || project.categories.includes(selected)) &&
-    (!platform.value || project.platforms.includes(platform.value))
+    (selected === 'all' || project.categories.includes(selected))
   );
-  const filtered = rankProjects(eligible, search.value);
+  const resultsByPlatform = new Map();
+  for (const { value } of platform.options) {
+    const candidates = value ? eligible.filter(project => project.platforms.includes(value)) : eligible;
+    resultsByPlatform.set(value, rankProjects(candidates, search.value));
+  }
+  syncPlatformMenu(resultsByPlatform);
+  const filtered = resultsByPlatform.get(platform.value);
   const searching = Boolean(search.value.trim());
   if (featuredCard) featuredCard.hidden = searching;
   cards.innerHTML = filtered.map(card).join('');
@@ -128,7 +133,6 @@ function render() {
 function resetFilters() {
   selected = 'all';
   platform.value = '';
-  syncPlatformMenu();
   search.value = '';
   syncSearchUrl();
 }

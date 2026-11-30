@@ -12,7 +12,7 @@ function setupPlatformMenu(select) {
     button.setAttribute('role', 'menuitemradio');
     button.innerHTML =
       '<span class="platform-option-icon">' + icon(platformIcon[option.value] || 'grid') + '</span>' +
-      '<span></span><span class="platform-check">' + icon('check') + '</span>';
+      '<span></span><span class="platform-count"></span><span class="platform-check">' + icon('check') + '</span>';
     button.children[1].textContent = option.label;
     button.addEventListener('click', () => {
       select.value = option.value;
@@ -23,7 +23,7 @@ function setupPlatformMenu(select) {
     return button;
   });
 
-  function syncSelection() {
+  function syncSelection(resultsByPlatform) {
     if (select.selectedIndex < 0) select.selectedIndex = 0;
     label.textContent = select.selectedOptions[0].label;
     trigger.setAttribute('aria-label', t('Filtrează după platformă') + ': ' + label.textContent);
@@ -31,6 +31,7 @@ function setupPlatformMenu(select) {
     trigger.querySelector('.platform-symbol').innerHTML = icon(platformIcon[select.value] || 'sliders');
     buttons.forEach((button, index) => {
       button.setAttribute('aria-checked', String(index === select.selectedIndex));
+      button.querySelector('.platform-count').textContent = resultsByPlatform.get(select.options[index].value).length;
     });
   }
 
@@ -97,8 +98,6 @@ function setupPlatformMenu(select) {
   });
   window.addEventListener('resize', positionMenu);
   window.addEventListener('scroll', positionMenu, { passive: true });
-  select.addEventListener('change', syncSelection);
-  syncSelection();
   select.hidden = true;
   trigger.hidden = false;
   return syncSelection;
