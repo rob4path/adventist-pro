@@ -479,6 +479,7 @@ h2:focus{outline:0}
 }
 .card-domain:hover, .card-domain:focus-visible { text-decoration: underline; text-underline-offset: .18em; }
 .card-domain + .card-meta { margin-top: 0; }
+.web-only > .card-domain { flex: none; align-self: center; margin: 0 0 0 auto; }
 .platform-list{gap:.75rem;flex-wrap:wrap}
 .card-meta {
   --social-target: 2rem;

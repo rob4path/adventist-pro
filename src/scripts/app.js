@@ -91,10 +91,29 @@ function card(project) {
       <h3 class="card-title"><a class="card-open" href="proiecte/${project.id}/">${project.title}</a></h3>
       <p>${project.summary}</p>
       ${website}
-      <div class="card-meta">${platformList(project)}<div class="card-social">${socialLinks(project)}</div></div>
+      <div class="card-meta${website && project.platforms.length === 1 ? ' web-only' : ''}">${platformList(project)}<div class="card-social">${socialLinks(project)}</div></div>
     </div>
   </article>`;
 }
+
+// Measure the rendered hostname and controls so font size and touch targets count.
+function positionWebDomain(footer) {
+  const link = footer.parentElement.querySelector('.card-domain');
+  const platforms = footer.querySelector('.platform-list');
+  const social = footer.querySelector('.card-social');
+  const gap = parseFloat(getComputedStyle(footer).columnGap);
+  const required = platforms.getBoundingClientRect().width + link.getBoundingClientRect().width +
+    social.getBoundingClientRect().width + gap * (social.childElementCount ? 2 : 1);
+  if (required <= footer.getBoundingClientRect().width) {
+    if (link.parentElement !== footer) platforms.after(link);
+  } else if (link.parentElement === footer) {
+    footer.before(link);
+  }
+}
+const footerObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) positionWebDomain(target);
+});
+document.fonts.ready.then(() => cards.querySelectorAll('.web-only').forEach(positionWebDomain));
 
 categoriesBar.innerHTML = categories.map(item => `<button type="button" class="category-btn" data-category="${item.id}" aria-pressed="false">${icon(item.icon)}${item.name}</button>`).join('');
 
@@ -112,7 +131,9 @@ function render() {
   const filtered = resultsByPlatform.get(platform.value);
   const searching = Boolean(search.value.trim());
   if (featuredCard) featuredCard.hidden = searching;
+  footerObserver.disconnect();
   cards.innerHTML = filtered.map(card).join('');
+  cards.querySelectorAll('.web-only').forEach(footer => footerObserver.observe(footer));
   const heading = get('catalog-title');
   if (savedOnly) heading.textContent = t('Proiecte salvate');
   else if (searching) heading.textContent = t('Rezultate');
