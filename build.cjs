@@ -130,7 +130,6 @@ function projectPage(project) {
   <script src="ripple.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="site-ui.js" defer></script>
-  <script src="project.js" defer></script>
 </head>
 <body class="project-page">
   <a class="skip" href="${route}#prezentare">Sari la prezentare</a>
@@ -144,11 +143,7 @@ function projectPage(project) {
             <h1 id="project-title">${title}</h1>
             <p class="intro-text">${html(project.detail)}</p>
             <div class="platform-list" aria-label="Platforme disponibile">${platforms}</div>
-            <div class="project-actions">
-              ${mainLinks(project)}
-              <button class="copy-link" type="button" id="copy-link" hidden><span data-icon="link"></span>Copiază link</button>
-            </div>
-            <label class="share-fallback" hidden>Adresa paginii<input type="url" readonly></label>
+            <div class="project-actions">${mainLinks(project)}</div>
           </div>
           ${projectPreview(project)}
         </div>
