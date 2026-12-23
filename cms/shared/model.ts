@@ -1,4 +1,5 @@
 import { z } from "zod";
+import lucide from "./lucide.json";
 export const labels = {
   create: "Creare",
   edit: "Editare",
@@ -46,11 +47,33 @@ export const icons = [
   "mail",
   "bookmark",
 ] as const;
+const symbolNames = new Set<string>([
+  ...icons,
+  ...lucide.map((k) => "lucide:" + k),
+]);
+export const glyph = z
+  .string()
+  .max(32)
+  .regex(/^[\p{L}\p{N}\p{M}\p{S}\p{P}\u200d\u{e0020}-\u{e007f}]+$/u)
+  .refine(
+    (value) => Array.from(new Intl.Segmenter("ro").segment(value)).length === 1,
+    "Alege un singur emoji sau simbol.",
+  );
+export const categoryIcon = z
+  .string()
+  .max(90)
+  .refine(
+    (value) =>
+      symbolNames.has(value) ||
+      /^upload-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.png$/.test(value) ||
+      (value.startsWith("glyph:") && glyph.safeParse(value.slice(6)).success),
+    "Alege o pictogramă validă.",
+  );
 export const category = z.object({
   id: slug.refine((v) => v !== "all"),
   name: title,
   en: title,
-  icon: z.enum(icons),
+  icon: categoryIcon,
 });
 export const promotion = z.object({
   enabled: z.boolean(),

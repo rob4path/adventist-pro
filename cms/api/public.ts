@@ -3,7 +3,7 @@ import type { Env } from "./auth";
 export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
   const path = new URL(req.url).pathname;
   const match =
-    /^\/(en\/)?(?:catalog\.js|proiecte\/([a-z0-9-]+)(\/)?|assets\/projects\/(upload-[a-f0-9-]+\.webp))$/.exec(
+    /^\/(en\/)?(?:catalog\.js|proiecte\/([a-z0-9-]+)(\/)?|assets\/projects\/(upload-[a-f0-9-]+\.(?:webp|png)))$/.exec(
       path,
     );
   if (!match || !["GET", "HEAD"].includes(req.method))
@@ -19,7 +19,7 @@ export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
     if (!blob) return new Response("Imagine inexistentă", { status: 404 });
     const res = new Response(blob.body, {
       headers: {
-        "Content-Type": "image/webp",
+        "Content-Type": file.endsWith(".png") ? "image/png" : "image/webp",
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public,max-age=31536000,immutable",
       },

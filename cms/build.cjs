@@ -9,10 +9,10 @@ for (const name of [
   "theme",
   "ripple",
   "platform-menu",
-  "site-ui",
   "promotion",
 ])
   fs.copyFileSync(src + "scripts/" + name + ".js", "dist/" + name + ".js");
+require("./symbols.cjs")(read("scripts/site-ui.js"));
 fs.writeFileSync(
   "dist/promotion.js",
   read("scripts/promotion.js").replace(

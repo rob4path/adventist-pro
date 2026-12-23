@@ -353,3 +353,59 @@ test("Parola unui membru respectă proiectele alocate, expirarea și revocarea a
   for (const table of ["member_sessions", "member_passwords"])
     assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM " + table).get()!.n, 0);
 });
+
+test("Pictogramele personalizate se salvează în ambele limbi și sunt validate", async () => {
+  const { call, sql } = setup();
+  const { categories, promotion, rows } = await call("state");
+  const target = categories.find(
+    (g: any) => g.id === rows[0].draft.categories[0],
+  );
+  for (const icon of [
+    "lucide:book-open",
+    "glyph:🎙️",
+    "glyph:👩‍💻",
+    "upload-" + crypto.randomUUID() + ".png",
+  ]) {
+    target.icon = icon;
+    await call("settings", { categories, promotion });
+    const saved = await call("state");
+    assert.equal(
+      saved.categories.find((g: any) => g.id === target.id).icon,
+      icon,
+    );
+    for (const lang of ["ro", "en"]) {
+      const path = lang === "ro" ? "/catalog.js" : "/en/catalog.js";
+      const code = sql
+        .prepare("SELECT body FROM rendered WHERE path=?")
+        .get(path)!.body as string;
+      assert.ok(code.includes(JSON.stringify(icon)));
+      assert.ok(
+        page(rows[0].draft, saved.categories, lang).includes(
+          'data-icon="' + icon + '"',
+        ),
+      );
+    }
+  }
+  for (const icon of [
+    "lucide:no-such-icon",
+    "glyph:ab",
+    "glyph:<script>",
+    "../test.webp",
+    "https://example.com/image.png",
+    '" onload="bad',
+  ]) {
+    target.icon = icon;
+    await call("settings", { categories, promotion }, undefined, 400);
+  }
+  for (const name of ["book-open", "mic", "house"])
+    assert.ok(
+      readFileSync("dist/assets/symbols/" + name[0] + ".svg", "utf8").includes(
+        'id="' + name + '"',
+      ),
+    );
+  assert.ok(
+    readFileSync("dist/assets/symbols/original.svg", "utf8").includes(
+      'id="radio"',
+    ),
+  );
+});

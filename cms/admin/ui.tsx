@@ -107,7 +107,7 @@ export async function api(cmd: string, data?: any) {
           method: "POST",
           headers: {
             "Content-Type":
-              data instanceof Blob ? "image/webp" : "application/json",
+              data instanceof Blob ? data.type : "application/json",
           },
           body: data instanceof Blob ? data : JSON.stringify(data),
         },

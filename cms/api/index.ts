@@ -55,9 +55,12 @@ app.all("/admin/api/:command", async (c) => {
   ensure(
     writing
       ? req.headers.get("Origin") === new URL(req.url).origin &&
-          ["application/json", "image/webp"].includes(
-            req.headers.get("Content-Type") || "",
-          )
+          req.headers.get("Content-Type") ===
+            (cmd === "uploadIcon"
+              ? "image/png"
+              : cmd === "upload"
+                ? "image/webp"
+                : "application/json")
       : req.method === "GET" && cmd === "state",
   );
   const cookie = sessionCookie(req, env);
@@ -102,21 +105,35 @@ app.all("/admin/api/:command", async (c) => {
   const me = await user(env, email);
   const can = (right: Parameters<typeof allowed>[1], row?: Row) =>
     allowed(me, right, row);
-  if (cmd === "upload") {
-    ensure(can("create") || can("edit"));
-    const buf = await req.arrayBuffer(),
-      bytes = new Uint8Array(buf),
-      sig = new TextDecoder().decode(bytes.slice(0, 16));
-    ensure(
-      req.headers.get("Content-Type") === "image/webp" &&
-        /^RIFF[\s\S]{4}WEBPVP8/.test(sig) &&
-        bytes.length <= 2000000,
-      "Fișier WebP invalid sau peste 2 MB.",
-      400,
-    );
-    const file = "upload-" + crypto.randomUUID() + ".webp";
+  if (cmd === "upload" || cmd === "uploadIcon") {
+    const isIcon = cmd === "uploadIcon";
+    ensure(isIcon ? can("settings") : can("create") || can("edit"));
+    const buf = await req.arrayBuffer();
+    if (isIcon) {
+      const png = new DataView(buf);
+      ensure(
+        buf.byteLength >= 33 &&
+          buf.byteLength <= 131072 &&
+          png.getUint32(0) === 0x89504e47 &&
+          png.getUint32(4) === 0x0d0a1a0a &&
+          png.getUint32(8) === 13 &&
+          png.getUint32(12) === 0x49484452 &&
+          png.getUint32(16) === 128 &&
+          png.getUint32(20) === 128,
+        "Pictograma trebuie să fie o imagine PNG de 128 × 128 px.",
+        400,
+      );
+    } else {
+      const sig = new TextDecoder().decode(buf.slice(0, 16));
+      ensure(
+        /^RIFF[\s\S]{4}WEBPVP8/.test(sig) && buf.byteLength <= 2000000,
+        "Fișier WebP invalid sau peste 2 MB.",
+        400,
+      );
+    }
+    const file = "upload-" + crypto.randomUUID() + (isIcon ? ".png" : ".webp");
     await env.MEDIA.put(file, buf, {
-      httpMetadata: { contentType: "image/webp" },
+      httpMetadata: { contentType: isIcon ? "image/png" : "image/webp" },
     });
     return c.json({ file });
   }

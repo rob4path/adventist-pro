@@ -40,12 +40,12 @@ import { arrayMove } from "@dnd-kit/sortable";
 import {
   labels,
   rights,
-  icons,
   type Member,
   type State,
   type Role,
 } from "../shared/model";
 import { Button, Field, Modal, slugify, toggle, type Run } from "./ui";
+import { IconPicker } from "./icon-picker";
 type Props = { state: State; run: Run };
 function SortRow({
   id,
@@ -240,17 +240,12 @@ export function Settings({ state, run }: Props) {
                   value={g.en}
                   onChange={(en) => update(i, { en })}
                 />
-                <label>
-                  Simbol
-                  <select
-                    value={g.icon}
-                    onChange={(e) => update(i, { icon: e.target.value })}
-                  >
-                    {icons.map((icon) => (
-                      <option key={icon}>{icon}</option>
-                    ))}
-                  </select>
-                </label>
+                <IconPicker
+                  value={g.icon}
+                  name={g.name}
+                  disabled={saving}
+                  onChange={(icon) => update(i, { icon })}
+                />
                 <div className="actions">
                   <Button
                     disabled={!i || saving}

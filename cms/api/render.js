@@ -148,7 +148,7 @@ function projectPage(project, categories) {
   const tags = project.categories
     .map((id) => {
       const category = categoryById.get(id);
-      return `<span class="project-tag"><span data-icon="${category.icon}"></span>${html(category.name)}</span>`;
+      return `<span class="project-tag"><span data-icon="${html(category.icon)}"></span>${html(category.name)}</span>`;
     })
     .join("");
   const platforms = project.platforms
