@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { project, ready, category, allowed } from "../shared/model";
 import app from "../api/index";
-import { page, catalog } from "../api/render.js";
+import { homepage, page, catalog } from "../api/render.js";
 import { digest } from "../api/auth";
 import { derivePassword } from "../shared/password";
 function setup() {
@@ -651,4 +651,22 @@ test("Formularul respinge linkuri invalide, spam și cereri din alte origini", a
     limit: async () => ({ success: false }),
   });
   assert.equal((await call("state")).pendingProposals, 0);
+});
+
+test("Linkul de administrare apare o singură dată lângă Despre, în ambele limbi", async () => {
+  const { call } = setup();
+  const { rows, categories } = await call("state");
+  for (const lang of ["ro", "en"]) {
+    for (const body of [
+      homepage(lang),
+      page(rows[0].draft, categories, lang),
+    ]) {
+      assert.match(
+        body,
+        /<button class="about"[^>]*>[^<]+<\/button><a class="admin-link" href="\/admin\/">/,
+      );
+      assert.equal(body.split('class="admin-link"').length, 2);
+      assert.ok(body.includes(lang === "ro" ? "Administrare" : "Admin"));
+    }
+  }
 });

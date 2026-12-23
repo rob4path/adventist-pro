@@ -1,3 +1,4 @@
+import { withAdminLink } from "../shared/footer.js";
 import { catalog, page } from "./render.js";
 import type { Env } from "./auth";
 export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
@@ -33,6 +34,8 @@ export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
     .bind(path)
     .first<{ body: string }>();
   let body = prepared?.body;
+  // Previously published pages can still have the original footer in D1.
+  if (id && body) body = withAdminLink(body, prefix ? "en" : "ro");
   if (!body) {
     const [config, items] = await env.DB.batch<any>([
       env.DB.prepare("SELECT categories,promotion FROM settings"),

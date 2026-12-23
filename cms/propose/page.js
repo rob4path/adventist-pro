@@ -1,3 +1,4 @@
+import { adminLink } from "../shared/footer.js";
 const icon = (name) =>
   '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/symbols/' +
   name[0] +
@@ -86,5 +87,6 @@ export function proposalPage(lang, languageToggle) {
       </section>
     </div>
   </main>
+  <footer class="proposal-footer">${adminLink(lang)}</footer>
 </body></html>`;
 }

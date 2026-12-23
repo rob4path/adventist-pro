@@ -1,3 +1,4 @@
+import { withAdminLink } from "../shared/footer.js";
 // Shared layout from the original catalog. Render only validated project fields.
 import home from "./home.json" with { type: "json" };
 import englishText from "../../src/content/en/interface.json" with { type: "json" };
@@ -273,7 +274,7 @@ function languagePage(markup, route, lang) {
       );
   }
   const canonical = english ? en : ro;
-  return markup
+  return withAdminLink(markup, lang)
     .replace(
       "<!-- language-toggle -->",
       languageToggle(lang, english ? ro : en),

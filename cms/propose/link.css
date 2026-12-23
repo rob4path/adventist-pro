@@ -40,3 +40,56 @@
     gap: 0.25rem;
   }
 }
+
+.footer-links,
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+}
+.footer-links {
+  gap: 1.4rem;
+}
+.admin-link {
+  gap: 0.42rem;
+  padding: 0.55rem 0.8rem;
+  min-height: 2.6rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0.65rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--copy);
+}
+.admin-link .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.admin-link:hover,
+.admin-link:focus-visible {
+  background: var(--hover);
+  border-color: var(--accent-line);
+  color: var(--primary);
+}
+.proposal-footer {
+  margin-top: 1.5rem;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  color-scheme: dark;
+}
+.proposal-footer .admin-link {
+  color: #d9e8e8;
+  border-color: #537677;
+}
+.proposal-footer .admin-link:hover,
+.proposal-footer .admin-link:focus-visible {
+  background: #244b50;
+  border-color: #80a5a1;
+}
+@media (max-width: 600px) {
+  .footer-links {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}
