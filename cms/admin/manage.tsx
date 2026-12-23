@@ -362,7 +362,7 @@ export function Team({ state, run }: Props) {
     encodeURIComponent("Invitație în echipa Adventist Pro") +
     "&body=" +
     encodeURIComponent(
-      "Bună!\n\nTe invit să lucrezi la catalogul Adventist Pro. Deschide acest link privat în Safari sau Chrome și creează o cheie de acces cu Touch ID, Face ID sau PIN.\n\n" +
+      "Bună!\n\nTe invit să lucrezi la catalogul Adventist Pro. Deschide linkul privat de mai jos și alege o parolă pentru a-ți activa contul. Apoi te poți conecta cu adresa de e-mail și parola aleasă.\n\n" +
         link +
         "\n\nLinkul este valabil șapte zile, o singură dată. Te rog să nu îl redirecționezi.",
     );
@@ -708,8 +708,8 @@ export function Team({ state, run }: Props) {
                 )}
                 {(!existing || m.expires) && (
                   <small>
-                    Generezi un link privat. Apoi alegi dacă îl copiezi sau
-                    deschizi aplicația de e-mail. Nu se trimite nimic automat.
+                    Persoana invitată își alege parola când deschide linkul
+                    privat. Tu îi trimiți linkul. Nu se trimite nimic automat.
                   </small>
                 )}
                 <div className="bar">
@@ -835,7 +835,7 @@ export function Team({ state, run }: Props) {
             <p>
               {state.local
                 ? "Demonstrație locală. Nu trimite acest link."
-                : "În aplicația de e-mail verifici mesajul și apeși Trimite. Persoana deschide linkul și salvează un passkey. Starea din Echipă devine Activ."}
+                : "În aplicația de e-mail verifici mesajul și apeși Trimite. Persoana invitată își alege parola și intră direct în cont. În Echipă va apărea cu starea „Activ”."}
             </p>
             <small>
               După închidere poți genera un link nou din Gestionează. Linkul

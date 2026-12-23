@@ -1,6 +1,6 @@
 import { emptyProject, slugify } from "../shared/model";
 import { getCookie } from "hono/cookie";
-import { passkey, sessionCookie } from "./passkeys";
+import { password, sessionCookie } from "./password";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
@@ -60,13 +60,10 @@ app.all("/admin/api/:command", async (c) => {
           )
       : req.method === "GET" && cmd === "state",
   );
-  if (
-    ["options", "verify", "logout", "invitation", "salt", "password"].includes(
-      cmd,
-    )
-  )
-    return passkey(c, cmd);
-  const email = await identity(req, env, getCookie(c, sessionCookie));
+  const cookie = sessionCookie(req, env);
+  if (["logout", "invitation", "salt", "password"].includes(cmd))
+    return password(c, cmd, cookie);
+  const email = await identity(req, env, getCookie(c, cookie));
   const conf = await q("SELECT * FROM settings").first<any>();
   const categories = JSON.parse(conf.categories),
     promo = JSON.parse(conf.promotion);
@@ -102,36 +99,6 @@ app.all("/admin/api/:command", async (c) => {
       );
     }
   };
-  if (cmd === "accept") {
-    ensure(local(req, env));
-    const token = await digest(
-      z
-        .string()
-        .min(64)
-        .parse(((await req.json()) as any).token),
-    );
-    const now = Date.now();
-    ensure(
-      await q(
-        "SELECT email FROM members WHERE token=? AND email=? AND expires>?",
-        token,
-        email,
-        now,
-      ).first(),
-      "Invitația a expirat sau aparține altui cont.",
-    );
-    await commit(
-      [
-        q(
-          "UPDATE members SET token=NULL,expires=NULL WHERE email=? AND token=?",
-          email,
-          token,
-        ),
-      ],
-      "Invitație acceptată",
-    );
-    return c.json({ ok: true });
-  }
   const me = await user(env, email);
   const can = (right: Parameters<typeof allowed>[1], row?: Row) =>
     allowed(me, right, row);

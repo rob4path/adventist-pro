@@ -26,12 +26,12 @@ export function local(req: Request, env: Env) {
   );
 }
 export async function identity(req: Request, env: Env, session?: string) {
-  if (local(req, env)) return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
+  if (!session && local(req, env)) return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
   ensure(session, "Autentifică-te pentru a continua.", 401);
   const hash = await digest(session),
     now = Date.now();
   const entry = await env.DB.prepare(
-    "SELECT p.email FROM sessions s JOIN passkeys p ON p.id=s.credential WHERE s.hash=? AND s.expires>? UNION ALL SELECT a.email FROM owner_sessions s JOIN administrator a ON a.id=s.owner WHERE s.hash=? AND s.expires>? AND a.token IS NULL",
+    "SELECT m.email FROM member_sessions s JOIN members m ON m.email=s.email WHERE s.hash=? AND s.expires>? AND m.token IS NULL AND NOT EXISTS (SELECT 1 FROM administrator a WHERE a.email=m.email) UNION ALL SELECT a.email FROM owner_sessions s JOIN administrator a ON a.id=s.owner WHERE s.hash=? AND s.expires>? AND a.token IS NULL",
   )
     .bind(hash, now, hash, now)
     .first<{ email: string }>();

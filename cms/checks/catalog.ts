@@ -5,6 +5,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { project, ready, category, allowed } from "../shared/model";
 import app from "../api/index";
 import { page, catalog } from "../api/render.js";
+import { digest } from "../api/auth";
+import { derivePassword } from "../shared/password";
 function setup() {
   const sql = new DatabaseSync(":memory:");
   for (const f of readdirSync("database/migrations").sort())
@@ -70,7 +72,14 @@ function setup() {
     );
     return json;
   }
-  return { call, sql, DB };
+  const send = client({ DB, OWNER_PEPPER: crypto.randomUUID() });
+  async function activate(token: string, email: string, status = 200) {
+    const { salt } = await send("salt", { email });
+    const proof = await derivePassword(crypto.randomUUID(), salt);
+    await send("password", { token, email, proof }, status);
+    return proof;
+  }
+  return { call, sql, DB, send, activate };
 }
 test("21 proiecte valide, 42 pagini, ambele indexuri de căutare", async () => {
   const { call } = setup();
@@ -133,7 +142,7 @@ test("salvare, publicare, ordine, coș, restaurare și istoric", async () => {
   );
 });
 test("invitație de unică folosință, rol restrâns, acces revocat", async () => {
-  const { call } = setup(),
+  const { call, activate } = setup(),
     s = await call("state"),
     email = "editor@example.test",
     first = s.rows[0],
@@ -153,9 +162,9 @@ test("invitație de unică folosință, rol restrâns, acces revocat", async () 
   };
   const { token } = await call("invite", { data: m });
   await call("state", undefined, email, 403);
-  await call("accept", { token }, "alt@example.test", 403);
-  await call("accept", { token }, email);
-  await call("accept", { token }, email, 403);
+  await activate(token, "alt@example.test", 403);
+  await activate(token, email);
+  await activate(token, email, 403);
   assert.equal((await call("state", undefined, email)).rows.length, 2);
   await call("save", { data: first.draft }, email);
   await call("save", { data: other.draft }, email, 403);
@@ -195,14 +204,14 @@ test("validare adrese și HTML, protecția paginii de administrare", async () =>
   assert.equal(result.status, 401);
 });
 test("Invitația creează ciorne alocate exclusiv și respectă permisiunile", async () => {
-  const { call, sql } = setup();
+  const { call, sql, activate } = setup();
   const email = "nou@example.test",
     m = { email, scope: "assigned", assigned: [], role: "redactor" };
   const { token } = await call("invite", {
     data: m,
     titles: ["Proiect nou", "MyBible"],
   });
-  await call("accept", { token }, email);
+  await activate(token, email);
   const s = await call("state", undefined, email);
   assert.deepEqual(
     s.rows.map((r: any) => r.id),
@@ -241,136 +250,7 @@ test("Ordinea categoriilor se reflectă în ambele limbi", async () => {
     assert.ok(body.indexOf("tineri") < body.indexOf("misiune"));
   }
 });
-import {
-  generateKeyPairSync,
-  sign,
-  randomBytes,
-  createHash,
-} from "node:crypto";
-import { isoCBOR } from "@simplewebauthn/server/helpers";
-import { digest } from "../api/auth";
-test("WebAuthn cu un autentificator de test, sesiune, ieșire și reautentificare", async () => {
-  const { sql, DB } = setup();
-  const email = "owner@example.test",
-    token = crypto.randomUUID() + crypto.randomUUID();
-  sql
-    .prepare("INSERT INTO administrator VALUES(1,?,?,?)")
-    .run(email, await digest(token), Date.now() + 60000);
-  const host = "adventistpro-cms.techandfriends.ro",
-    origin = "https://" + host;
-  let cookie = "";
-  const send = async (cmd: string, data?: any, status = 200) => {
-    const res = await app.request(
-      origin + "/admin/api/" + cmd,
-      {
-        method: data ? "POST" : "GET",
-        headers: {
-          Origin: origin,
-          Cookie: cookie,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      },
-      { DB },
-    );
-    const body: any = await res.json();
-    assert.equal(
-      res.status,
-      status,
-      cmd + ": " + JSON.stringify(body).slice(0, 120),
-    );
-    for (const item of res.headers.getSetCookie())
-      if (!item.includes("Max-Age=0")) cookie = item.split(";")[0];
-    return body;
-  };
-  const hash = (v: string | Buffer) => createHash("sha256").update(v).digest();
-  const b64 = (b: Uint8Array) => Buffer.from(b).toString("base64url");
-  const client = (type: string, challenge: string) =>
-    Buffer.from(
-      JSON.stringify({ type, challenge, origin, crossOrigin: false }),
-    );
-  const { privateKey, publicKey } = generateKeyPairSync("ec", {
-    namedCurve: "prime256v1",
-  });
-  const pub = publicKey.export({ format: "jwk" });
-  const publicData = isoCBOR.encode(
-    new Map<any, any>([
-      [1, 2],
-      [3, -7],
-      [-1, 1],
-      [-2, Buffer.from(pub.x!, "base64url")],
-      [-3, Buffer.from(pub.y!, "base64url")],
-    ]),
-  );
-  const raw = randomBytes(32),
-    id = b64(raw);
-  const reg = await send("options", { token });
-  const authData = Buffer.concat([
-    hash(host),
-    Buffer.from([69, 0, 0, 0, 0]),
-    Buffer.alloc(16),
-    Buffer.from([0, 32]),
-    raw,
-    publicData,
-  ]);
-  const attestationObject = isoCBOR.encode(
-    new Map<any, any>([
-      ["fmt", "none"],
-      ["authData", authData],
-      ["attStmt", new Map()],
-    ]),
-  );
-  const base = {
-    id,
-    rawId: id,
-    type: "public-key",
-    clientExtensionResults: {},
-  };
-  await send("verify", {
-    response: {
-      ...base,
-      response: {
-        clientDataJSON: b64(client("webauthn.create", reg.options.challenge)),
-        attestationObject: b64(attestationObject),
-      },
-    },
-  });
-  assert.ok((await send("state")).me.root);
-  await send("options", { token }, 403);
-  await send("logout", {});
-  await send("state", undefined, 401);
-  const auth = await send("options", {}),
-    bytes = client("webauthn.get", auth.options.challenge);
-  const authenticatorData = Buffer.concat([
-    hash(host),
-    Buffer.from([5, 0, 0, 0, 1]),
-  ]);
-  const signature = sign(
-    "sha256",
-    Buffer.concat([authenticatorData, hash(bytes)]),
-    privateKey,
-  );
-  await send("verify", {
-    response: {
-      ...base,
-      response: {
-        clientDataJSON: b64(bytes),
-        authenticatorData: b64(authenticatorData),
-        signature: b64(signature),
-      },
-    },
-  });
-  assert.equal((await send("state")).me.email, email);
-});
-import { derivePassword } from "../shared/password";
-test("Parolă de administrator, link unic, sesiune persistentă și ieșire", async () => {
-  const { sql, DB } = setup();
-  const email = "admin@example.test",
-    token = crypto.randomUUID() + crypto.randomUUID();
-  const env = { DB, OWNER_PEPPER: crypto.randomUUID() };
-  sql
-    .prepare("INSERT INTO administrator VALUES(1,?,?,?)")
-    .run(email, await digest(token), Date.now() + 60000);
+function client(env: { DB: unknown; OWNER_PEPPER: string }) {
   const origin = "https://adventistpro-cms.techandfriends.ro";
   let cookie = "";
   const send = async (cmd: string, data?: object, status = 200) => {
@@ -393,6 +273,17 @@ test("Parolă de administrator, link unic, sesiune persistentă și ieșire", as
     if (next && !next.includes("Max-Age=0")) cookie = next.split(";")[0];
     return json;
   };
+  return send;
+}
+test("Parolă de administrator, link unic, sesiune persistentă și ieșire", async () => {
+  const { sql, DB } = setup();
+  const email = "admin@example.test",
+    token = crypto.randomUUID() + crypto.randomUUID();
+  const env = { DB, OWNER_PEPPER: crypto.randomUUID() };
+  sql
+    .prepare("INSERT INTO administrator VALUES(1,?,?,?)")
+    .run(email, await digest(token), Date.now() + 60000);
+  const send = client(env);
   assert.equal((await send("invitation", { token })).email, email);
   const { salt } = await send("salt", { email });
   const proof = await derivePassword(crypto.randomUUID(), salt);
@@ -415,4 +306,50 @@ test("Parolă de administrator, link unic, sesiune persistentă și ieșire", as
   assert.equal((await send("state")).me.email, email);
   sql.exec("UPDATE owner_sessions SET expires=0");
   await send("state", undefined, 401);
+});
+
+test("Parola unui membru respectă proiectele alocate, expirarea și revocarea accesului", async () => {
+  const { call, sql, send, activate } = setup();
+  const email = "invitat@example.test";
+  const first = (await call("state")).rows[0].id;
+  const data = {
+    email,
+    role: "redactor",
+    scope: "assigned",
+    assigned: [first],
+  };
+  const expired = await call("invite", { data });
+  sql.exec("UPDATE members SET expires=0");
+  await send("invitation", expired, 403);
+  await activate(expired.token, email, 403);
+  const old = await call("invite", { data });
+  const { token } = await call("invite", { data });
+  await send("invitation", old, 403);
+  assert.deepEqual(await send("invitation", { token }), { email });
+  const proof = await activate(token, email);
+  const state = await send("state");
+  assert.equal(state.me.email, email);
+  assert.equal(state.me.root, false);
+  assert.equal(state.me.role, "redactor");
+  assert.deepEqual(
+    state.rows.map((r: any) => r.id),
+    [first],
+  );
+  await send("invitation", { token }, 403);
+  await send("password", { token, email, proof }, 403);
+  await send("logout", {});
+  await send("state", undefined, 401);
+  const { salt } = await send("salt", { email });
+  await send(
+    "password",
+    { email, proof: await derivePassword(crypto.randomUUID(), salt) },
+    401,
+  );
+  await send("password", { email, proof, remember: true });
+  assert.equal((await send("state")).me.email, email);
+  await call("revoke", { email });
+  await send("state", undefined, 401);
+  await send("password", { email, proof }, 401);
+  for (const table of ["member_sessions", "member_passwords"])
+    assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM " + table).get()!.n, 0);
 });

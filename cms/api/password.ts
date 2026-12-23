@@ -1,41 +1,81 @@
-import { setCookie } from "hono/cookie";
+import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Context } from "hono";
-import { digest, ensure, type Env } from "./auth";
-import { policy, sessionCookie } from "./passkeys";
+import { digest, ensure, local, type Env } from "./auth";
+export function sessionCookie(req: Request, env: Env) {
+  return local(req, env) ? "dev-adventist-session" : "__Host-adventist-session";
+}
 const utf8 = new TextEncoder();
 const encode = (buf: ArrayBuffer) =>
   btoa(String.fromCharCode(...new Uint8Array(buf)));
 const invalid = "Adresa sau parola nu este corectă.";
 const expired =
-  "Linkul nu mai este valabil. Dacă ai activat deja contul, intră cu parola sau cu passkey.";
+  "Linkul nu mai este valabil. Dacă ai activat deja contul, intră cu parola. Altfel, cere o invitație nouă.";
 export async function password(
   c: Context<{ Bindings: Env }>,
   cmd: string,
-  input: any,
+  cookie: string,
 ) {
-  const { DB, OWNER_PEPPER } = c.env;
-  ensure(OWNER_PEPPER, "Autentificarea cu parolă este indisponibilă.", 403);
+  const { DB, AUTH_LIMIT, PASSWORD_LIMIT } = c.env;
+  const demo = local(c.req.raw, c.env);
+  ensure(
+    demo ||
+      new URL(c.req.url).origin ===
+        "https://adventistpro-cms.techandfriends.ro",
+  );
+  const ip = { key: c.req.header("cf-connecting-ip") || "local" };
+  if (
+    (AUTH_LIMIT && !(await AUTH_LIMIT.limit(ip)).success) ||
+    (cmd === "password" &&
+      PASSWORD_LIMIT &&
+      !(await PASSWORD_LIMIT.limit(ip)).success)
+  )
+    return c.json(
+      { error: "Prea multe încercări. Revino într-un minut." },
+      429,
+    );
   const q = (sql: string, ...args: any[]) => DB.prepare(sql).bind(...args);
+  const policy = {
+    path: "/",
+    httpOnly: true,
+    secure: !demo,
+    sameSite: "Strict" as const,
+  };
+  if (cmd === "logout") {
+    const hash = await digest(getCookie(c, cookie) || "");
+    await DB.batch([
+      q("DELETE FROM member_sessions WHERE hash=?", hash),
+      q("DELETE FROM owner_sessions WHERE hash=?", hash),
+    ]);
+    deleteCookie(c, cookie, policy);
+    return c.json({ ok: true });
+  }
+  const pepper = demo ? "localhost-demo-only" : c.env.OWNER_PEPPER;
+  ensure(pepper, "Autentificarea cu parolă este indisponibilă.", 403);
+  const input = z.record(z.string(), z.unknown()).parse(await c.req.json());
   const token = input.token
     ? await digest(z.string().length(72).parse(input.token))
     : null;
+  const invitation = async (hash: string) => {
+    const now = Date.now();
+    const target = await q(
+      "SELECT email,1 AS owner FROM administrator WHERE token=? AND expires>? UNION ALL SELECT email,0 AS owner FROM members WHERE token=? AND expires>? AND email NOT IN (SELECT email FROM administrator)",
+      hash,
+      now,
+      hash,
+      now,
+    ).first<{ email: string; owner: number }>();
+    ensure(target, expired);
+    return target;
+  };
   if (cmd === "invitation") {
     ensure(token, expired);
-    const target = await q(
-      "SELECT email,1 AS owner FROM administrator WHERE token=? AND expires>? UNION ALL SELECT email,0 AS owner FROM members WHERE token=? AND expires>?",
-      token,
-      Date.now(),
-      token,
-      Date.now(),
-    ).first();
-    ensure(target, expired);
-    return c.json(target);
+    return c.json({ email: (await invitation(token)).email });
   }
   const email = z.email().max(254).parse(input.email).toLowerCase();
   const key = await crypto.subtle.importKey(
     "raw",
-    utf8.encode(OWNER_PEPPER),
+    utf8.encode(pepper),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"],
@@ -53,26 +93,30 @@ export async function password(
     .parse(input.proof);
   const message = utf8.encode("password-v1:" + email + ":" + proof);
   const ops: D1PreparedStatement[] = [];
+  let owner: boolean;
   if (token) {
-    ensure(
-      await q(
-        "SELECT id FROM administrator WHERE id=1 AND email=? AND token=? AND expires>?",
-        email,
-        token,
-        Date.now(),
-      ).first(),
-      expired,
-    );
+    const target = await invitation(token);
+    ensure(target.email === email, expired);
+    owner = !!target.owner;
     const verifier = encode(await crypto.subtle.sign("HMAC", key, message));
+    // Check and consume the same invitation atomically with issuing the session.
+    const table = owner ? "administrator" : "members";
     ops.push(
       q(
-        "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM administrator WHERE id=1 AND email=? AND token=? AND expires>?)",
+        `INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ${table} WHERE email=? AND token=? AND expires>?)`,
         email,
         token,
         Date.now(),
       ),
-      q("INSERT INTO owner_password VALUES(1,?)", verifier),
-      q("UPDATE administrator SET token=NULL,expires=NULL WHERE id=1"),
+      owner
+        ? q("INSERT INTO owner_password VALUES(1,?)", verifier)
+        : q(
+            "INSERT INTO member_passwords(email,verifier) VALUES(?,?)",
+            email,
+            verifier,
+          ),
+      q(`UPDATE ${table} SET token=NULL,expires=NULL WHERE email=?`, email),
+      q("UPDATE settings SET revision=revision+1"),
       q(
         "INSERT INTO history(actor,action) VALUES(?,?)",
         email,
@@ -81,33 +125,42 @@ export async function password(
     );
   } else {
     const record = await q(
-      "SELECT verifier FROM owner_password p JOIN administrator a ON p.owner=a.id WHERE a.email=? AND a.token IS NULL",
+      "SELECT verifier,1 AS owner FROM owner_password p JOIN administrator a ON p.owner=a.id WHERE a.email=? AND a.token IS NULL UNION ALL SELECT verifier,0 AS owner FROM member_passwords p JOIN members m ON m.email=p.email WHERE m.email=? AND m.token IS NULL AND m.email NOT IN (SELECT email FROM administrator)",
       email,
-    ).first<{ verifier: string }>();
+      email,
+    ).first<{ verifier: string; owner: number }>();
     const mac = record
       ? Uint8Array.from(atob(record.verifier), (v) => v.charCodeAt(0))
       : new Uint8Array(32);
     const match = await crypto.subtle.verify("HMAC", key, mac, message);
     ensure(record && match, invalid, 401);
+    owner = !!record.owner;
     ops.push(
-      q(
-        "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM owner_password WHERE owner=1 AND verifier=?)",
-        record.verifier,
-      ),
+      owner
+        ? q(
+            "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM owner_password WHERE owner=1 AND verifier=?)",
+            record.verifier,
+          )
+        : q(
+            "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM member_passwords WHERE email=? AND verifier=?)",
+            email,
+            record.verifier,
+          ),
     );
   }
   const session = crypto.randomUUID() + crypto.randomUUID();
   const seconds = input.remember === true ? 30 * 86400 : 43200;
+  const hash = await digest(session);
+  const expires = Date.now() + seconds * 1000;
   ops.push(
     q("DELETE FROM owner_sessions WHERE expires<=?", Date.now()),
-    q(
-      "INSERT INTO owner_sessions VALUES(?,1,?)",
-      await digest(session),
-      Date.now() + seconds * 1000,
-    ),
+    q("DELETE FROM member_sessions WHERE expires<=?", Date.now()),
+    owner
+      ? q("INSERT INTO owner_sessions VALUES(?,1,?)", hash, expires)
+      : q("INSERT INTO member_sessions VALUES(?,?,?)", hash, email, expires),
   );
   await DB.batch(ops);
-  setCookie(c, sessionCookie, session, {
+  setCookie(c, cookie, session, {
     ...policy,
     ...(input.remember === true ? { maxAge: seconds } : {}),
   });

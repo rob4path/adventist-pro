@@ -191,20 +191,29 @@ function App() {
     location.hash.startsWith("#invite=") ? location.hash.slice(8) : "",
   );
   useEffect(() => {
-    if (ticket && location.hostname !== "127.0.0.1") {
+    // Opening a link on the same admin page may change only the fragment.
+    const onHashChange = () => {
+      if (
+        ticket ||
+        location.hash.startsWith("#invite=") ||
+        location.hash === "#login"
+      )
+        location.reload();
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [ticket]);
+  useEffect(() => {
+    if (ticket || location.hash === "#login") {
       login(true);
       return;
     }
-    (async () => {
-      if (ticket) {
-        await api("accept", { token: ticket });
-        history.replaceState(null, "", "/admin/");
-      }
-      set(await api("state"));
-    })().catch((e) => {
-      if (e.status === 401) login(true);
-      else fail(e.message);
-    });
+    api("state")
+      .then(set)
+      .catch((e) => {
+        if (e.status === 401) login(true);
+        else fail(e.message);
+      });
   }, []);
   useEffect(() => {
     if (notice) {
@@ -327,7 +336,7 @@ function App() {
             Administrare <span className="slash">/</span> {section}
           </span>
           <div className="actions">
-            {state.local ? (
+            {state.local && state.me.root ? (
               <small>Local</small>
             ) : (
               <Button
