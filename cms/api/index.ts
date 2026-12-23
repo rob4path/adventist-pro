@@ -1,3 +1,5 @@
+import { asDraft, proposalsPage, submitProposal } from "./proposals";
+import { canReview, type ProposalData } from "../shared/proposals";
 import { emptyProject, slugify } from "../shared/model";
 import { getCookie } from "hono/cookie";
 import { password, sessionCookie } from "./password";
@@ -43,6 +45,7 @@ app.onError((e, c) => {
   console.error(e.message);
   return c.json({ error: "Operația nu a reușit." }, 500);
 });
+app.post("/api/proposals", bodyLimit({ maxSize: 24000 }), submitProposal);
 app.use("/admin/api/*", bodyLimit({ maxSize: 2100000 }));
 app.all("/admin/api/:command", async (c) => {
   c.header("Cache-Control", "private,no-store");
@@ -61,7 +64,7 @@ app.all("/admin/api/:command", async (c) => {
               : cmd === "upload"
                 ? "image/webp"
                 : "application/json")
-      : req.method === "GET" && cmd === "state",
+      : req.method === "GET" && (cmd === "state" || cmd === "proposals"),
   );
   const cookie = sessionCookie(req, env);
   if (["logout", "invitation", "salt", "password"].includes(cmd))
@@ -105,6 +108,10 @@ app.all("/admin/api/:command", async (c) => {
   const me = await user(env, email);
   const can = (right: Parameters<typeof allowed>[1], row?: Row) =>
     allowed(me, right, row);
+  if (cmd === "proposals") {
+    ensure(!writing && canReview(me));
+    return c.json(await proposalsPage(req, db));
+  }
   if (cmd === "upload" || cmd === "uploadIcon") {
     const isIcon = cmd === "uploadIcon";
     ensure(isIcon ? can("settings") : can("create") || can("edit"));
@@ -194,7 +201,13 @@ app.all("/admin/api/:command", async (c) => {
       .map((e) =>
         me.root ? e : { ...e, actor: e.actor === email ? email : "Echipă" },
       );
+    const pendingProposals = canReview(me)
+      ? (await q(
+          "SELECT count(*) AS n FROM proposals WHERE status='pending'",
+        ).first<{ n: number }>())!.n
+      : 0;
     return c.json({
+      pendingProposals,
       revision,
       rows: visible.map((r) =>
         me.root || r.owner === email ? r : { ...r, owner: "" },
@@ -251,6 +264,65 @@ app.all("/admin/api/:command", async (c) => {
   const find = (id: string) => rows.find((p) => p.id === id);
   const row = find(input.id);
   const check = (ok: unknown, msg: string) => ensure(ok, msg, 400);
+  if (cmd === "acceptProposal" || cmd === "rejectProposal") {
+    ensure(canReview(me));
+    const id = z.number().int().positive().parse(input.id);
+    const record = await q(
+      "SELECT data FROM proposals WHERE id=? AND status='pending'",
+      id,
+    ).first<{ data: string }>();
+    ensure(record, "Propunerea a fost deja verificată.", 409);
+    const data: ProposalData = JSON.parse(record.data);
+    const ops = [
+      q(
+        "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM proposals WHERE id=? AND status='pending')",
+        id,
+      ),
+    ];
+    let projectId: string | null = null;
+    if (cmd === "acceptProposal") {
+      const categoryId = slug.parse(input.category);
+      check(
+        categories.some((g: { id: string }) => g.id === categoryId),
+        "Alege o categorie.",
+      );
+      const draft = asDraft(data, categoryId, new Set(rows.map((r) => r.id)));
+      projectId = draft.id;
+      const body = JSON.stringify(draft);
+      ops.push(
+        q(
+          "INSERT INTO projects(id,owner,position,draft) VALUES(?,?,?,?)",
+          draft.id,
+          email,
+          rows.length,
+          body,
+        ),
+        q(
+          "INSERT INTO history(actor,action,project,snapshot) VALUES(?,?,?,?)",
+          email,
+          "Ciornă · " + draft.title,
+          draft.id,
+          body,
+        ),
+      );
+    }
+    ops.push(
+      q(
+        "UPDATE proposals SET status=?,reviewer=?,reviewed=CURRENT_TIMESTAMP,project=? WHERE id=? AND status='pending'",
+        projectId ? "accepted" : "rejected",
+        email,
+        projectId,
+        id,
+      ),
+    );
+    await commit(
+      ops,
+      (projectId ? "Propunere acceptată · " : "Propunere respinsă · ") +
+        data.title,
+      projectId,
+    );
+    return c.json({ ok: true, project: projectId });
+  }
   if (["save", "publish", "preview"].includes(cmd)) {
     const p = project.parse(input.data),
       old = find(p.id);

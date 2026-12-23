@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   Archive,
+  Check,
   CircleAlert,
   Globe,
   Trash2,
@@ -26,6 +27,8 @@ const icons = {
   discard: CircleAlert,
   revoke: UserMinus,
   grant: ShieldCheck,
+  accept: Check,
+  reject: X,
 };
 type Request = {
   kind: keyof typeof icons;

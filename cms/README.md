@@ -17,6 +17,12 @@ Deschide [catalogul](http://127.0.0.1:8791/) sau [administrarea](http://127.0.0.
 
 Pentru a testa invitațiile local, generează un link din Echipă, deschide-l într-o fereastră privată și alege o parolă de test. La ieșire revii la super administratorul fictiv. Pentru a testa reconectarea folosește [/admin/#login](http://127.0.0.1:8791/admin/#login). Modul demonstrativ funcționează numai pe adresa locală de mai sus. Nu expune serverul local prin tuneluri publice.
 
+## Propuneri publice
+
+Formularele din `/propune/` și `/en/propune/` acceptă recomandări și înscrieri fără cont. Pot conține un link pentru fiecare platformă, o descriere și o adresă de contact opțională. Workerul validează datele, limitează frecvența trimiterilor și ignoră copiile identice ale propunerilor în așteptare. Nu descarcă resurse de pe site-urile propuse.
+
+În panou, secțiunea „Propuneri” este disponibilă superadministratorilor și rolului Administrator cu acces la toate proiectele și drept de creare, editare și publicare. Verifică sursa și descrierea, alege categoria, apoi acceptă sau respinge propunerea. La acceptare se deschide o ciornă. Adaugă imaginile și verifică textele înainte de publicare. Datele de contact rămân în lista privată din D1, inclusiv după decizie. Nu se trimit e-mailuri automate.
+
 ## Flux editorial
 
 - Proiecte permite filtrare și ordonare în fila Toate, fără căutare activă. Folosește mânerul din stânga sau tastele spațiu, săgeți și spațiu.

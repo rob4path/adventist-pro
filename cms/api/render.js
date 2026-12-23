@@ -230,7 +230,7 @@ function translateText(text) {
 }
 
 // Show the current language. The link goes to the same page in the other one.
-function languageToggle(lang, destination) {
+export function languageToggle(lang, destination) {
   const english = lang === "en";
   const target = english ? "ro" : "en";
   const code = lang.toUpperCase();
@@ -287,7 +287,13 @@ function languagePage(markup, route, lang) {
     );
 }
 
-export const homepage = (lang) => languagePage(home, "", lang);
+export const homepage = (lang) => {
+  const en=lang==="en";
+  const link = `<a class="propose-link" href="${en?"/en":""}/propune/">
+  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  <span>${en?"Suggest":"Propune"}<span class="wide">${en?" a project":" un proiect"}</span></span></a>`;
+  return languagePage(home,"",lang).replace('<nav class="language-picker"',link+'<nav class="language-picker"');
+};
 export function localized(data, lang) {
   const { en, roTerms, enTerms, ...p } = data;
   const english = lang === "en";

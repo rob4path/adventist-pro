@@ -5,6 +5,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "ratelimits": [
+    {"name":"PROPOSAL_LIMIT","namespace_id":"913043","simple":{"limit":5,"period":60}},
     {"name":"PASSWORD_LIMIT","namespace_id":"913042","simple":{"limit":5,"period":60}},
     {
       "name": "AUTH_LIMIT",

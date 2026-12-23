@@ -517,3 +517,138 @@ test("Administratorul obișnuit nu poate invita superadministratori. Schimbarea 
   await send("password", { email, proof });
   assert.equal((await send("state")).me.root, false);
 });
+
+async function propose(
+  DB: unknown,
+  payload: unknown,
+  status = 202,
+  origin = "https://adventistpro-cms.techandfriends.ro",
+  limit?: unknown,
+) {
+  const res = await app.request(
+    "https://adventistpro-cms.techandfriends.ro/api/proposals",
+    {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    { DB, PROPOSAL_LIMIT: limit },
+  );
+  assert.equal(res.status, status, await res.text());
+}
+const exampleProposal = {
+  kind: "submit",
+  title: "MyBible",
+  description: "Un proiect pentru familii.",
+  links: [
+    "example.test",
+    "https://play.google.com/store/apps/details?id=exemplu",
+    "https://apps.apple.com/ro/app/test/id123",
+  ],
+  email: "privat@example.test",
+};
+test("Propunere publică, deduplicare, acceptare în ciorne, publicare fără contactul privat", async () => {
+  const { DB, call, sql, send } = setup();
+  const before = await call("state");
+  await propose(DB, exampleProposal);
+  await propose(DB, exampleProposal);
+  const state = await call("state");
+  assert.equal(state.pendingProposals, 1);
+  assert.equal(state.revision, before.revision);
+  assert.equal(state.rows.length, before.rows.length);
+  assert.ok(!JSON.stringify(state).includes(exampleProposal.email));
+  await send("proposals", undefined, 401);
+  const {
+    items: [p],
+  } = await call("proposals");
+  assert.equal(p.data.email, exampleProposal.email);
+  const decision = { id: p.id, category: state.categories[0].id };
+  await call(
+    "acceptProposal",
+    { ...decision, category: "missing" },
+    undefined,
+    400,
+  );
+  const result = await call("acceptProposal", decision);
+  assert.equal(result.project, "mybible-2");
+  await call("acceptProposal", decision, undefined, 409);
+  await call("rejectProposal", decision, undefined, 409);
+  const after = await call("state");
+  assert.equal(after.pendingProposals, 0);
+  const row = after.rows.find((r: any) => r.id === result.project);
+  assert.ok(!row.live);
+  assert.deepEqual(row.draft.platforms, ["Web", "Android", "iOS"]);
+  assert.equal(row.draft.url, "https://example.test/");
+  assert.equal(row.draft.stores.iOS, exampleProposal.links[2]);
+  assert.equal(row.draft.detail, exampleProposal.description);
+  assert.ok(!JSON.stringify(row).includes(exampleProposal.email));
+  assert.equal(
+    (await call("proposals?status=accepted")).items[0].project,
+    result.project,
+  );
+  await call("publish", { data: { ...row.draft, preview: "captura" } });
+  for (const path of [
+    "/catalog.js",
+    "/en/catalog.js",
+    "/proiecte/mybible-2/",
+    "/en/proiecte/mybible-2/",
+  ]) {
+    const body = sql
+      .prepare("SELECT body FROM rendered WHERE path=?")
+      .get(path)!.body as string;
+    assert.ok(body.includes("example.test"));
+    assert.ok(!body.includes(exampleProposal.email));
+  }
+});
+test("Doar administratorii cu acces complet pot revizui. Respingerea nu creează proiecte", async () => {
+  const { DB, call, activate } = setup();
+  await propose(DB, {
+    ...exampleProposal,
+    kind: "recommend",
+    email: undefined,
+    links: ["https://apps.apple.com/ro/app/test/id123"],
+  });
+  const {
+    items: [p],
+  } = await call("proposals");
+  const category = (await call("state")).categories[0].id;
+  for (const role of ["editor", "admin"]) {
+    const email = role + "-reviewer@example.test";
+    const data = { email, role, scope: "own", assigned: [] };
+    const { token } = await call("invite", { data });
+    await activate(token, email);
+    await call("proposals", undefined, email, 403);
+    await call("acceptProposal", { id: p.id, category }, email, 403);
+    await call("rejectProposal", { id: p.id }, email, 403);
+    await call("assign", { data: { ...data, scope: "all" } });
+    if (role === "editor") await call("proposals", undefined, email, 403);
+    else {
+      await call("proposals", undefined, email);
+      await call("rejectProposal", { id: p.id }, email);
+    }
+  }
+  assert.equal((await call("state")).rows.length, 21);
+  assert.equal((await call("proposals?status=rejected")).items.length, 1);
+  await call("acceptProposal", { id: p.id, category }, undefined, 409);
+});
+test("Formularul respinge linkuri invalide, spam și cereri din alte origini", async () => {
+  const { DB, call } = setup();
+  for (const patch of [
+    { links: [] },
+    { links: ["javascript:alert(1)"] },
+    { links: ["http://example.test/"] },
+    { links: ["https://test:password@example.test"] },
+    { links: ["example.test", "second.test"] },
+    { website_check: "bot" },
+    { email: "invalid" },
+    { title: "   " },
+    { description: "a".repeat(1501) },
+  ]) {
+    await propose(DB, { ...exampleProposal, ...patch }, 400);
+  }
+  await propose(DB, exampleProposal, 403, "https://example.test");
+  await propose(DB, exampleProposal, 429, undefined, {
+    limit: async () => ({ success: false }),
+  });
+  assert.equal((await call("state")).pendingProposals, 0);
+});

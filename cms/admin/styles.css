@@ -1088,6 +1088,7 @@ dialog > .bar {
 .confirmation:is(
   [data-kind="delete"],
   [data-kind="revoke"],
+  [data-kind="reject"],
   [data-kind="discard"]
 ) {
   --tone: var(--destructive);
@@ -1216,5 +1217,101 @@ dialog > .bar {
   }
   .role-actions button {
     flex: 1 1 auto;
+  }
+}
+.pending-count {
+  margin-left: auto;
+  background: var(--action);
+  color: var(--action-ink);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.review-tabs {
+  margin: 20px 0 12px;
+}
+.reviews {
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.review-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 180px auto;
+  align-items: center;
+  width: 100%;
+  padding: 17px 20px;
+  gap: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.review-row + .review-row {
+  border-top: 1px solid var(--line);
+}
+.review-row:hover,
+.review-row:focus-visible {
+  background: var(--hover);
+  outline-offset: -3px;
+}
+.review-row .avatar,
+.review-empty > svg {
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+.review-meta {
+  font-size: 13px;
+  color: var(--copy);
+}
+.review-empty {
+  text-align: center;
+  padding: 56px 18px;
+}
+.review-empty > svg {
+  width: 52px;
+  height: 52px;
+  display: inline-block;
+  padding: 13px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.review-empty h2 {
+  margin-bottom: 6px;
+}
+.review-detail {
+  overflow-wrap: anywhere;
+}
+.review-detail > p {
+  white-space: pre-wrap;
+  color: var(--copy);
+}
+.review-links a {
+  display: grid;
+  gap: 3px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.review-links strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+}
+.review-links span {
+  color: var(--copy);
+}
+.review-links a:hover span {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .review-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 15px;
+  }
+  .review-meta {
+    grid-area: 2/2;
+  }
+  .review-tabs button {
+    font-size: 12px;
   }
 }

@@ -1,3 +1,5 @@
+import { Proposals } from "./proposals";
+import { canReview } from "../shared/proposals";
 import { Login } from "./login";
 import "./ripple";
 import React, { useEffect, useState } from "react";
@@ -23,6 +25,7 @@ import {
   Plus,
   Users,
   LayoutGrid,
+  Inbox,
   SlidersHorizontal,
   ExternalLink,
   GripVertical,
@@ -178,6 +181,7 @@ function App() {
     [query, search] = useState(""),
     [filter, select] = useState("Toate"),
     [edit, open] = useState<Row | "new">(),
+    [editorDirty, setEditorDirty] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState(""),
     [light, theme] = useState(localStorage.getItem("cms-theme") === "light");
@@ -246,7 +250,12 @@ function App() {
   const run: Run = async (cmd, data, success) => {
     const result = await api(cmd, { ...data, revision: state.revision });
     if (success) {
-      set(await api("state"));
+      const fresh: State = await api("state");
+      set(fresh);
+      if (cmd === "acceptProposal") {
+        navigate("Proiecte");
+        open(fresh.rows.find((r) => r.id === result.project));
+      }
       notify(success);
       fail("");
     }
@@ -279,6 +288,7 @@ function App() {
     ...(allowed(me, "settings")
       ? [["Catalog", SlidersHorizontal] as const]
       : []),
+    ...(canReview(me) ? [["Propuneri", Inbox] as const] : []),
     ...(me.root ? [["Echipă", Users] as const] : []),
     ["Activitate", History],
   ] as const;
@@ -365,12 +375,15 @@ function App() {
                   fail("");
                   navigate(name);
                 };
-                if (edit) ask(discardChanges(go));
+                if (edit && editorDirty) ask(discardChanges(go));
                 else go();
               }}
             >
               <Icon />
               {name}
+              {name === "Propuneri" && state.pendingProposals > 0 && (
+                <span className="pending-count">{state.pendingProposals}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -429,7 +442,20 @@ function App() {
               state={state}
               row={edit === "new" ? undefined : edit}
               run={run}
+              onDirtyChange={setEditorDirty}
               close={() => open(undefined)}
+            />
+          ) : section === "Propuneri" && canReview(me) ? (
+            <Proposals
+              state={state}
+              run={run}
+              updateCount={(pendingProposals) =>
+                set((current) => current && { ...current, pendingProposals })
+              }
+              edit={(row) => {
+                navigate("Proiecte");
+                open(row);
+              }}
             />
           ) : section === "Catalog" ? (
             <Settings state={state} run={run} />

@@ -3,6 +3,7 @@ import { rights, type User } from "../shared/model";
 export type Env = {
   DB: D1Database;
   AUTH_LIMIT?: RateLimit;
+  PROPOSAL_LIMIT?: RateLimit;
   OWNER_PEPPER?: string;
   PASSWORD_LIMIT?: RateLimit;
   ASSETS: Fetcher;

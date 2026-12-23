@@ -1,0 +1,280 @@
+.proposal {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 18% 70%, #14525a 0%, transparent 55%),
+    linear-gradient(120deg, #0b222a, #123640);
+  padding-bottom: 3rem;
+}
+.proposal .wrap {
+  max-width: 1120px;
+}
+.proposal .theme-toggle {
+  margin-left: 0.7rem;
+  color: #f2f8f6;
+  background: #193b40;
+  border-color: #537677;
+}
+.proposal .theme-toggle:hover {
+  background: #244b50;
+}
+.proposal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(3rem, 7vw, 7.5rem);
+  align-items: center;
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.proposal .intro {
+  color: #f4fbfa;
+}
+.proposal .back,
+.proposal .add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.proposal .back {
+  color: #a7e8df;
+  margin-bottom: 2rem;
+}
+.proposal a.back:hover,
+.proposal .add:hover,
+#another:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.proposal h1 {
+  font-size: clamp(3rem, 5vw, 4.9rem);
+  line-height: 1.04;
+}
+.proposal h1 span {
+  display: block;
+}
+.proposal .intro p {
+  font-size: 1.1rem;
+  line-height: 1.68;
+  color: #daecee;
+  margin-top: 1.4rem;
+  max-width: 25rem;
+}
+.flight {
+  display: block;
+  width: 94%;
+  max-width: 410px;
+  margin: 2.4rem 0 0 -3%;
+  color: #78c7bd;
+}
+.paper {
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  background: var(--chrome);
+  border-radius: 1.45rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 60px #031b2452;
+  min-width: 0;
+}
+.proposal form,
+.proposal label {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+}
+.proposal label {
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.proposal input:not([type="radio"]),
+.proposal textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--sans);
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.72rem;
+}
+.proposal textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+.proposal input:focus-visible,
+.proposal textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.proposal ::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.proposal .kind {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  border: 1px solid var(--line);
+  padding: 0.28rem;
+  background: var(--page);
+  border-radius: 0.9rem;
+  gap: 0.25rem;
+  margin: 0;
+  min-width: 0;
+}
+.proposal .kind label {
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.72rem 0.3rem;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+}
+.kind label:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--primary);
+}
+.kind label:hover {
+  color: var(--ink);
+}
+.kind input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+}
+.kind label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+}
+.proposal em,
+.proposal small {
+  font-weight: 400;
+  font-size: 0.81rem;
+  color: var(--muted);
+  font-style: normal;
+}
+.proposal .links {
+  display: grid;
+  gap: 0.4rem;
+}
+.links .add {
+  justify-self: start;
+  margin-top: 0.15rem;
+}
+#more-links:empty {
+  display: none;
+}
+#more-links,
+#more-links > div {
+  display: grid;
+  gap: 0.45rem;
+}
+#more-links > div {
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+}
+#more-links button {
+  font-size: 1.6rem;
+  color: var(--muted);
+  border-radius: 0.65rem;
+}
+#more-links button:hover {
+  background: var(--hover);
+}
+.proposal .dark-button {
+  justify-content: center;
+  min-height: 3rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.proposal .dark-button:disabled {
+  opacity: 0.55;
+}
+.note {
+  text-align: center;
+  margin-top: -0.45rem;
+}
+#feedback {
+  color: light-dark(#a12436, #ffabb8);
+  font-size: 0.9rem;
+}
+#thanks {
+  outline: none;
+  text-align: center;
+  padding-block: 2rem;
+}
+#thanks > .icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--primary);
+  margin: 0 auto 1.4rem;
+}
+#thanks h2 {
+  font-size: 1.75rem;
+}
+#thanks p {
+  margin: 1rem auto 1.6rem;
+  color: var(--copy);
+  max-width: 27rem;
+}
+#another {
+  display: block;
+  margin: 1.3rem auto 0;
+  color: var(--primary);
+  font-weight: 600;
+}
+@media (max-width: 850px) {
+  .proposal .wrap {
+    max-width: 590px;
+  }
+  .proposal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    margin-top: 2rem;
+  }
+  .proposal .back {
+    margin-bottom: 1.25rem;
+  }
+  .proposal .intro p {
+    margin-top: 0.75rem;
+    max-width: none;
+    font-size: 1rem;
+  }
+  .proposal h1 {
+    font-size: clamp(2.15rem, 8vw, 3rem);
+  }
+  .proposal h1 span {
+    display: inline;
+  }
+  .flight {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .proposal .wrap {
+    width: calc(100% - 1.8rem);
+  }
+  .proposal .brand {
+    font-size: 1.25rem;
+  }
+  .proposal .brand img {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .proposal .kind label {
+    font-size: 0.82rem;
+  }
+  .paper {
+    padding: 1.1rem;
+    border-radius: 1.1rem;
+  }
+  .proposal .kind .icon {
+    display: none;
+  }
+  .proposal .language-picker a {
+    padding-inline: 0.5rem;
+  }
+}

@@ -65,10 +65,27 @@ fs.writeFileSync(
     ),
   ),
 );
-import("./api/render.js").then(({ homepage }) => {
-  for (const prefix of ["", "en/"])
-    fs.writeFileSync(
-      "dist/" + prefix + "index.html",
-      homepage(prefix ? "en" : "ro"),
-    );
-});
+fs.appendFileSync(
+  "dist/style.css",
+  fs.readFileSync("propose/link.css", "utf8"),
+);
+for (const file of ["proposal.js", "proposal.css"])
+  fs.copyFileSync("propose/" + file, "dist/" + file);
+Promise.all([import("./api/render.js"), import("./propose/page.js")]).then(
+  ([{ homepage, languageToggle }, { proposalPage }]) => {
+    for (const lang of ["ro", "en"]) {
+      const dir = lang === "en" ? "dist/en/propune" : "dist/propune";
+      fs.mkdirSync(dir, { recursive: true });
+      const toggle = languageToggle(
+        lang,
+        lang === "en" ? "/propune/" : "/en/propune/",
+      );
+      fs.writeFileSync(dir + "/index.html", proposalPage(lang, toggle));
+    }
+    for (const prefix of ["", "en/"])
+      fs.writeFileSync(
+        "dist/" + prefix + "index.html",
+        homepage(prefix ? "en" : "ro"),
+      );
+  },
+);

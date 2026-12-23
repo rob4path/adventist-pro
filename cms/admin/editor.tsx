@@ -43,11 +43,13 @@ export function Editor({
   row,
   run,
   close,
+  onDirtyChange,
 }: {
   state: State;
   row?: Row;
   run: Run;
   close: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const ask = useConfirm();
   const [p, set] = useState<Project>(row?.draft || empty(state)),
@@ -57,16 +59,18 @@ export function Editor({
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [custom, manual] = useState(false);
+  const dirty =
+    JSON.stringify(p) !== JSON.stringify(row?.draft || empty(state));
   React.useEffect(() => {
+    onDirtyChange(dirty);
+    if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
-      if (JSON.stringify(p) !== JSON.stringify(row?.draft || empty(state))) {
-        e.preventDefault();
-        e.returnValue = true;
-      }
+      e.preventDefault();
+      e.returnValue = true;
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [p, state, row]);
+  }, [dirty, onDirtyChange]);
   const [versions, historyList] = useState<State["history"]>([]);
   React.useEffect(() => {
     if (row && tab === "Istoric")
@@ -129,8 +133,7 @@ export function Editor({
     }
   };
   const back = () => {
-    if (JSON.stringify(p) === JSON.stringify(row?.draft || empty(state)))
-      close();
+    if (!dirty) close();
     else ask(discardChanges(close));
   };
   const screens = p.mobileScreenshots || [],

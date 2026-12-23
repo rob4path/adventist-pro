@@ -163,6 +163,7 @@ export type EventRow = {
   created: string;
 };
 export type State = {
+  pendingProposals: number;
   revision: number;
   me: User;
   categories: Category[];
