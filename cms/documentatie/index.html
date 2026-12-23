@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d171b" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Ghidul catalogului · Adventist Pro</title>
+    <link rel="icon" href="/assets/semn.svg" />
+    <!-- Use the catalog theme, keeping the guide in Romanian regardless of catalog language. -->
+    <script>
+      function t(text) {
+        return text;
+      }
+    </script>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/ripple.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <script src="/ripple.js" defer></script>
+    <script src="guide.js" defer></script>
+  </head>
+  <body id="sus">
+    <a class="skip" href="#ghid">Sari la ghid</a>
+    <header class="wrap top">
+      <a class="brand" href="/"
+        ><img src="/assets/semn.svg" alt="" /><span
+          >adventist<span class="brand-suffix">.pro</span></span
+        ></a
+      >
+      <nav aria-label="Pagini utile">
+        <a href="/#catalog">Catalog</a>
+        <a href="/propune/">Propune un proiect</a>
+        <a class="admin-link" href="/admin/"
+          >Administrare
+          <svg class="icon" aria-hidden="true">
+            <use href="/assets/symbols/a.svg#arrow-up-right"></use></svg
+        ></a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" hidden>
+        <span class="theme-sun"
+          ><svg class="icon" aria-hidden="true">
+            <use href="/assets/symbols/s.svg#sun"></use></svg></span
+        ><span class="theme-moon"
+          ><svg class="icon" aria-hidden="true">
+            <use href="/assets/symbols/m.svg#moon"></use></svg
+        ></span>
+      </button>
+    </header>
+    <main class="wrap">
+      <section class="intro" aria-labelledby="titlu">
+        <div>
+          <p class="kicker">Documentație</p>
+          <h1 id="titlu">Cum funcționează <span>Adventist Pro</span></h1>
+          <p class="lead">
+            Catalogul reunește site-uri și aplicații adventiste. Oricine poate
+            propune un proiect. Echipa îl verifică și decide când apare în
+            catalog.
+          </p>
+        </div>
+        <nav
+          class="map"
+          aria-label="Schema infrastructurii. Alege o componentă pentru detalii."
+        >
+          <svg
+            class="paths"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M17 25H27Q32 25 32 35V65Q32 75 27 75H17 M32 50H68 M83 25H73Q68 25 68 35V65Q68 75 73 75H83"
+            />
+            <path class="joins" d="M32 50h.01 M68 50h.01" />
+          </svg>
+          <a href="#vizitatori"
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/g.svg#globe"></use></svg
+            ><span>Catalog<small>Vizitatori</small></span></a
+          >
+          <a href="#editare"
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/p.svg#panels-top-left"></use></svg
+            ><span>Admin<small>Echipă</small></span></a
+          >
+          <a href="#infrastructura" class="worker"
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#cloud"></use></svg
+            ><span>Cloudflare<small>Worker · API</small></span></a
+          >
+          <a href="#infrastructura"
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/d.svg#database"></use></svg
+            ><span>D1<small>Date</small></span></a
+          >
+          <a href="#imagini"
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/h.svg#hard-drive"></use></svg
+            ><span>R2<small>Imagini</small></span></a
+          >
+        </nav>
+      </section>
+      <section id="ghid" aria-labelledby="ghid-titlu">
+        <div class="tools">
+          <h2 id="ghid-titlu">Ghid rapid</h2>
+          <button id="all" type="button" hidden>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevrons-up-down"></use></svg
+            ><span>Extinde tot</span>
+          </button>
+        </div>
+        <details id="vizitatori">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/g.svg#globe"></use></svg
+            ><strong>Catalogul public</strong
+            ><span>Căutare, filtre și proiecte salvate</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              În <a href="/#catalog">catalog</a>, caută după nume sau
+              cuvinte-cheie și filtrează după categorie și platformă. Deschide
+              un proiect pentru descriere, pași de utilizare și linkuri către
+              site sau magazinul de aplicații.
+            </p>
+            <p>
+              Apasă semnul de carte pentru a salva un proiect. Lista
+              <a href="/?salvate=1#catalog">Salvate</a> rămâne în browserul
+              folosit. Vizitatorii nu au nevoie de cont.
+            </p>
+            <p>
+              Poți comuta între română și <a href="/en/">engleză</a>. Dacă
+              lipsește o traducere a proiectului, catalogul folosește textul în
+              română.
+            </p>
+          </div>
+        </details>
+        <details id="propuneri">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/i.svg#inbox"></use></svg
+            ><strong>Propuneri</strong
+            ><span>De la formularul public la o ciornă</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <ol>
+              <li>
+                În <a href="/propune/">formularul public</a> sau
+                <a href="/en/propune/">varianta în engleză</a>, vizitatorul
+                recomandă o resursă ori înscrie un proiect propriu. Completează
+                numele, descrierea și până la trei linkuri, câte unul pentru
+                site, Google Play și App Store. E-mailul opțional rămâne privat.
+              </li>
+              <li>
+                Serverul verifică datele, limitează frecvența trimiterilor și
+                ignoră propunerile identice aflate deja în așteptare. În
+                <strong>Propuneri</strong>, verifică numărul de cereri și apasă
+                <strong>Reîncarcă</strong> pentru lista actuală. Notificările
+                prin e-mail nu sunt active.
+              </li>
+              <li>
+                Verifică linkurile și eventualele duplicate. Alege categoria și
+                apasă <strong>Acceptă</strong> pentru a deschide o ciornă
+                completată cu datele primite. Completează imaginile și publică
+                separat. <strong>Respinge</strong> mută cererea în lista de
+                propuneri respinse.
+              </li>
+            </ol>
+            <p>
+              Pot decide superadministratorii și administratorii care au acces
+              la toate proiectele și drept de creare, editare și publicare.
+            </p>
+          </div>
+        </details>
+        <details id="editare">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/s.svg#square-pen"></use></svg
+            ><strong>Editare și publicare</strong
+            ><span>Creare, previzualizare, istoric și restaurare</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <ol>
+              <li>
+                Intră în <a href="/admin/">Administrare</a> cu e-mailul și
+                parola. În <strong>Proiecte</strong>, apasă
+                <strong>Proiect nou</strong> sau creionul unui proiect existent.
+              </li>
+              <li>
+                În <strong>Prezentare</strong>, alege numele, categoriile,
+                platformele și adresele HTTPS. Verifică adresa permanentă la
+                creare. Adresa rămâne fixă când redenumești proiectul.
+              </li>
+              <li>
+                Adaugă <a href="#imagini">imaginile</a>. În
+                <strong>Conținut</strong>, scrie rezumatul și descrierea în
+                română, apoi completează ghidul și traducerile. În
+                <strong>Linkuri</strong> adaugă resurse și rețele sociale, iar
+                în <strong>Căutare</strong> scrie denumirile alternative și
+                termenii relevanți.
+              </li>
+              <li>
+                <strong>Salvează ciorna</strong> păstrează online versiunea
+                anterioară. Verifică rezultatul cu
+                <strong>Previzualizare</strong>, apoi apasă
+                <strong>Publică</strong>. Catalogul poate afișa versiunea
+                anterioară încă 30 de secunde.
+              </li>
+            </ol>
+            <p>
+              <strong>Istoric</strong> încarcă o versiune veche în editor.
+              Salveaz-o sau public-o pentru a o folosi. În
+              <strong>Activitate</strong> vezi acțiunile recente. Dacă un coleg
+              a salvat între timp, copiază modificările tale înainte de a
+              reîncărca pagina.
+            </p>
+            <p>
+              <strong>Arhivează</strong> retrage pagina și păstrează proiectul
+              în Ciorne. <strong>Mută în coș</strong> îl retrage și îl mută în
+              Coș. După restaurare revine ca ciornă și trebuie publicat din nou.
+            </p>
+          </div>
+        </details>
+        <details id="imagini">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/i.svg#image"></use></svg
+            ><strong>Imagini și AI</strong
+            ><span>Unde apar coperta și capturile de ecran</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              <strong>Coperta</strong> apare pe cardul din catalog și la
+              distribuirea linkului. Folosește 1000 × 500 px și lasă spațiu în
+              jurul siglei. Pentru o aplicație fără site, coperta apare și pe
+              pagina proiectului.
+            </p>
+            <p>
+              <strong>Captura principală</strong> apare în fereastra site-ului
+              de pe pagina proiectului. Alege o captură desktop fără bara de
+              adrese. Prima captură mobilă apare lângă site sau se deschide la
+              apăsarea copertei aplicației. La promovare se văd primele două
+              capturi mobile, dacă există.
+            </p>
+            <p>
+              <strong>Pentru o copertă cu AI</strong>, completează URL-ul în
+              Prezentare. În Imagini, alege sursa și un model, apoi apasă
+              <strong>Copiază promptul</strong>. Lipește-l într-un generator
+              extern. Poți atașa modelul descărcat, sigla și captura. Verifică
+              imaginea generată și încarc-o la Copertă.
+            </p>
+            <p>
+              Browserul convertește imaginile proiectelor în WebP înainte de
+              încărcarea în R2. Fișierele pot fi accesate prin URL și rămân
+              disponibile pentru istoric după retragerea proiectului. Evită
+              capturile cu date personale.
+            </p>
+          </div>
+        </details>
+        <details id="organizare">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/s.svg#sliders-horizontal"></use></svg
+            ><strong>Ordine și promovare</strong
+            ><span>Proiecte, categorii și recomandarea de pe prima pagină</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              <strong>Proiecte</strong> → <strong>Toate</strong>. Golește
+              căutarea și trage mânerul din stânga unui rând. Cu tastatura,
+              apasă Spațiu, mută rândul cu săgețile și confirmă cu Spațiu.
+              Ordinea se salvează automat.
+            </p>
+            <p>
+              <strong>Catalog</strong> îți permite să adaugi, să redenumești și
+              să reordonezi categoriile. Apasă pictograma pentru a alege un
+              simbol, un emoji sau o imagine proprie. O categorie folosită de un
+              proiect, inclusiv din Coș, nu poate fi eliminată.
+            </p>
+            <p>
+              În <strong>Proiect promovat</strong>, activează promovarea, alege
+              un proiect publicat, completează etichetele și, opțional, data de
+              încheiere în UTC. Pentru categorii și promovare, apasă
+              <strong>Salvează modificările</strong>.
+            </p>
+          </div>
+        </details>
+        <details id="echipa">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/u.svg#users"></use></svg
+            ><strong>Echipă și acces</strong
+            ><span>Invitații, parole, roluri și proiecte permise</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              Numai superadministratorii gestionează <strong>Echipă</strong>. Un
+              superadministrator nou primește acces la toate proiectele, la
+              roluri și la invitații.
+            </p>
+            <p>
+              În <strong>Roluri</strong>, alege <strong>Rol nou</strong>,
+              bifează acțiunile permise și salvează. Modificările unui rol
+              existent se aplică tuturor membrilor care îl folosesc.
+            </p>
+            <ol>
+              <li>
+                Apasă <strong>Invită o persoană</strong>, scrie e-mailul și
+                alege rolul. Acordă acces la toate proiectele, doar la cele
+                proprii sau la o selecție. Pentru o selecție, bifează proiectele
+                sau introdu titluri noi. La confirmare, fiecare titlu nou devine
+                o ciornă.
+              </li>
+              <li>
+                Generează invitația și trimite linkul direct persoanei.
+                <strong>Deschide e-mailul</strong> pregătește mesajul în
+                aplicația ta. Tu îl trimiți.
+              </li>
+              <li>
+                Destinatarul alege o parolă de cel puțin 15 caractere și intră
+                în panou. Linkul este legat de adresa invitată, funcționează o
+                singură dată și expiră în șapte zile. Reînnoirea îl invalidează
+                pe cel vechi.
+              </li>
+            </ol>
+            <p>
+              Pentru un membru care și-a uitat parola, notează rolul și
+              proiectele, revocă accesul și invită-l din nou. Revocarea închide
+              sesiunile existente.
+            </p>
+          </div>
+        </details>
+        <details id="infrastructura">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/n.svg#network"></use></svg
+            ><strong>Infrastructură</strong
+            ><span>Ce rulează în Cloudflare și unde se păstrează datele</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              <a href="https://developers.cloudflare.com/workers/static-assets/"
+                >Static Assets</a
+              >
+              livrează HTML, CSS, JavaScript, fonturile și imaginile originale.
+              Catalogul filtrează proiectele direct în browser. Doar panoul de
+              administrare încarcă React.
+            </p>
+            <p>
+              Un
+              <a href="https://developers.cloudflare.com/workers/"
+                >Cloudflare Worker</a
+              >
+              primește cererile pentru date.
+              <a href="https://hono.dev/">Hono</a> gestionează rutele API, iar
+              <a href="https://zod.dev/">Zod</a> validează datele. Serverul
+              verifică sesiunea și permisiunile pentru fiecare acțiune
+              administrativă.
+            </p>
+            <p>
+              <a href="https://developers.cloudflare.com/d1/">D1</a> este baza
+              de date SQL. Păstrează proiectele, ciornele, versiunile,
+              categoriile, promovarea, propunerile, conturile și rolurile.
+              <a href="https://developers.cloudflare.com/r2/">R2</a> păstrează
+              fișierele încărcate, inclusiv pictogramele personalizate.
+            </p>
+            <p>
+              La publicare, Workerul pregătește paginile și datele catalogului
+              în română și engleză în D1. La o vizită, verifică mai întâi
+              cache-ul, apoi versiunea pregătită. Dacă aceasta lipsește,
+              generează răspunsul din datele publicate.
+            </p>
+          </div>
+        </details>
+        <details id="cod">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#code-xml"></use></svg
+            ><strong>Cod și instalare</strong
+            ><span>Structura proiectului, dezvoltare locală și lansare</span
+            ><svg class="icon" aria-hidden="true">
+              <use href="/assets/symbols/c.svg#chevron-down"></use>
+            </svg>
+          </summary>
+          <div>
+            <p>
+              În
+              <a
+                href="https://github.com/rob4path/adventist-pro/tree/feature/adventist-pro-cms/cms"
+                >depozitul de cod de pe GitHub</a
+              >, varianta administrabilă se află în <code>cms/</code>. Preia
+              stiluri, resurse și funcția de căutare din directorul
+              <code>src/</code> al
+              <a href="https://adventist-pro.techandfriends.ro/"
+                >site-ului original</a
+              >. Cele două versiuni se publică separat.
+            </p>
+            <ul>
+              <li>
+                <code>admin/</code> conține panoul în
+                <a href="https://react.dev/">React</a> și
+                <a href="https://www.typescriptlang.org/">TypeScript</a>.
+                Folosește
+                <a href="https://tailwindcss.com/">Tailwind CSS</a> pentru
+                stiluri, Lucide pentru pictograme și
+                <a href="https://dndkit.com/">dnd kit</a> pentru reordonare.
+              </li>
+              <li>
+                <code>api/</code> gestionează cererile și generează paginile.
+                <code>shared/</code> definește datele și regulile comune.
+                <code>database/migrations/</code> păstrează evoluția bazei de
+                date.
+              </li>
+              <li>
+                <code>propose/</code> conține formularul public, iar
+                <code>documentatie/</code> conține acest ghid.
+                <code>build.cjs</code> și
+                <a href="https://vite.dev/">Vite</a> produc fișierele din
+                <code>dist/</code>.
+              </li>
+            </ul>
+            <p>
+              <strong>Pornire locală</strong> cu Node.js 24 și npm, din rădăcina
+              proiectului
+            </p>
+            <pre><code>cd cms
+npm ci
+npm run init
+npm run dev</code></pre>
+            <p>
+              Deschide <code>http://127.0.0.1:8791/admin/</code>. Mediul
+              demonstrativ folosește date locale. Păstrează-l accesibil doar pe
+              propriul calculator.
+            </p>
+            <p>
+              <strong>O versiune nouă de cod</strong> necesită verificări cu
+              <code>npm run check</code>, <code>npm test</code> și
+              <code>npm run build</code>. Verifică destinația în
+              <code>wrangler.jsonc</code>, aplică doar migrările noi și publică
+              din <code>cms/</code> cu
+              <a href="https://developers.cloudflare.com/workers/wrangler/"
+                >Wrangler</a
+              >. Modificările editoriale se publică direct din panou.
+            </p>
+          </div>
+        </details>
+      </section>
+      <div class="end">
+        <a
+          href="https://github.com/rob4path/adventist-pro/tree/feature/adventist-pro-cms/cms"
+          >Cod pe GitHub
+          <svg class="icon" aria-hidden="true">
+            <use href="/assets/symbols/a.svg#arrow-up-right"></use></svg></a
+        ><a href="#sus"
+          >Înapoi sus
+          <svg class="icon" aria-hidden="true">
+            <use href="/assets/symbols/a.svg#arrow-up"></use></svg
+        ></a>
+      </div>
+    </main>
+  </body>
+</html>

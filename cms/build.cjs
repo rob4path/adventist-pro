@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const src = "../src/";
 const read = (p) => fs.readFileSync(src + p, "utf8");
 fs.mkdirSync("dist/en", { recursive: true });
+fs.cpSync("documentatie", "dist/documentatie", { recursive: true });
 fs.cpSync(src + "assets", "dist/assets", { recursive: true });
 fs.cpSync(src + "styles", "dist", { recursive: true });
 for (const name of [
@@ -54,7 +55,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   "dist/_headers",
-  "/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
+  "/documentatie/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Referrer-Policy: no-referrer\n/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
 );
 fs.writeFileSync(
   "api/home.json",
