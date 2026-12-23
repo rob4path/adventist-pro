@@ -47,7 +47,12 @@ for(const tile of document.querySelectorAll('.app-tile')) {
 for (const prefix of ["", "en/"])
   fs.writeFileSync(
     "dist/" + prefix + "app.js",
-    helpers + read("scripts/search.js") + "\n" + app,
+    helpers +
+      read("scripts/search.js") +
+      "\n" +
+      app +
+      "\n" +
+      fs.readFileSync("catalog/mobile.js", "utf8"),
   );
 fs.writeFileSync(
   "dist/404.html",
@@ -69,6 +74,10 @@ fs.writeFileSync(
 fs.appendFileSync(
   "dist/style.css",
   fs.readFileSync("propose/link.css", "utf8"),
+);
+fs.appendFileSync(
+  "dist/style.css",
+  fs.readFileSync("catalog/mobile.css", "utf8"),
 );
 fs.copyFileSync("shared/links.js", "dist/proposal-links.js");
 for (const file of ["proposal.js", "proposal.css"])

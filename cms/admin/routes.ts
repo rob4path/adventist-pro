@@ -51,6 +51,8 @@ function parse(path: string) {
     ) ?? "Toate";
   return {
     section,
+    lang:
+      url.searchParams.get("lang") === "en" ? ("en" as const) : ("ro" as const),
     filter,
     tab: tab ?? "Prezentare",
     proposal: proposal?.[1],

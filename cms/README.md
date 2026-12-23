@@ -17,6 +17,12 @@ Deschide [catalogul](http://127.0.0.1:8791/) sau [administrarea](http://127.0.0.
 
 Pentru a testa invitațiile local, generează un link din Echipă, deschide-l într-o fereastră privată și alege o parolă de test. La ieșire revii la super administratorul fictiv. Pentru a testa reconectarea folosește [/admin/#login](http://127.0.0.1:8791/admin/#login). Modul demonstrativ funcționează numai pe adresa locală de mai sus. Nu expune serverul local prin tuneluri publice.
 
+## Traduceri și navigare
+
+În editor, deschide „Conținut” sau „Căutare” și alege „Traducere cu AI”. Poți traduce în ambele direcții între română și engleză. Cererea include numele proiectului și numai textele din câmpurile vizate, inclusiv pașii ghidului, etichetele, descrierile imaginilor și termenii de căutare. Verifică cererea, copiaz-o în aplicația AI pe care o preferi și lipește răspunsul JSON în panou. Nu este necesară o cheie API. Verifică diferențele, bifează modificările dorite și aplică-le în editor. Salvează ciorna separat.
+
+Pe telefon, meniul de jos din panou ține cont de drepturile persoanei conectate. În catalog, după ce treci de filtre, ai la îndemână căutarea, categoriile, lista de proiecte salvate și formularul de propuneri.
+
 ## Propuneri publice
 
 Formularele din `/propune/` și `/en/propune/` acceptă recomandări și înscrieri fără cont. Formularul și Workerul folosesc același modul de recunoaștere a adreselor. Se pot trimite până la opt linkuri HTTPS distincte, o descriere și o adresă de contact opțională. Primul site devine adresa principală, iar celelalte rămân linkuri suplimentare. Sunt detectate Google Play și App Store (un link pentru fiecare magazin), YouTube, Facebook și Instagram. Workerul validează datele, limitează frecvența trimiterilor și ignoră copiile identice ale propunerilor în așteptare. Nu descarcă resurse de pe site-urile propuse.

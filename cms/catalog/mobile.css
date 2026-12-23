@@ -1,0 +1,91 @@
+.catalog-dock {
+  display: none;
+}
+@media (max-width: 700px) {
+  .catalog-dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 9;
+    background: var(--chrome);
+    color: var(--copy);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 24px #0001;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .catalog-dock > * {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.76rem;
+    gap: 4px;
+    font-weight: 600;
+    min-height: 54px;
+    border-radius: 12px;
+  }
+  .catalog-dock .icon {
+    width: 21px;
+    height: 21px;
+  }
+  .catalog-dock :is([aria-pressed="true"], .filtered) {
+    background: var(--accent-soft);
+    color: var(--primary);
+  }
+  body:has(.catalog-dock) footer {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  html:has(.catalog-dock) {
+    scroll-padding-bottom: 72px;
+  }
+  body:has(.category-sheet[open]) {
+    overflow: hidden;
+  }
+  .category-sheet {
+    width: 100%;
+    margin: auto 0 0;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 82dvh;
+    background: var(--chrome);
+    color: var(--ink);
+    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    overscroll-behavior: contain;
+  }
+  .category-sheet > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    background: inherit;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .category-sheet > div button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .category-sheet > section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 8px;
+  }
+  .category-sheet .category-btn {
+    min-height: 48px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .category-sheet::backdrop {
+    background: #020a10a6;
+    backdrop-filter: blur(4px);
+  }
+  .search input {
+    font-size: 16px;
+  }
+}

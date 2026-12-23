@@ -1,3 +1,4 @@
+import { effectiveAccess, roleSummary, scopeLabel } from "./roles";
 import { Permissions, CopyPrivate } from "./account";
 import { useConfirm } from "./confirm";
 import {
@@ -349,12 +350,13 @@ export function Team({ state, run }: Props) {
     scope === "assigned" ? titles.map((x) => x.trim()).filter(Boolean) : [];
   const chosen = active.filter((x) => m?.assigned.includes(x.id));
   const total = chosen.length + newTitles.length;
-  const permissions =
-    selected?.rights.filter(
-      (k) => !["settings", "review"].includes(k) || scope === "all",
-    ) || [];
-  const summary =
-    permissions.map((k) => labels[k]).join(" · ") || "Doar vizualizare";
+  const permissions = m ? effectiveAccess(m, state.roles) : [];
+  const summary = roleSummary(permissions, grantingRoot);
+  const [recap, setRecap] = useState("");
+  const oldRole = state.roles.find((x) => x.id === r?.id);
+  const diff = rights.filter(
+    (k) => oldRole?.rights.includes(k) !== r?.rights.includes(k),
+  );
   const close = () => {
     manage(false);
     member(undefined);
@@ -375,6 +377,13 @@ export function Team({ state, run }: Props) {
       close();
       if (res.token) {
         setRootLink(grantingRoot);
+        setRecap(
+          (grantingRoot ? "Super administrator" : selected?.name) +
+            " · " +
+            scopeLabel(m!, total) +
+            " · " +
+            summary,
+        );
         recipient(m!.email.trim());
         invite(location.origin + "/admin/#invite=" + res.token);
       }
@@ -512,13 +521,25 @@ export function Team({ state, run }: Props) {
                   {x.role === "root"
                     ? "Super administrator"
                     : state.roles.find((v) => v.id === x.role)?.name}{" "}
-                  ·{" "}
-                  {x.scope === "all"
-                    ? "Toate proiectele"
-                    : x.scope === "own"
-                      ? "Proiecte proprii"
-                      : x.assigned.length + " selectate"}
+                  · {scopeLabel(x)}
                 </small>
+                <details className="access-summary">
+                  <summary>Vezi accesul</summary>
+                  <p>
+                    {roleSummary(
+                      effectiveAccess(x, state.roles),
+                      x.role === "root",
+                    )}
+                  </p>
+                  {x.scope === "assigned" && (
+                    <small>
+                      {state.rows
+                        .filter((row) => x.assigned.includes(row.id))
+                        .map((row) => row.draft.title)
+                        .join(" · ")}
+                    </small>
+                  )}
+                </details>
               </div>
             </div>
             <div className="actions">
@@ -612,12 +633,17 @@ export function Team({ state, run }: Props) {
               <h3>{x.name}</h3>
               <span className="actions">
                 <Users />
-                {state.members.filter((v) => v.role === x.id).length}
+                {state.members.filter((v) => v.role === x.id).length === 1
+                  ? "1 cont"
+                  : state.members.filter((v) => v.role === x.id).length +
+                    " conturi"}
                 <ChevronRight />
               </span>
             </div>
             <p>
-              {x.rights.map((k) => labels[k]).join(" · ") || "Doar vizualizare"}
+              {roleSummary(x.rights)}
+              {(x.rights.includes("settings") || x.rights.includes("review")) &&
+                " Drepturile de catalog sau revizuire necesită acces la toate proiectele."}
             </p>
           </button>
         ))}
@@ -685,8 +711,10 @@ export function Team({ state, run }: Props) {
                       <div>
                         <strong>{x.name}</strong>
                         <small>
-                          {x.rights.map((k) => labels[k]).join(" · ") ||
-                            "Doar vizualizare"}
+                          {roleSummary(x.rights)}
+                          {(x.rights.includes("settings") ||
+                            x.rights.includes("review")) &&
+                            " Drepturile de catalog sau revizuire necesită acces la toate proiectele."}
                         </small>
                       </div>
                       {x.id === m.role && <Check />}
@@ -761,7 +789,7 @@ export function Team({ state, run }: Props) {
                   <div>
                     <strong>{m.email}</strong>
                     <small>
-                      {selected?.name} · {summary}
+                      {selected?.name} · {scopeLabel(m, total)}
                     </small>
                   </div>
                 </div>
@@ -906,6 +934,7 @@ export function Team({ state, run }: Props) {
                 )}
                 <div className="recap">
                   <strong>Acces efectiv · {selected?.name}</strong>
+                  <p>{summary}</p>
                   <Permissions effective={permissions} />
                   {scope !== "all" &&
                     selected?.rights.some(
@@ -974,6 +1003,17 @@ export function Team({ state, run }: Props) {
               Bifează acțiunile permise. Proiectele se aleg separat, pentru
               fiecare persoană.
             </p>
+            <div className="recap" aria-live="polite">
+              <strong>Rezumatul rolului</strong>
+              <p>{roleSummary(r.rights)}</p>
+              {(r.rights.includes("review") ||
+                r.rights.includes("settings")) && (
+                <small>
+                  Revizuirea și gestionarea catalogului sunt disponibile numai
+                  cu acces la toate proiectele.
+                </small>
+              )}
+            </div>
             {rights.map((k) => (
               <label key={k} className="choice">
                 <input
@@ -1041,7 +1081,19 @@ export function Team({ state, run }: Props) {
                             Modificările se aplică imediat tuturor membrilor cu
                             acest rol. Conturi afectate · {count}
                           </p>
-                          <Permissions effective={r.rights} />
+                          {diff.length > 0 && (
+                            <div className="role-diff">
+                              {diff.map((k) => (
+                                <p key={k}>
+                                  {r.rights.includes(k)
+                                    ? "Se adaugă"
+                                    : "Se retrage"}{" "}
+                                  · {labels[k]}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+                          <p>{roleSummary(r.rights)}</p>
                         </>
                       ),
                       label: "Aplică modificările",
@@ -1061,11 +1113,7 @@ export function Team({ state, run }: Props) {
           <div className="stack">
             <div className="recap">
               <strong>{email}</strong>
-              {rootLink && (
-                <div className="actions">
-                  <ShieldCheck /> Super administrator · acces complet
-                </div>
-              )}
+              <p>{recap}</p>
               <p>
                 Nu s-a trimis niciun e-mail. Trimite acest link doar
                 destinatarului. Cine îl folosește primul poate activa accesul.

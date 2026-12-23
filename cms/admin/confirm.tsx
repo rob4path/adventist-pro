@@ -102,7 +102,7 @@ function ConfirmationDialog({
         <Icon />
       </div>
       <h2 id="confirm-title">{title}</h2>
-      <p id="confirm-description">{description}</p>
+      <div id="confirm-description">{description}</div>
       {error && <p role="alert">{error}</p>}
       <div className="confirm-actions">
         <Button disabled={pending} onClick={close}>

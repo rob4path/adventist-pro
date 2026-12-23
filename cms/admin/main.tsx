@@ -1,7 +1,7 @@
 import { paths, projectPath, filters, useRoute } from "./routes";
 import { Dashboard } from "./dashboard";
 import { Account } from "./account";
-import { Gauge, UserRound, Menu, X } from "lucide-react";
+import { Gauge, UserRound, Menu } from "lucide-react";
 import { canReview } from "../shared/proposals";
 import { Login } from "./login";
 import "./ripple";
@@ -45,7 +45,7 @@ import {
   Star,
 } from "lucide-react";
 import { allowed, type Row, type State } from "../shared/model";
-import { api, Button, type Run } from "./ui";
+import { api, Button, Modal, type Run } from "./ui";
 import { ConfirmationProvider, discardChanges, useConfirm } from "./confirm";
 import "./styles.css";
 const Team = React.lazy(() =>
@@ -196,12 +196,19 @@ function App() {
     [error, fail] = useState(""),
     [notice, notify] = useState(""),
     [light, theme] = useState(localStorage.getItem("cms-theme") === "light");
-  const { section, id, tab, proposal, filter, go } = useRoute(editorDirty);
+  const { section, id, tab, lang, proposal, filter, go } =
+    useRoute(editorDirty);
   useEffect(() => {
     fail("");
     toggleMenu(false);
     setEditorDirty(false);
   }, [section, id]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 871px)");
+    const close = () => toggleMenu(false);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -395,6 +402,76 @@ function App() {
         ),
     });
   };
+  const quick = menu.filter(([name]) =>
+    [
+      "Prezentare generală",
+      "Proiecte",
+      canReview(me) ? "Propuneri" : "Contul meu",
+    ].includes(name),
+  );
+  const sectionLink = (
+    [name, Icon]: (typeof menu)[number],
+    compact = false,
+  ) => (
+    <a
+      href={paths[name]}
+      className="nav-link"
+      key={name}
+      aria-current={section === name}
+      onClick={(event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        const goToSection = () => {
+          search("");
+          toggleMenu(false);
+          go(paths[name]);
+        };
+        if (edit && editorDirty) ask(discardChanges(goToSection));
+        else goToSection();
+      }}
+    >
+      <Icon />
+      {compact && name === "Prezentare generală" ? "Acasă" : name}
+      {name === "Propuneri" && state.pendingProposals > 0 && (
+        <span className="pending-count">{state.pendingProposals}</span>
+      )}
+    </a>
+  );
+  const utilities = (
+    <div className="actions">
+      {state.local && me.email === me.ownerEmail ? (
+        <small>Local</small>
+      ) : (
+        <Button
+          variant="ghost"
+          title="Ieșire din cont"
+          onClick={() => {
+            const leave = async () => {
+              await api("logout", {});
+              location.reload();
+            };
+            if (edit && editorDirty) ask(discardChanges(leave));
+            else void leave();
+          }}
+        >
+          <LogOut /> Ieșire
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        title="Schimbă tema"
+        onClick={() => theme(!light)}
+      >
+        {light ? <Moon /> : <Sun />}
+      </Button>
+      <Button asChild>
+        <a href="/" target="_blank" rel="noreferrer">
+          Vezi site-ul <ExternalLink />
+        </a>
+      </Button>
+    </div>
+  );
   return (
     <div className="shell">
       <aside>
@@ -402,47 +479,11 @@ function App() {
           <img src="/assets/semn.svg" alt="" />
           adventist<span>.pro</span>
         </div>
-        <button
-          className="menu-toggle plain"
-          aria-expanded={menuOpen}
-          aria-controls="sections"
-          onClick={() => toggleMenu(!menuOpen)}
-        >
-          {menuOpen ? <X /> : <Menu />} Meniu
-        </button>
-        <nav id="sections" className={menuOpen ? "expanded" : ""}>
-          {menu.map(([name, Icon]) => (
-            <a
-              href={paths[name]}
-              className="nav-link"
-              key={name}
-              aria-current={section === name}
-              onClick={(event) => {
-                if (
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey ||
-                  event.altKey
-                )
-                  return;
-                event.preventDefault();
-                const goToSection = () => {
-                  search("");
-                  toggleMenu(false);
-                  go(paths[name]);
-                };
-                if (edit && editorDirty) ask(discardChanges(goToSection));
-                else goToSection();
-              }}
-            >
-              <Icon />
-              {name}
-              {name === "Propuneri" && state.pendingProposals > 0 && (
-                <span className="pending-count">{state.pendingProposals}</span>
-              )}
-            </a>
-          ))}
+
+        <nav id="sections" aria-label="Administrare">
+          {menu.map((item) => sectionLink(item))}
         </nav>
+        <div className="mobile-tools">{utilities}</div>
         <div className="profile">
           <div className="avatar">{me.email[0].toUpperCase()}</div>
           <div>
@@ -456,34 +497,7 @@ function App() {
           <span>
             Administrare <span className="slash">/</span> {section}
           </span>
-          <div className="actions">
-            {state.local && me.email === me.ownerEmail ? (
-              <small>Local</small>
-            ) : (
-              <Button
-                variant="ghost"
-                title="Ieșire din cont"
-                onClick={async () => {
-                  await api("logout", {});
-                  location.reload();
-                }}
-              >
-                <LogOut /> Ieșire
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              title="Schimbă tema"
-              onClick={() => theme(!light)}
-            >
-              {light ? <Moon /> : <Sun />}
-            </Button>
-            <Button asChild>
-              <a href="/" target="_blank" rel="noreferrer">
-                Vezi site-ul <ExternalLink />
-              </a>
-            </Button>
-          </div>
+          {utilities}
         </header>
         <article>
           {error && <p role="alert">{error}</p>}
@@ -517,13 +531,15 @@ function App() {
               <Editor
                 key={id}
                 tab={tab}
-                show={(name) =>
+                lang={lang}
+                language={(value) =>
                   go(
-                    projectPath(id!, name) +
-                      (new URLSearchParams(location.search).get("lang") === "en"
-                        ? "?lang=en"
-                        : ""),
+                    projectPath(id!, tab) + (value === "en" ? "?lang=en" : ""),
+                    true,
                   )
+                }
+                show={(name) =>
+                  go(projectPath(id!, name) + (lang === "en" ? "?lang=en" : ""))
                 }
                 state={state}
                 row={edit === "new" ? undefined : edit}
@@ -669,6 +685,32 @@ function App() {
           </React.Suspense>
         </article>
       </main>
+      <nav className="admin-dock" aria-label="Navigare rapidă">
+        {quick.map((item) => sectionLink(item, true))}
+        <button
+          type="button"
+          className="nav-link"
+          onClick={() => toggleMenu(true)}
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          aria-current={!quick.some(([n]) => n === section)}
+        >
+          <Menu />
+          Meniu
+        </button>
+      </nav>
+      {menuOpen && (
+        <Modal title="Meniu" close={() => toggleMenu(false)}>
+          <nav className="admin-sheet" aria-label="Toate secțiunile">
+            {menu.map((item) => sectionLink(item))}
+          </nav>
+          <div className="mobile-user">
+            <strong>{me.name}</strong>
+            <small>{me.email}</small>
+            {utilities}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
+import { Translator } from "./translator";
 import { recognize } from "../shared/links.js";
 import { discardChanges, useConfirm } from "./confirm";
 import React, { useState } from "react";
 import {
   ArrowLeft,
+  Languages,
   Plus,
   Trash2,
   Eye,
@@ -52,6 +54,8 @@ async function optimize(file: File) {
 }
 export function Editor({
   tab,
+  lang,
+  language,
   show,
   state,
   row,
@@ -60,6 +64,8 @@ export function Editor({
   onDirtyChange,
 }: {
   tab: string;
+  lang: "ro" | "en";
+  language: (value: "ro" | "en") => void;
   show: (tab: string) => void;
   state: State;
   row?: Row;
@@ -69,13 +75,17 @@ export function Editor({
 }) {
   const ask = useConfirm();
   const [p, set] = useState<Project>(row?.draft || empty(state)),
-    [lang, language] = useState<"ro" | "en">(
-      new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ro",
-    ),
+    [translate, openTranslator] = useState(false),
+    [notice, announce] = useState(""),
     [html, preview] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [custom, manual] = useState(false);
+  React.useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => announce(""), 4500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const dirty =
     JSON.stringify(p) !== JSON.stringify(row?.draft || empty(state));
   React.useEffect(() => {
@@ -211,7 +221,7 @@ export function Editor({
     ) : null;
   return (
     <>
-      <div className="bar">
+      <div className="bar editor-bar">
         <Button variant="ghost" onClick={back}>
           <ArrowLeft /> Proiecte
         </Button>
@@ -238,7 +248,7 @@ export function Editor({
         </div>
       </div>
       <h1>{row ? p.title || "Editare proiect" : "Proiect nou"}</h1>
-      <div className="tabs">
+      <div className="tabs editor-tabs">
         {[
           "Prezentare",
           "Imagini",
@@ -257,6 +267,18 @@ export function Editor({
           </button>
         ))}
       </div>
+      {notice && (
+        <div className="translation-note" role="status">
+          {notice}
+          <Button
+            aria-label="Închide"
+            variant="ghost"
+            onClick={() => announce("")}
+          >
+            <X />
+          </Button>
+        </div>
+      )}
       {error && <p role="alert">{error}</p>}
       <fieldset className="panel stack" disabled={busy}>
         {tab === "Prezentare" && (
@@ -347,17 +369,18 @@ export function Editor({
                 key={l}
                 className="chip"
                 aria-pressed={lang === l}
-                onClick={() => {
-                  language(l);
-                  const u = new URL(location.href);
-                  if (l === "en") u.searchParams.set("lang", "en");
-                  else u.searchParams.delete("lang");
-                  history.replaceState(null, "", u);
-                }}
+                onClick={() => language(l)}
               >
                 {l === "ro" ? "Română" : "English"}
               </button>
             ))}
+            <Button
+              className="translate-button"
+              onClick={() => openTranslator(true)}
+            >
+              <Languages />
+              Traducere cu AI
+            </Button>
             <small>Textele lipsă în engleză preiau versiunea română.</small>
           </div>
         )}
@@ -612,6 +635,18 @@ export function Editor({
           </>
         )}
       </fieldset>
+      {translate && (
+        <Translator
+          p={p}
+          close={() => openTranslator(false)}
+          apply={(draft, target) => {
+            set(draft);
+            language(target);
+            openTranslator(false);
+            announce("Traducere aplicată. Salvează ciorna pentru a o păstra.");
+          }}
+        />
+      )}
       {html && (
         <Modal
           title={"Previzualizare · " + lang.toUpperCase()}

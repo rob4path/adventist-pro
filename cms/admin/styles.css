@@ -1569,7 +1569,8 @@ dialog > .bar {
   }
 }
 
-.menu-toggle {
+.admin-dock,
+.mobile-tools {
   display: none;
 }
 aside {
@@ -1696,22 +1697,139 @@ aside {
     align-items: center;
     padding-bottom: 0;
   }
-  .menu-toggle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  #sections {
+
+  #sections,
+  main > header {
     display: none;
-    grid-column: 1/-1;
-    padding-bottom: 12px;
   }
-  #sections.expanded {
+  aside {
+    border-bottom: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mobile-tools {
+    display: flex;
+  }
+  .mobile-tools .actions > :not(:last-child) {
+    display: none;
+  }
+  .mobile-tools a {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .admin-dock {
+    background: var(--chrome);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 12;
+    padding: 6px max(6px, env(safe-area-inset-right))
+      calc(6px + env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+    box-shadow: 0 -4px 24px #0001;
+  }
+  .admin-dock .nav-link {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 54px;
+    gap: 3px;
+    padding: 4px 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .admin-dock svg {
+    width: 21px;
+    height: 21px;
+  }
+  .admin-dock .pending-count {
+    position: absolute;
+    inset: 1px auto auto calc(50% + 6px);
+    font-size: 10px;
+    min-width: 17px;
+    padding: 1px 4px;
+    line-height: 15px;
+  }
+  .shell {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  html:has(.admin-dock) {
+    scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .shell article {
+    margin-bottom: 20px;
+  }
+  .admin-sheet {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
   }
-  #sections.expanded .nav-link {
-    text-align: left;
+  .admin-sheet .nav-link {
+    padding: 10px;
+    min-height: 48px;
+    line-height: 1.2;
+    background: var(--surface);
+    font-size: 14px;
+  }
+  .admin-sheet .nav-link[aria-current="true"] {
+    background: var(--accent-soft);
+  }
+  .admin-sheet svg {
+    flex-shrink: 0;
+  }
+  dialog:has(.admin-sheet) {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  dialog:has(.admin-sheet) > .bar {
+    top: -16px;
+    margin-bottom: 8px;
+  }
+  .mobile-user {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+  }
+  .mobile-user .actions {
+    margin-top: 12px;
+    justify-content: space-between;
+  }
+  .mobile-user .actions a,
+  .mobile-user .actions button {
+    padding: 10px;
+  }
+  .editor-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
+  .editor-tabs button {
+    min-height: 44px;
+    background: var(--surface);
+    border-radius: 8px;
+  }
+  .editor-tabs button[aria-current="true"] {
+    background: var(--accent-soft);
+    border-radius: 8px 8px 0 0;
+  }
+  h1 + .editor-tabs {
+    margin-top: 16px;
+  }
+  .editor-bar .actions {
+    gap: 6px;
+  }
+  .editor-bar .actions button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .shell input:not([type="checkbox"], [hidden]),
+  .shell textarea,
+  .shell select {
+    font-size: 16px;
   }
 }
 @media (max-width: 700px) {
@@ -1793,4 +1911,153 @@ aside {
 }
 .overview .suggestions .task {
   padding-block: 10px;
+}
+.access-summary {
+  font-size: 13px;
+  max-width: 36em;
+  white-space: normal;
+}
+.access-summary summary,
+.translator summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.access-summary p {
+  margin-bottom: 5px;
+}
+.role-diff {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.role-diff p {
+  color: var(--ink);
+  font-weight: 550;
+}
+.translate-button {
+  color: var(--primary);
+  margin-left: auto;
+}
+.translator {
+  font-size: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.translator .stack {
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.translator textarea {
+  min-height: 122px;
+}
+.translator details textarea {
+  font-family: monospace;
+  font-size: 13px;
+}
+.translator .actions {
+  justify-content: space-between;
+}
+.translation-change,
+.translate-scope {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.translation-change:has(:checked) {
+  border-color: var(--accent-line);
+  background: var(--surface);
+}
+.translation-change .choice {
+  color: var(--ink);
+  font-size: 15px;
+  padding: 0;
+}
+.translation-change p {
+  white-space: pre-wrap;
+}
+.translation-change p:last-child {
+  color: var(--primary);
+}
+.translation-change small {
+  margin-top: 11px;
+}
+.translation-apply {
+  position: sticky;
+  bottom: -24px;
+  padding: 14px 0;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+}
+.translation-apply small {
+  margin-bottom: 10px;
+}
+dialog:has(.translator) {
+  width: min(94vw, 680px);
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 550px) {
+  .translate-button {
+    margin-left: 0;
+  }
+  dialog:has(.translator) {
+    padding: 15px;
+  }
+  dialog:has(.translator) > .bar {
+    top: -15px;
+  }
+  .translation-apply {
+    bottom: -15px;
+  }
+  .translator .actions button {
+    padding-inline: 10px;
+  }
+  .editor-bar .actions button:first-child {
+    width: 100%;
+  }
+  .editor-bar .actions {
+    width: 100%;
+  }
+  .editor-bar .actions button {
+    flex-grow: 1;
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .admin-sheet {
+    grid-template-columns: 1fr;
+  }
+  .shell .brand {
+    font-size: 19px;
+  }
+  .shell .brand img {
+    width: 26px;
+    margin-right: 5px;
+  }
+  .mobile-tools .actions a {
+    padding: 7px;
+  }
+}
+.translation-note {
+  max-width: min(420px, 92vw);
+  font-size: 14px;
+}
+@media (max-width: 870px) {
+  .shell [role="status"] {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    right: 4%;
+    max-width: 92vw;
+    padding: 10px 14px;
+  }
+}
+
+.translation-note .ghost {
+  color: inherit;
+}
+.admin-sheet .pending-count {
+  margin-left: auto;
 }

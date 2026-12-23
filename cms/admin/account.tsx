@@ -1,3 +1,4 @@
+import { roleSummary, scopeLabel } from "./roles";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   KeyRound,
@@ -281,19 +282,27 @@ export function Account({ state }: { state: State }) {
           <h2>
             <ShieldCheck /> {me.name}
           </h2>
+          <p>{scopeLabel(me)}</p>
           <p>
-            {me.scope === "all"
-              ? "Toate proiectele, inclusiv cele viitoare"
-              : me.scope === "own"
-                ? "Doar proiectele proprii"
-                : "Doar proiectele selectate"}
+            {roleSummary(
+              rights.filter((k) => allowed(me, k)),
+              me.root,
+            )}
           </p>
+          {me.scope === "assigned" && (
+            <small>
+              {state.rows
+                .filter((x) => !x.deleted)
+                .map((x) => x.draft.title)
+                .join(" · ")}
+            </small>
+          )}
           <Permissions effective={rights.filter((k) => allowed(me, k))} />
-          <small>
-            {me.root
-              ? "Poți gestiona și echipa, rolurile și invitațiile."
-              : "Pentru acces suplimentar, contactează un superadministrator."}
-          </small>
+          {!me.root && (
+            <small>
+              Pentru acces suplimentar, contactează un superadministrator.
+            </small>
+          )}
         </section>
         <section className="panel stack">
           <h2>
