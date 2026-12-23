@@ -1,0 +1,509 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+import {
+  allowed,
+  applies,
+  category,
+  member,
+  project,
+  promotion,
+  ready,
+  role,
+  slug,
+  type Row,
+  type User,
+} from "../shared/model";
+import { identity, user, digest, ensure, local, type Env } from "./auth";
+import { serve } from "./public";
+import { page, catalog } from "./render.js";
+const app = new Hono<{ Bindings: Env }>();
+app.onError((e, c) => {
+  if (e instanceof HTTPException) return c.json({ error: e.message }, e.status);
+  if (e instanceof z.ZodError) {
+    const first = e.issues[0];
+    return c.json(
+      { error: "Verifică " + first.path.join(" · ") + " — " + first.message },
+      400,
+    );
+  }
+  if (e instanceof SyntaxError) return c.json({ error: "Date invalide." }, 400);
+  if (/stale=0|UNIQUE constraint/.test(e.message))
+    return c.json(
+      {
+        error:
+          "Date modificate între timp sau nume deja utilizat. Reîncarcă pagina.",
+      },
+      409,
+    );
+  console.error(e.message);
+  return c.json({ error: "Operația nu a reușit." }, 500);
+});
+app.use("/admin/api/*", bodyLimit({ maxSize: 2100000 }));
+app.all("/admin/api/:command", async (c) => {
+  c.header("Cache-Control", "private,no-store");
+  const req = c.req.raw,
+    env = c.env,
+    cmd = c.req.param("command"),
+    db = env.DB;
+  const q = (sql: string, ...args: any[]) => db.prepare(sql).bind(...args);
+  const writing = req.method === "POST";
+  ensure(
+    writing
+      ? req.headers.get("Origin") === new URL(req.url).origin &&
+          ["application/json", "image/webp"].includes(
+            req.headers.get("Content-Type") || "",
+          )
+      : req.method === "GET" && cmd === "state",
+  );
+  const email = await identity(req, env);
+  const conf = await q("SELECT * FROM settings").first<any>();
+  const categories = JSON.parse(conf.categories),
+    promo = JSON.parse(conf.promotion);
+  const revision = conf.revision;
+  const invalidate: string[] = [];
+  const commit = async (
+    statements: D1PreparedStatement[],
+    action: string,
+    id: string | null = null,
+    snapshot: string | null = null,
+  ) => {
+    await db.batch([
+      q(
+        "INSERT INTO conflict SELECT 1 WHERE (SELECT revision FROM settings)<>?",
+        revision,
+      ),
+      ...statements,
+      q("UPDATE settings SET revision=revision+1"),
+      q(
+        "INSERT INTO history(actor,action,project,snapshot) VALUES(?,?,?,?)",
+        email,
+        action,
+        id,
+        snapshot,
+      ),
+    ]);
+    if (invalidate.length && typeof caches !== "undefined") {
+      const cache = (caches as unknown as { default: Cache }).default;
+      c.executionCtx.waitUntil(
+        Promise.all(
+          invalidate.map((path) => cache.delete(new URL(path, req.url).href)),
+        ),
+      );
+    }
+  };
+  if (cmd === "accept") {
+    const token = await digest(
+      z
+        .string()
+        .min(64)
+        .parse(((await req.json()) as any).token),
+    );
+    const now = Date.now();
+    ensure(
+      await q(
+        "SELECT email FROM members WHERE token=? AND email=? AND expires>?",
+        token,
+        email,
+        now,
+      ).first(),
+      "Invitația a expirat sau aparține altui cont.",
+    );
+    await commit(
+      [
+        q(
+          "UPDATE members SET token=NULL,expires=NULL WHERE email=? AND token=?",
+          email,
+          token,
+        ),
+      ],
+      "Invitație acceptată",
+    );
+    return c.json({ ok: true });
+  }
+  const me = await user(env, email);
+  const can = (right: Parameters<typeof allowed>[1], row?: Row) =>
+    allowed(me, right, row);
+  if (cmd === "upload") {
+    ensure(can("create") || can("edit"));
+    const buf = await req.arrayBuffer(),
+      bytes = new Uint8Array(buf),
+      sig = new TextDecoder().decode(bytes.slice(0, 16));
+    ensure(
+      req.headers.get("Content-Type") === "image/webp" &&
+        /^RIFF[\s\S]{4}WEBPVP8/.test(sig) &&
+        bytes.length <= 2000000,
+      "Fișier WebP invalid sau peste 2 MB.",
+      400,
+    );
+    const file = "upload-" + crypto.randomUUID() + ".webp";
+    await env.MEDIA.put(file, buf, {
+      httpMetadata: { contentType: "image/webp" },
+    });
+    return c.json({ file });
+  }
+  if (cmd === "versions") {
+    const { id } = (await req.json()) as { id: string };
+    const target = await q(
+      "SELECT owner,id FROM projects WHERE id=? AND deleted=0",
+      slug.parse(id),
+    ).first<Row>();
+    ensure(target && can("edit", target));
+    const versions = (
+      await q(
+        "SELECT seq,actor,action,project,created FROM history WHERE project=? AND snapshot IS NOT NULL ORDER BY seq DESC",
+        target.id,
+      ).all<any>()
+    ).results;
+    return c.json({
+      versions: versions.map((e) =>
+        me.root ? e : { ...e, actor: e.actor === email ? email : "Echipă" },
+      ),
+    });
+  }
+  const raw = (await q("SELECT * FROM projects ORDER BY position").all<any>())
+    .results;
+  const rows: Row[] = raw.map((r) => ({
+    ...r,
+    deleted: !!r.deleted,
+    draft: JSON.parse(r.draft),
+    live: !!r.live,
+    changed: r.live !== r.draft,
+  }));
+  const visible = rows.filter(
+    (r) => applies(me, r) && (!r.deleted || can("delete", r)),
+  );
+  if (cmd === "state") {
+    const members = me.root
+      ? (
+          await q(
+            "SELECT email,role,scope,assigned,expires FROM members ORDER BY email",
+          ).all<any>()
+        ).results.map((m) => ({ ...m, assigned: JSON.parse(m.assigned) }))
+      : [];
+    const roles = me.root
+      ? (await q("SELECT * FROM roles").all<any>()).results.map((r) => ({
+          ...r,
+          rights: JSON.parse(r.rights),
+        }))
+      : [];
+    const history = (
+      await q(
+        "SELECT seq,actor,action,project,created FROM history ORDER BY seq DESC LIMIT 100",
+      ).all<any>()
+    ).results
+      .filter((e) => me.root || visible.some((r) => r.id === e.project))
+      .map((e) =>
+        me.root ? e : { ...e, actor: e.actor === email ? email : "Echipă" },
+      );
+    return c.json({
+      revision,
+      rows: visible.map((r) =>
+        me.root || r.owner === email ? r : { ...r, owner: "" },
+      ),
+      me,
+      members,
+      roles,
+      categories,
+      promotion: promo,
+      history,
+      local: local(req, env),
+    });
+  }
+  // The public projection contains live data only. Commit it with the editorial change.
+  function render(
+    list: any[],
+    id?: string,
+    groups = categories,
+    promotionData = promo,
+  ) {
+    const ops: D1PreparedStatement[] = [];
+    const store = (path: string, body: string) => {
+      invalidate.push(path);
+      // Very large catalogs fall back to the on-demand renderer instead of exceeding D1's row limit.
+      ops.push(
+        body && new TextEncoder().encode(body).length < 1800000
+          ? q("INSERT OR REPLACE INTO rendered VALUES(?,?)", path, body)
+          : q("DELETE FROM rendered WHERE path=?", path),
+      );
+    };
+    const item = list.find((p) => p.id === id);
+    for (const lang of ["ro", "en"]) {
+      const prefix = lang === "ro" ? "/" : "/en/";
+      store(prefix + "catalog.js", catalog(list, groups, promotionData, lang));
+      if (id)
+        store(
+          prefix + "proiecte/" + id + "/",
+          item ? page(item, groups, lang) : "",
+        );
+    }
+    return ops;
+  }
+  function published() {
+    return raw
+      .filter((r) => !r.deleted && r.live)
+      .map((r) => JSON.parse(r.live));
+  }
+  const input = (await req.json()) as any;
+  ensure(
+    input?.revision === revision,
+    "Un coleg a salvat între timp. Reîncarcă pagina înainte de a continua.",
+    409,
+  );
+  const find = (id: string) => rows.find((p) => p.id === id);
+  const row = find(input.id);
+  const check = (ok: unknown, msg: string) => ensure(ok, msg, 400);
+  if (["save", "publish", "preview"].includes(cmd)) {
+    const p = project.parse(input.data),
+      old = find(p.id);
+    if (!old) ensure(input.create === true, "Proiectul nu există.", 404);
+    if (input.create)
+      ensure(!old, "Adresa este deja folosită. Alege alt identificator.", 409);
+    if (old)
+      ensure(
+        !old.deleted &&
+          (can("edit", old) ||
+            (cmd === "publish" &&
+              can("publish", old) &&
+              JSON.stringify(project.parse(old.draft)) === JSON.stringify(p))),
+      );
+    else ensure(can("create"));
+    check(
+      p.categories.every((id) => categories.some((g: any) => g.id === id)),
+      "Categorie necunoscută.",
+    );
+    if (cmd !== "save") {
+      const warning = ready(p);
+      check(!warning, warning || "");
+    }
+    if (cmd === "preview")
+      return c.json({
+        html: page(p, categories, input.lang === "en" ? "en" : "ro").replace(
+          '<base href="../../">',
+          '<base href="' + (input.lang === "en" ? "/en/" : "/") + '">',
+        ),
+      });
+    const publish = cmd === "publish";
+    if (publish)
+      ensure(can("publish", old || ({ id: p.id, owner: email } as Row)));
+    p.domain = p.url ? new URL(p.url).hostname.replace(/^www\./, "") : "";
+    const data = JSON.stringify(p);
+    check(new TextEncoder().encode(data).length < 90000, "Proiect prea mare.");
+    const query = old
+      ? q(
+          "UPDATE projects SET draft=?,live=CASE WHEN ? THEN ? ELSE live END,updated=CURRENT_TIMESTAMP WHERE id=?",
+          data,
+          +publish,
+          data,
+          p.id,
+        )
+      : q(
+          "INSERT INTO projects(id,owner,position,draft,live) VALUES(?,?,?,?,?)",
+          p.id,
+          email,
+          rows.length,
+          data,
+          publish ? data : null,
+        );
+    const ops = [query];
+    if (publish) {
+      const ordered = raw
+        .map((r) =>
+          r.id === p.id ? p : r.live && !r.deleted ? JSON.parse(r.live) : null,
+        )
+        .filter(Boolean);
+      if (!old) ordered.push(p);
+      ops.push(...render(ordered, p.id));
+    }
+    await commit(
+      ops,
+      (publish ? "Publicat · " : old ? "Ciornă · " : "Creat · ") + p.title,
+      p.id,
+      data,
+    );
+  } else if (["delete", "restore", "withdraw"].includes(cmd)) {
+    ensure(row && can(cmd === "withdraw" ? "publish" : "delete", row));
+    ensure(cmd === "restore" ? row.deleted : !row.deleted);
+    const ops = [
+      q(
+        "UPDATE projects SET deleted=?,live=NULL,updated=CURRENT_TIMESTAMP WHERE id=?",
+        +(cmd === "delete"),
+        row.id,
+      ),
+    ];
+    if (promo.projectId === row.id) {
+      Object.assign(promo, { enabled: false, projectId: "" });
+      ops.push(q("UPDATE settings SET promotion=?", JSON.stringify(promo)));
+    }
+    if (row.live)
+      ops.push(
+        ...render(
+          published().filter((p) => p.id !== row.id),
+          row.id,
+        ),
+      );
+    await commit(
+      ops,
+      (cmd === "delete"
+        ? "Șters"
+        : cmd === "withdraw"
+          ? "Retras"
+          : "Restaurat ca ciornă") +
+        " · " +
+        row.draft.title,
+      row.id,
+      JSON.stringify(row.draft),
+    );
+  } else if (cmd === "version") {
+    ensure(row && can("edit", row));
+    const event = await q(
+      "SELECT snapshot FROM history WHERE project=? AND seq=?",
+      row.id,
+      z.number().int().parse(input.seq),
+    ).first<any>();
+    ensure(event?.snapshot, "Versiune inexistentă.", 404);
+    return c.json({ data: JSON.parse(event.snapshot) });
+  } else if (cmd === "sort") {
+    ensure(can("sort"));
+    const ids = z.array(slug).parse(input.ids),
+      current = visible.filter((r) => !r.deleted);
+    check(
+      ids.length === current.length &&
+        new Set(ids).size === ids.length &&
+        current.every((r) => ids.includes(r.id)),
+      "Ordine invalidă.",
+    );
+    const positions = ids.map((id, i) => ({
+      id,
+      pos: raw.find((r) => r.id === current[i].id).position,
+    }));
+    const ranks = new Map(positions.map((o) => [o.id, o.pos]));
+    const ordered = raw
+      .slice()
+      .sort(
+        (a, b) =>
+          (ranks.get(a.id) ?? a.position) - (ranks.get(b.id) ?? b.position),
+      )
+      .filter((r) => r.live && !r.deleted)
+      .map((r) => JSON.parse(r.live));
+    await commit(
+      [
+        q(
+          "UPDATE projects SET position=json_extract(j.value,'$.pos') FROM json_each(?) j WHERE projects.id=json_extract(j.value,'$.id')",
+          JSON.stringify(positions),
+        ),
+        ...render(ordered),
+      ],
+      "Ordine modificată",
+    );
+  } else if (cmd === "settings") {
+    ensure(can("settings"));
+    const groups = z.array(category).min(1).parse(input.categories),
+      next = promotion.parse(input.promotion);
+    const ids = new Set(groups.map((g) => g.id));
+    check(ids.size === groups.length, "Identificatori dublați.");
+    check(
+      raw.every((r) =>
+        [r.draft, r.live].every(
+          (s) =>
+            !s || JSON.parse(s).categories.every((id: string) => ids.has(id)),
+        ),
+      ),
+      "Categoria încă este folosită de un proiect, inclusiv în coș.",
+    );
+    check(
+      !next.enabled || find(next.projectId)?.live,
+      "Alege un proiect publicat.",
+    );
+    await commit(
+      [
+        q(
+          "UPDATE settings SET categories=?,promotion=?",
+          JSON.stringify(groups),
+          JSON.stringify(next),
+        ),
+        q("DELETE FROM rendered WHERE path LIKE '%/proiecte/%'"),
+        ...render(published(), undefined, groups, next),
+      ],
+      "Categorii și promovare actualizate",
+    );
+  } else {
+    ensure(me.root);
+    if (cmd === "role") {
+      const r = role.parse(input.data);
+      ensure(r.id !== "root");
+      await commit(
+        [
+          q(
+            "INSERT INTO roles VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,rights=excluded.rights",
+            r.id,
+            r.name,
+            JSON.stringify(r.rights),
+          ),
+        ],
+        "Rol salvat · " + r.name,
+      );
+    } else if (cmd === "dropRole") {
+      const id = slug.parse(input.id);
+      check(
+        !(await q("SELECT 1 FROM members WHERE role=?", id).first()),
+        "Rol atribuit unui membru.",
+      );
+      await commit([q("DELETE FROM roles WHERE id=?", id)], "Rol eliminat");
+    } else if (cmd === "revoke") {
+      await commit(
+        [q("DELETE FROM members WHERE email=?", z.email().parse(input.email))],
+        "Acces revocat · " + input.email,
+      );
+    } else if (cmd === "invite" || cmd === "assign") {
+      const m = member.parse(input.data);
+      ensure(m.email !== email);
+      check(
+        await q("SELECT 1 FROM roles WHERE id=?", m.role).first(),
+        "Alege un rol.",
+      );
+      check(
+        m.assigned.every((id) => !!find(id)),
+        "Proiect inexistent.",
+      );
+      const values = [m.role, m.scope, JSON.stringify(m.assigned), m.email];
+      if (cmd === "invite") {
+        check(
+          !(await q(
+            "SELECT 1 FROM members WHERE email=? AND token IS NULL",
+            m.email,
+          ).first()),
+          "Membru deja activ.",
+        );
+        const token = crypto.randomUUID() + crypto.randomUUID();
+        await commit(
+          [
+            q(
+              "INSERT OR REPLACE INTO members(role,scope,assigned,email,token,expires) VALUES (?,?,?,?,?,?)",
+              ...values,
+              await digest(token),
+              Date.now() + 7 * 86400000,
+            ),
+          ],
+          "Invitație · " + m.email,
+        );
+        return c.json({ token });
+      }
+      await commit(
+        [
+          q(
+            "UPDATE members SET role=?,scope=?,assigned=? WHERE email=?",
+            ...values,
+          ),
+        ],
+        "Acces actualizat · " + m.email,
+      );
+    } else throw new HTTPException(404);
+  }
+  return c.json({ ok: true });
+});
+app.all("*", (c) =>
+  serve(c.req.raw, c.env, c.executionCtx as ExecutionContext),
+);
+export default app;

@@ -1,0 +1,469 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  Search,
+  Plus,
+  Users,
+  LayoutGrid,
+  SlidersHorizontal,
+  ExternalLink,
+  GripVertical,
+  Pencil,
+  Trash2,
+  Undo2,
+  History,
+  Sun,
+  Moon,
+  ArrowUpRight,
+  Archive,
+  LogOut,
+  Check,
+  Star,
+} from "lucide-react";
+import { allowed, type Row, type State } from "../shared/model";
+import { api, Button, type Run } from "./ui";
+import { Team, Settings } from "./manage";
+import { Editor } from "./editor";
+import "./styles.css";
+type ItemProps = {
+  state: State;
+  row: Row;
+  drag: boolean;
+  open: () => void;
+  action: (cmd: string) => void;
+};
+function Item({ state, row, drag, open, action }: ItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: row.id, disabled: !drag });
+  const p = row.draft,
+    me = state.me;
+  const image = p.coverImage || (p.preview ? p.preview + ".webp" : "");
+  return (
+    <div
+      ref={setNodeRef}
+      className={"item " + (isDragging ? "dragging" : "")}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      {drag && (
+        <button
+          {...attributes}
+          {...listeners}
+          aria-label={"Mută " + p.title}
+          className="handle"
+        >
+          <GripVertical />
+        </button>
+      )}
+      <button
+        className="info"
+        disabled={row.deleted || !allowed(me, "edit", row)}
+        onClick={open}
+      >
+        {image ? (
+          <img alt="" src={"/assets/projects/" + image} />
+        ) : (
+          <span className="blank">
+            <LayoutGrid />
+          </span>
+        )}
+        <div>
+          <strong>
+            {p.title}
+            {state.promotion.enabled && state.promotion.projectId === p.id && (
+              <Star className="star" />
+            )}
+          </strong>
+          <small>{p.domain || p.platforms.join(" · ")}</small>
+        </div>
+      </button>
+      <div className="groupName">
+        {state.categories.find((c) => c.id === p.categories[0])?.name}
+      </div>
+      <span className={"badge " + (row.live ? "live" : "draft")}>
+        {row.deleted
+          ? "În coș"
+          : row.live
+            ? row.changed
+              ? "Publicat + ciornă"
+              : "Publicat"
+            : "Ciornă"}
+      </span>
+      <div className="actions">
+        {row.live && (
+          <Button variant="ghost" title="Vezi pagina publică" asChild>
+            <a
+              href={"/proiecte/" + p.id + "/"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ArrowUpRight />
+            </a>
+          </Button>
+        )}
+        {!row.deleted && allowed(me, "edit", row) && (
+          <Button variant="ghost" title={"Editează " + p.title} onClick={open}>
+            <Pencil />
+          </Button>
+        )}
+        {!row.deleted &&
+          row.changed &&
+          !allowed(me, "edit", row) &&
+          allowed(me, "publish", row) && (
+            <Button
+              title="Publică această ciornă"
+              onClick={() => action("publish")}
+            >
+              <Check />
+            </Button>
+          )}
+        {row.live && allowed(me, "publish", row) && (
+          <Button
+            variant="ghost"
+            title="Retrage în ciorne"
+            onClick={() => action("withdraw")}
+          >
+            <Archive />
+          </Button>
+        )}
+        {allowed(me, "delete", row) &&
+          (row.deleted ? (
+            <Button onClick={() => action("restore")}>
+              <Undo2 /> Restaurează
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              title="Mută în coș"
+              onClick={() => action("delete")}
+            >
+              <Trash2 />
+            </Button>
+          ))}
+      </div>
+    </div>
+  );
+}
+function App() {
+  const [state, set] = useState<State>(),
+    [section, navigate] = useState("Proiecte"),
+    [query, search] = useState(""),
+    [filter, select] = useState("Toate"),
+    [edit, open] = useState<Row | "new">(),
+    [error, fail] = useState(""),
+    [notice, notify] = useState(""),
+    [light, theme] = useState(localStorage.getItem("cms-theme") === "light");
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    localStorage.setItem("cms-theme", light ? "light" : "dark");
+  }, [light]);
+  useEffect(() => {
+    (async () => {
+      if (location.hash.startsWith("#invite=")) {
+        const token = location.hash.slice(8);
+        await api("accept", { token });
+        history.replaceState(null, "", "/admin/");
+      }
+      set(await api("state"));
+    })().catch((e) => fail(e.message));
+  }, []);
+  useEffect(() => {
+    if (notice) {
+      const t = setTimeout(() => notify(""), 3200);
+      return () => clearTimeout(t);
+    }
+  }, [notice]);
+  if (!state)
+    return (
+      <div className="loading">
+        {error || "Se încarcă proiectele…"}
+        {error && (
+          <div className="stack panel">
+            <p>
+              Dacă ai primit o invitație, deschide linkul pe care l-ai primit
+              după autentificare.
+            </p>
+            <Button onClick={() => location.reload()}>Reîncearcă</Button>
+          </div>
+        )}
+      </div>
+    );
+  const me = state.me;
+  const run: Run = async (cmd, data, success) => {
+    const result = await api(cmd, { ...data, revision: state.revision });
+    if (success) {
+      set(await api("state"));
+      notify(success);
+      fail("");
+    }
+    return result;
+  };
+  const list = state.rows.filter((x) => !x.deleted);
+  const tabs = [
+    "Toate",
+    "Publicate",
+    "Ciorne",
+    ...(allowed(me, "delete") ? ["Coș"] : []),
+  ];
+  const matches = (r: Row, f: string) =>
+    r.deleted
+      ? f === "Coș"
+      : f === "Toate" ||
+        (f === "Publicate" && r.live) ||
+        (f === "Ciorne" && r.changed);
+  const rows = state.rows.filter(
+    (r) =>
+      matches(r, filter) &&
+      [r.draft.title, r.id, r.draft.domain]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const drag = allowed(me, "sort") && filter === "Toate" && !query;
+  const menu = [
+    ["Proiecte", LayoutGrid],
+    ...(allowed(me, "settings")
+      ? [["Catalog", SlidersHorizontal] as const]
+      : []),
+    ...(me.root ? [["Echipă", Users] as const] : []),
+    ["Activitate", History],
+  ] as const;
+  const action = (cmd: string, row: Row) => {
+    if (
+      confirm(
+        (cmd === "publish"
+          ? "Publici"
+          : cmd === "delete"
+            ? "Muți în coș"
+            : cmd === "withdraw"
+              ? "Retragi din catalog"
+              : "Restaurezi în ciorne") +
+          " „" +
+          row.draft.title +
+          "”?",
+      )
+    )
+      run(
+        cmd,
+        cmd === "publish" ? { data: row.draft } : { id: row.id },
+        "Proiect actualizat",
+      ).catch((e) => fail(e.message));
+  };
+  return (
+    <div className="shell">
+      <aside>
+        <div className="brand">
+          <img src="/assets/semn.svg" alt="" />
+          adventist<span>.pro</span>
+        </div>
+        <nav>
+          {menu.map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-current={section === name}
+              onClick={() => {
+                if (edit && !confirm("Închizi editorul fără salvare?")) return;
+                open(undefined);
+                fail("");
+                navigate(name);
+              }}
+            >
+              <Icon />
+              {name}
+            </button>
+          ))}
+        </nav>
+        <div className="profile">
+          <div className="avatar">{me.email[0].toUpperCase()}</div>
+          <div>
+            <strong>{me.name}</strong>
+            <small>{me.email}</small>
+          </div>
+          {!state.local && (
+            <a href="/cdn-cgi/access/logout" title="Ieșire">
+              <LogOut />
+            </a>
+          )}
+        </div>
+      </aside>
+      <main>
+        <header>
+          <span>
+            Administrare <span className="slash">/</span> {section}
+          </span>
+          <div className="actions">
+            {state.local && <small>Local</small>}
+            <Button
+              variant="ghost"
+              title="Schimbă tema"
+              onClick={() => theme(!light)}
+            >
+              {light ? <Moon /> : <Sun />}
+            </Button>
+            <Button asChild>
+              <a href="/" target="_blank" rel="noreferrer">
+                Vezi site-ul <ExternalLink />
+              </a>
+            </Button>
+          </div>
+        </header>
+        <article>
+          {error && <p role="alert">{error}</p>}
+          {notice && (
+            <div role="status">
+              <Check />
+              {notice}
+            </div>
+          )}
+          {edit ? (
+            <Editor
+              state={state}
+              row={edit === "new" ? undefined : edit}
+              run={run}
+              close={() => open(undefined)}
+            />
+          ) : section === "Catalog" ? (
+            <Settings state={state} run={run} />
+          ) : section === "Echipă" ? (
+            <Team state={state} run={run} />
+          ) : section === "Activitate" ? (
+            <>
+              <h1>Activitate recentă</h1>
+              <div className="panel stack">
+                {state.history.map((h) => (
+                  <div className="bar" key={h.seq}>
+                    <div>
+                      {h.action}
+                      <small>{h.actor}</small>
+                    </div>
+                    <small>{h.created} UTC</small>
+                  </div>
+                ))}
+                {!state.history.length && <p>Nu există activitate recentă.</p>}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="bar">
+                <div>
+                  <h1>Proiecte</h1>
+                  <p>
+                    {list.length} în catalog ·{" "}
+                    {list.filter((x) => x.live).length} publicate ·{" "}
+                    {list.filter((x) => x.changed).length} ciorne
+                  </p>
+                </div>
+                {allowed(me, "create") && (
+                  <Button variant="primary" onClick={() => open("new")}>
+                    <Plus /> Proiect nou
+                  </Button>
+                )}
+              </div>
+              <div className="bar filters">
+                <div className="tabs">
+                  {tabs.map((name) => (
+                    <button
+                      key={name}
+                      aria-current={filter === name}
+                      onClick={() => select(name)}
+                    >
+                      {name}{" "}
+                      <span>
+                        {state.rows.filter((r) => matches(r, name)).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <label className="search">
+                  <Search />
+                  <input
+                    placeholder="Caută un proiect…"
+                    value={query}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="list">
+                <div className="item listHead">
+                  {drag && <i />}
+                  <div>Proiect</div>
+                  <div className="groupName">Categorie</div>
+                  <div>Stare</div>
+                  <div className="text-right">Acțiuni</div>
+                </div>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={({ active, over }) => {
+                    if (!drag || !over || active.id === over.id) return;
+                    const ids = rows.map((r) => r.id);
+                    run(
+                      "sort",
+                      {
+                        ids: arrayMove(
+                          ids,
+                          ids.indexOf(String(active.id)),
+                          ids.indexOf(String(over.id)),
+                        ),
+                      },
+                      "Ordine salvată",
+                    ).catch((e) => fail(e.message));
+                  }}
+                >
+                  <SortableContext
+                    items={rows.map((x) => x.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {rows.map((row) => (
+                      <Item
+                        key={row.id}
+                        state={state}
+                        row={row}
+                        open={() => open(row)}
+                        drag={drag}
+                        action={(cmd) => action(cmd, row)}
+                      />
+                    ))}
+                  </SortableContext>
+                </DndContext>
+                {!rows.length && (
+                  <p className="p-10 text-center">
+                    Nu există proiecte în această selecție.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </article>
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

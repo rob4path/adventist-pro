@@ -1,0 +1,193 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, readdirSync } from "node:fs";
+import { project, ready, category, allowed } from "../shared/model";
+import app from "../api/index";
+import { page, catalog } from "../api/render.js";
+function setup() {
+  const sql = new DatabaseSync(":memory:");
+  for (const f of readdirSync("database/migrations").sort())
+    sql.exec(readFileSync("database/migrations/" + f, "utf8"));
+  const DB = {
+    prepare(statement: string) {
+      const query = sql.prepare(statement);
+      let args: any[] = [];
+      return {
+        bind(...values: any[]) {
+          args = values;
+          return this;
+        },
+        first() {
+          return query.get(...args);
+        },
+        all() {
+          return { results: query.all(...args) };
+        },
+      };
+    },
+    batch(stmts: any[]) {
+      sql.exec("BEGIN");
+      try {
+        const results = stmts.map((s) => s.all());
+        sql.exec("COMMIT");
+        return results;
+      } catch (e) {
+        sql.exec("ROLLBACK");
+        throw e;
+      }
+    },
+  };
+  const root = "admin@example.test",
+    origin = "http://127.0.0.1:8791";
+  async function call(cmd: string, body?: object, email = root, status = 200) {
+    const payload = body
+      ? {
+          revision: sql.prepare("select revision from settings").get()!
+            .revision,
+          ...body,
+        }
+      : null;
+    const res = await app.request(
+      origin + "/admin/api/" + cmd,
+      payload
+        ? {
+            method: "POST",
+            body: JSON.stringify(payload),
+            headers: { Origin: origin, "Content-Type": "application/json" },
+          }
+        : {},
+      { DB, LOCAL_DEMO: "1", SUPER_ADMIN: root, LOCAL_EMAIL: email },
+    );
+    const json: any = await res.json();
+    assert.equal(
+      res.status,
+      status,
+      cmd + " " + JSON.stringify(json).slice(0, 140),
+    );
+    return json;
+  }
+  return { call, sql };
+}
+test("21 proiecte valide, 42 pagini, ambele indexuri de căutare", async () => {
+  const { call } = setup();
+  const s = await call("state");
+  assert.equal(s.rows.length, 21);
+  s.categories.forEach((g: any) => category.parse(g));
+  for (const lang of ["ro", "en"]) {
+    const list = s.rows.map((r: any) => project.parse(r.draft));
+    const code = catalog(list, s.categories, s.promotion, lang);
+    assert.ok(!code.includes("admin@example.test"));
+    for (const p of list) {
+      assert.equal(ready(p), undefined, p.id);
+      assert.ok(page(p, s.categories, lang).includes('lang="' + lang + '"'));
+      assert.ok(code.includes(p.id));
+    }
+  }
+});
+test("salvare, publicare, ordine, coș, restaurare și istoric", async () => {
+  const { call, sql } = setup();
+  const s = await call("state"),
+    id = "proiect-test",
+    data = { ...s.rows[0].draft, id, title: "Proiect test" };
+  await call("save", { data, create: true });
+  await call("save", { data, create: true }, undefined, 409);
+  await call("save", { data, revision: s.revision }, undefined, 409);
+  await call("publish", { data });
+  await call("save", { data: { ...data, title: "Alt nume" } });
+  for (const path of [
+    "/catalog.js",
+    "/en/catalog.js",
+    "/proiecte/proiect-test/",
+    "/en/proiecte/proiect-test/",
+  ]) {
+    const html = sql
+      .prepare("select body from rendered where path=?")
+      .get(path)!.body as string;
+    assert.ok(html.includes("Proiect test") && !html.includes("Alt nume"));
+  }
+  assert.equal((await call("versions", { id })).versions.length, 3);
+  const read = () => sql.prepare("select * from projects where id=?").get(id)!;
+  assert.equal(JSON.parse(read().live as string).title, "Proiect test");
+  const ids = (await call("state")).rows.map((r: any) => r.id).reverse();
+  await call("sort", { ids });
+  assert.equal((await call("state")).rows[0].id, id);
+  await call("delete", { id });
+  assert.equal(read().live, null);
+  assert.ok(
+    !sql
+      .prepare("select * from rendered where path like '%proiect-test%'")
+      .get(),
+  );
+  await call("restore", { id });
+  assert.equal(read().deleted, 0);
+  const version = (await call("state")).history.find(
+    (e: any) => e.action === "Publicat · Proiect test",
+  );
+  assert.equal(
+    (await call("version", { id, seq: version.seq })).data.title,
+    data.title,
+  );
+});
+test("invitație de unică folosință, rol restrâns, acces revocat", async () => {
+  const { call } = setup(),
+    s = await call("state"),
+    email = "editor@example.test",
+    first = s.rows[0],
+    other = s.rows[1];
+  await call("role", {
+    data: {
+      id: "personalizat",
+      name: "Personalizat",
+      rights: ["edit", "sort"],
+    },
+  });
+  const m = {
+    email,
+    scope: "assigned",
+    assigned: [first.id, s.rows[2].id],
+    role: "personalizat",
+  };
+  const { token } = await call("invite", { data: m });
+  await call("state", undefined, email, 403);
+  await call("accept", { token }, "alt@example.test", 403);
+  await call("accept", { token }, email);
+  await call("accept", { token }, email, 403);
+  assert.equal((await call("state", undefined, email)).rows.length, 2);
+  await call("save", { data: first.draft }, email);
+  await call("save", { data: other.draft }, email, 403);
+  await call("publish", { data: first.draft }, email, 403);
+  await call("delete", { id: first.id }, email, 403);
+  await call("role", { data: s.roles[0] }, email, 403);
+  await call("sort", { ids: [first.id, other.id] }, email, 400);
+  await call("sort", { ids: [s.rows[2].id, first.id] }, email);
+  assert.equal((await call("state")).rows[1].id, other.id);
+  await call("assign", { data: { ...m, role: "contributor", scope: "own" } });
+  const data = { ...first.draft, id: "contributie" };
+  await call("save", { data, create: true }, email);
+  await call("save", { data }, email, 403);
+  await call("publish", { data }, email, 403);
+  await call("revoke", { email });
+  await call("state", undefined, email, 403);
+});
+test("validare adrese și HTML, protecția paginii de administrare", async () => {
+  const { call } = setup(),
+    s = await call("state"),
+    p = s.rows[0].draft;
+  await call(
+    "save",
+    { data: { ...p, url: "javascript:alert(1)" } },
+    undefined,
+    400,
+  );
+  const { html } = await call("preview", {
+    data: { ...p, title: "<i>Titlu</i>" },
+  });
+  assert.ok(html.includes("&lt;i&gt;Titlu&lt;/i&gt;"));
+  const result = await app.request(
+    "https://example.test/admin/api/state",
+    {},
+    { LOCAL_DEMO: "1", SUPER_ADMIN: "admin@example.test" },
+  );
+  assert.equal(result.status, 401);
+});

@@ -1,0 +1,66 @@
+const fs = require("node:fs");
+const src = "../src/";
+const read = (p) => fs.readFileSync(src + p, "utf8");
+fs.mkdirSync("dist/en", { recursive: true });
+fs.cpSync(src + "assets", "dist/assets", { recursive: true });
+fs.cpSync(src + "styles", "dist", { recursive: true });
+for (const name of [
+  "language",
+  "theme",
+  "ripple",
+  "platform-menu",
+  "site-ui",
+  "promotion",
+])
+  fs.copyFileSync(src + "scripts/" + name + ".js", "dist/" + name + ".js");
+fs.writeFileSync(
+  "dist/promotion.js",
+  read("scripts/promotion.js").replace(
+    "  const figure =",
+    "  if (promotion.appLabel) feature.querySelector('.featured-kicker').textContent = promotion.appLabel;\n  const figure =",
+  ),
+);
+const strings = read("content/en/interface.json");
+fs.writeFileSync(
+  "dist/en/strings.js",
+  "window.catalogStrings = " + strings + ";",
+);
+const app = read("scripts/app.js")
+  .replaceAll("${project.title}", "${escapeText(project.title)}")
+  .replaceAll("${project.summary}", "${escapeText(project.summary)}")
+  .replaceAll("${project.url}", "${escapeText(project.url)}")
+  .replaceAll("${url}", "${escapeText(url)}")
+  .replaceAll("${label}", "${escapeText(label)}")
+  .replaceAll("${item.name}", "${escapeText(item.name)}")
+  .replaceAll("+ item.name +", "+ escapeText(item.name) +");
+const helpers = `
+function escapeText(value) {
+ return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+}
+for(const tile of document.querySelectorAll('.app-tile')) {
+ const project=projects.find(p=>tile.getAttribute('href')==='proiecte/'+p.id+'/')
+ if (!project) tile.remove()
+ else tile.setAttribute('aria-label',project.title)
+}
+`;
+for (const prefix of ["", "en/"])
+  fs.writeFileSync(
+    "dist/" + prefix + "app.js",
+    helpers + read("scripts/search.js") + "\n" + app,
+  );
+fs.writeFileSync(
+  "dist/404.html",
+  '<!doctype html><meta charset="utf-8"><a href="/">Înapoi la catalog</a>',
+);
+fs.writeFileSync(
+  "dist/_headers",
+  "/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
+);
+fs.writeFileSync("api/home.json", JSON.stringify(read("index.html")));
+import("./api/render.js").then(({ homepage }) => {
+  for (const prefix of ["", "en/"])
+    fs.writeFileSync(
+      "dist/" + prefix + "index.html",
+      homepage(prefix ? "en" : "ro"),
+    );
+});
