@@ -42,13 +42,15 @@ import { allowed, type Row, type State } from "../shared/model";
 import { api, Button, type Run } from "./ui";
 import { Team, Settings } from "./manage";
 import { Editor } from "./editor";
+import { ConfirmationProvider, discardChanges, useConfirm } from "./confirm";
 import "./styles.css";
+type ProjectAction = "publish" | "withdraw" | "delete" | "restore";
 type ItemProps = {
   state: State;
   row: Row;
   drag: boolean;
   open: () => void;
-  action: (cmd: string) => void;
+  action: (cmd: ProjectAction) => void;
 };
 function Item({ state, row, drag, open, action }: ItemProps) {
   const {
@@ -143,7 +145,8 @@ function Item({ state, row, drag, open, action }: ItemProps) {
         {row.live && allowed(me, "publish", row) && (
           <Button
             variant="ghost"
-            title="Retrage în ciorne"
+            title="Arhivează în Ciorne"
+            data-action="archive"
             onClick={() => action("withdraw")}
           >
             <Archive />
@@ -158,6 +161,7 @@ function Item({ state, row, drag, open, action }: ItemProps) {
             <Button
               variant="ghost"
               title="Mută în coș"
+              data-action="delete"
               onClick={() => action("delete")}
             >
               <Trash2 />
@@ -168,6 +172,7 @@ function Item({ state, row, drag, open, action }: ItemProps) {
   );
 }
 function App() {
+  const ask = useConfirm();
   const [state, set] = useState<State>(),
     [section, navigate] = useState("Proiecte"),
     [query, search] = useState(""),
@@ -277,26 +282,70 @@ function App() {
     ...(me.root ? [["Echipă", Users] as const] : []),
     ["Activitate", History],
   ] as const;
-  const action = (cmd: string, row: Row) => {
-    if (
-      confirm(
-        (cmd === "publish"
-          ? "Publici"
-          : cmd === "delete"
-            ? "Muți în coș"
-            : cmd === "withdraw"
-              ? "Retragi din catalog"
-              : "Restaurezi în ciorne") +
-          " „" +
-          row.draft.title +
-          "”?",
-      )
-    )
-      run(
-        cmd,
-        cmd === "publish" ? { data: row.draft } : { id: row.id },
-        "Proiect actualizat",
-      ).catch((e) => fail(e.message));
+  const action = (cmd: ProjectAction, row: Row) => {
+    const title = <strong>„{row.draft.title}”</strong>;
+    const options = {
+      delete: {
+        kind: "delete",
+        title: "Muți proiectul în coș?",
+        label: "Mută în coș",
+        description: (
+          <>
+            {title}{" "}
+            {row.live
+              ? "va fi retras de pe site și mutat în Coș."
+              : "va fi mutat în Coș."}{" "}
+            Îl poți restaura oricând ca ciornă.
+          </>
+        ),
+        success: "Proiect mutat în coș",
+      },
+      withdraw: {
+        kind: "archive",
+        title: "Arhivezi proiectul?",
+        label: "Arhivează",
+        description: (
+          <>
+            {title} va fi retras de pe site și păstrat în Ciorne. Îl poți
+            publica din nou oricând.
+          </>
+        ),
+        success: "Proiect arhivat în Ciorne",
+      },
+      restore: {
+        kind: "restore",
+        title: "Restaurezi proiectul?",
+        label: "Restaurează",
+        description: (
+          <>
+            {title} va reveni în Ciorne. Proiectul va fi vizibil pe site doar
+            după publicare.
+          </>
+        ),
+        success: "Proiect restaurat în Ciorne",
+      },
+      publish: {
+        kind: "publish",
+        title: "Publici proiectul?",
+        label: "Publică",
+        description: (
+          <>
+            Versiunea curentă a proiectului {title} va deveni vizibilă pe site.
+          </>
+        ),
+        success: "Proiect publicat",
+      },
+    } as const;
+    const { success, ...dialog } = options[cmd];
+    ask({
+      ...dialog,
+      onConfirm: () =>
+        run(
+          cmd,
+          cmd === "publish" ? { data: row.draft } : { id: row.id },
+          success,
+        ),
+    });
   };
   return (
     <div className="shell">
@@ -311,10 +360,13 @@ function App() {
               key={name}
               aria-current={section === name}
               onClick={() => {
-                if (edit && !confirm("Închizi editorul fără salvare?")) return;
-                open(undefined);
-                fail("");
-                navigate(name);
+                const go = () => {
+                  open(undefined);
+                  fail("");
+                  navigate(name);
+                };
+                if (edit) ask(discardChanges(go));
+                else go();
               }}
             >
               <Icon />
@@ -496,4 +548,8 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <ConfirmationProvider>
+    <App />
+  </ConfirmationProvider>,
+);

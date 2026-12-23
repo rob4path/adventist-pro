@@ -174,7 +174,7 @@ nav button:hover,
 .ghost:hover,
 .plain:hover,
 button.panel:hover,
-.item:not(.listHead):hover {
+.item:not(.listHead):hover:not(:has(.actions:hover, .handle:hover)) {
   background: var(--hover);
 }
 .profile {
@@ -1026,5 +1026,159 @@ dialog > .bar {
   }
   .symbol-picker .tabs {
     gap: 12px;
+  }
+}
+
+/* Keep the action under the pointer distinct from its row. */
+:root {
+  --destructive: light-dark(#b02635, #ff959c);
+  --archive: light-dark(#945000, #ffc578);
+}
+:is(.item, .category) .actions > :is(button, a),
+:is(.item, .category) .handle {
+  --highlight: var(--primary);
+  transition:
+    background-color 140ms,
+    color 140ms,
+    box-shadow 140ms;
+  border-radius: 10px;
+}
+.item .actions > .ghost {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+:is(.item, .category) .actions > :is([data-action="delete"], .danger) {
+  --highlight: var(--destructive);
+}
+.item .actions > [data-action="archive"] {
+  --highlight: var(--archive);
+}
+:is(.item, .category)
+  :is(.actions > button, .actions > a, .handle):not(:disabled):is(
+    :hover,
+    :focus-visible
+  ) {
+  color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 16%, var(--chrome));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--highlight) 32%, transparent);
+}
+:is(.item, .category)
+  :is(.actions > button, .actions > a, .handle):is(:hover, :focus-visible):not(
+    :disabled
+  )
+  svg {
+  stroke-width: 2.1;
+}
+.item .handle {
+  margin-inline: -6px;
+  display: grid;
+  min-height: 36px;
+  place-items: center;
+}
+.confirmation {
+  --tone: var(--primary);
+  width: min(430px, calc(100vw - 32px));
+  padding: 26px;
+  box-shadow: 0 20px 80px #020a1040;
+  overflow-wrap: anywhere;
+  border-radius: 20px;
+}
+.confirmation:is(
+  [data-kind="delete"],
+  [data-kind="revoke"],
+  [data-kind="discard"]
+) {
+  --tone: var(--destructive);
+  --action: light-dark(#bc3140, #ff9ca3);
+  --action-ink: light-dark(#fff, #421218);
+  --action-hover: light-dark(#9e1d2b, #ffb5b9);
+}
+.confirmation[data-kind="archive"] {
+  --tone: var(--archive);
+  --action: light-dark(#985400, #ffc578);
+  --action-ink: light-dark(#fff, #412604);
+  --action-hover: light-dark(#7d4300, #ffd499);
+}
+.confirm-symbol {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  border-radius: 15px;
+  margin-bottom: 18px;
+}
+.confirm-symbol svg {
+  width: 24px;
+  height: 24px;
+}
+.confirmation .confirm-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.confirmation h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+#confirm-description {
+  color: var(--copy);
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+#confirm-description strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+.confirm-actions button {
+  padding: 11px 16px;
+  font-size: 14px;
+  min-height: 44px;
+}
+@media (max-width: 440px) {
+  .confirmation {
+    padding: 20px;
+  }
+  .confirm-actions button {
+    padding-inline: 12px;
+  }
+  .confirm-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirmation[open] {
+    animation: confirm-open 160ms ease-out;
+  }
+  @keyframes confirm-open {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  :is(.item, .category) .actions svg {
+    transition: transform 140ms ease;
+  }
+  :is(.item, .category)
+    .actions
+    > :is(button, a):not(:disabled):is(:hover, :focus-visible)
+    svg {
+    transform: scale(1.12);
   }
 }

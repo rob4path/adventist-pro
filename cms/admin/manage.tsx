@@ -1,3 +1,4 @@
+import { useConfirm } from "./confirm";
 import {
   DndContext,
   KeyboardSensor,
@@ -85,6 +86,7 @@ function SortRow({
   );
 }
 export function Settings({ state, run }: Props) {
+  const ask = useConfirm();
   const [groups, set] = useState(() =>
       state.categories.map((g) => ({ ...g, key: g.id })),
     ),
@@ -263,8 +265,26 @@ export function Settings({ state, run }: Props) {
                   </Button>
                   <Button
                     variant="danger"
-                    title="Elimină"
-                    onClick={() => set(groups.filter((_, j) => i !== j))}
+                    title="Elimină categoria"
+                    disabled={saving}
+                    onClick={() => {
+                      const remove = () =>
+                        set(groups.filter((_, j) => i !== j));
+                      if (!g.name.trim() && !g.en.trim()) return remove();
+                      ask({
+                        kind: "delete",
+                        title: "Elimini categoria?",
+                        description: (
+                          <>
+                            Categoria <strong>„{g.name || g.en}”</strong> va fi
+                            eliminată la salvare. Proiectele care o folosesc
+                            trebuie mutate mai întâi în altă categorie.
+                          </>
+                        ),
+                        label: "Elimină categoria",
+                        onConfirm: remove,
+                      });
+                    }}
                   >
                     <Trash2 />
                   </Button>
@@ -299,6 +319,7 @@ const details = {
 const clean = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 export function Team({ state, run }: Props) {
+  const ask = useConfirm();
   const [m, member] = useState<Member>(),
     [r, role] = useState<Role>(),
     [link, invite] = useState(""),
@@ -345,6 +366,7 @@ export function Team({ state, run }: Props) {
         invite(location.origin + "/admin/#invite=" + res.token);
       }
     } catch (e) {
+      if (cmd === "revoke" || cmd === "dropRole") throw e;
       fail((e as Error).message);
     } finally {
       wait(false);
@@ -527,12 +549,34 @@ export function Team({ state, run }: Props) {
                   {existing && (
                     <Button
                       variant="danger"
+                      disabled={busy}
                       onClick={() =>
-                        confirm("Revoci accesul pentru " + m.email + "?") &&
-                        act("revoke", { email: m.email })
+                        ask({
+                          kind: "revoke",
+                          title: m.expires
+                            ? "Revoci invitația?"
+                            : "Revoci accesul?",
+                          description: m.expires ? (
+                            <>
+                              Linkul de invitație pentru{" "}
+                              <strong>{m.email}</strong> nu va mai putea fi
+                              folosit.
+                            </>
+                          ) : (
+                            <>
+                              <strong>{m.email}</strong> va pierde accesul la
+                              panou. Toate sesiunile acestui cont vor fi
+                              închise.
+                            </>
+                          ),
+                          label: m.expires
+                            ? "Revocă invitația"
+                            : "Revocă accesul",
+                          onConfirm: () => act("revoke", { email: m.email }),
+                        })
                       }
                     >
-                      Revocă accesul
+                      {m.expires ? "Revocă invitația" : "Revocă accesul"}
                     </Button>
                   )}
                   <Button
@@ -770,8 +814,24 @@ export function Team({ state, run }: Props) {
               {editing && (
                 <Button
                   variant="danger"
+                  disabled={busy}
                   onClick={() =>
-                    confirm("Ștergi rolul?") && act("dropRole", { id: r.id })
+                    ask({
+                      kind: "delete",
+                      title: "Ștergi rolul?",
+                      description: (
+                        <>
+                          Rolul{" "}
+                          <strong>
+                            „{state.roles.find((x) => x.id === r.id)?.name}”
+                          </strong>{" "}
+                          va fi șters definitiv. Îl poți șterge doar dacă nu
+                          este atribuit nimănui.
+                        </>
+                      ),
+                      label: "Șterge rolul",
+                      onConfirm: () => act("dropRole", { id: r.id }),
+                    })
                   }
                 >
                   Șterge rolul

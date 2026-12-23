@@ -1,3 +1,4 @@
+import { discardChanges, useConfirm } from "./confirm";
 import React, { useState } from "react";
 import {
   ArrowLeft,
@@ -48,6 +49,7 @@ export function Editor({
   run: Run;
   close: () => void;
 }) {
+  const ask = useConfirm();
   const [p, set] = useState<Project>(row?.draft || empty(state)),
     [lang, language] = useState<"ro" | "en">("ro"),
     [tab, show] = useState("Prezentare"),
@@ -127,11 +129,9 @@ export function Editor({
     }
   };
   const back = () => {
-    if (
-      JSON.stringify(p) === JSON.stringify(row?.draft || empty(state)) ||
-      confirm("Renunți la modificările nesalvate?")
-    )
+    if (JSON.stringify(p) === JSON.stringify(row?.draft || empty(state)))
       close();
+    else ask(discardChanges(close));
   };
   const screens = p.mobileScreenshots || [],
     links = p.links || [];
