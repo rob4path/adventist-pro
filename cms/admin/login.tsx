@@ -54,18 +54,20 @@ export function Login({ token }: { token: string }) {
           !error && <p>Verificăm invitația…</p>
         ) : (
           <form className="stack signin" onSubmit={submit}>
-            <label>
-              E-mail
-              <input
-                type="email"
-                autoComplete="username"
-                name="email"
-                required
-                readOnly={activating}
-                defaultValue={invite?.email}
-                placeholder="nume@exemplu.ro"
-              />
-            </label>
+            {invite ? (
+              <p className="text-center wrap-anywhere">{invite.email}</p>
+            ) : (
+              <label>
+                E-mail
+                <input
+                  type="email"
+                  autoComplete="username"
+                  name="email"
+                  required
+                  placeholder="nume@exemplu.ro"
+                />
+              </label>
+            )}
             <div>
               <label htmlFor="pwd">
                 {activating ? "Alege o parolă" : "Parolă"}
