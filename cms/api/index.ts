@@ -60,7 +60,12 @@ app.all("/admin/api/:command", async (c) => {
           )
       : req.method === "GET" && cmd === "state",
   );
-  if (["options", "verify", "logout"].includes(cmd)) return passkey(c, cmd);
+  if (
+    ["options", "verify", "logout", "invitation", "salt", "password"].includes(
+      cmd,
+    )
+  )
+    return passkey(c, cmd);
   const email = await identity(req, env, getCookie(c, sessionCookie));
   const conf = await q("SELECT * FROM settings").first<any>();
   const categories = JSON.parse(conf.categories),

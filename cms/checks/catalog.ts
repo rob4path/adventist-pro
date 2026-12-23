@@ -362,3 +362,57 @@ test("WebAuthn cu un autentificator de test, sesiune, ieșire și reautentificar
   });
   assert.equal((await send("state")).me.email, email);
 });
+import { derivePassword } from "../shared/password";
+test("Parolă de administrator, link unic, sesiune persistentă și ieșire", async () => {
+  const { sql, DB } = setup();
+  const email = "admin@example.test",
+    token = crypto.randomUUID() + crypto.randomUUID();
+  const env = { DB, OWNER_PEPPER: crypto.randomUUID() };
+  sql
+    .prepare("INSERT INTO administrator VALUES(1,?,?,?)")
+    .run(email, await digest(token), Date.now() + 60000);
+  const origin = "https://adventistpro-cms.techandfriends.ro";
+  let cookie = "";
+  const send = async (cmd: string, data?: object, status = 200) => {
+    const res = await app.request(
+      origin + "/admin/api/" + cmd,
+      {
+        method: data ? "POST" : "GET",
+        headers: {
+          Origin: origin,
+          Cookie: cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      },
+      env,
+    );
+    const json: any = await res.json();
+    assert.equal(res.status, status, cmd + ": " + json.error);
+    const next = res.headers.get("set-cookie");
+    if (next && !next.includes("Max-Age=0")) cookie = next.split(";")[0];
+    return json;
+  };
+  assert.equal((await send("invitation", { token })).email, email);
+  const { salt } = await send("salt", { email });
+  const proof = await derivePassword(crypto.randomUUID(), salt);
+  await send("password", { token, email: "invitat@example.test", proof }, 403);
+  await send("password", { token, email, proof, remember: true });
+  assert.ok((await send("state")).me.root);
+  assert.ok(
+    sql.prepare("SELECT expires FROM owner_sessions").get()!.expires >
+      Date.now() + 29 * 86400000,
+  );
+  await send("password", { token, email, proof }, 403);
+  await send("logout", {});
+  await send("state", undefined, 401);
+  await send(
+    "password",
+    { email, proof: await derivePassword("different", salt) },
+    401,
+  );
+  await send("password", { email, proof });
+  assert.equal((await send("state")).me.email, email);
+  sql.exec("UPDATE owner_sessions SET expires=0");
+  await send("state", undefined, 401);
+});

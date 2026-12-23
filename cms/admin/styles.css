@@ -682,10 +682,9 @@ a.inline-flex,
 }
 .category {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(
-      0,
-      1fr
-    ) auto;
+  grid-template-columns:
+    30px minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr)
+    auto;
   gap: 12px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
@@ -898,4 +897,31 @@ dialog > .bar {
   .entry .panel {
     padding: 22px;
   }
+}
+.signin {
+  text-align: left;
+}
+.signin .choice {
+  font-weight: 450;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.signin label {
+  font-size: 14px;
+}
+.signin small {
+  margin-top: 7px;
+}
+.pw {
+  position: relative;
+  margin-top: 6px;
+}
+.pw input:not([hidden]) {
+  padding-right: 44px;
+}
+.pw button {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
 }

@@ -1,3 +1,4 @@
+import { password } from "./password";
 import {
   generateRegistrationOptions,
   generateAuthenticationOptions,
@@ -12,7 +13,7 @@ const rpID = "adventistpro-cms.techandfriends.ro";
 const expectedOrigin = "https://" + rpID;
 const challengeCookie = "__Host-adventist-challenge";
 export const sessionCookie = "__Host-adventist-session";
-const policy = {
+export const policy = {
   path: "/",
   httpOnly: true,
   secure: true,
@@ -39,11 +40,30 @@ export async function passkey(c: Context<{ Bindings: Env }>, cmd: string) {
   const now = Date.now();
   if (cmd === "logout") {
     const hash = await digest(getCookie(c, sessionCookie) || "");
-    await q("DELETE FROM sessions WHERE hash=?", hash).run();
+    await db.batch([
+      q("DELETE FROM sessions WHERE hash=?", hash),
+      q("DELETE FROM owner_sessions WHERE hash=?", hash),
+    ]);
     deleteCookie(c, sessionCookie, policy);
     return c.json({ ok: true });
   }
   const input = await c.req.json<any>();
+  if (["invitation", "salt", "password"].includes(cmd)) {
+    if (
+      cmd === "password" &&
+      c.env.PASSWORD_LIMIT &&
+      !(
+        await c.env.PASSWORD_LIMIT.limit({
+          key: c.req.header("cf-connecting-ip") || "local",
+        })
+      ).success
+    )
+      return c.json(
+        { error: "Ai încercat de mai multe ori. Revino într-un minut." },
+        429,
+      );
+    return password(c, cmd, input);
+  }
   const invite = async (hash: string) => {
     const t = await q(
       "SELECT email,1 AS root FROM administrator WHERE token=? AND expires>? UNION ALL SELECT email,0 AS root FROM members WHERE token=? AND expires>?",

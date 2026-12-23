@@ -3,6 +3,8 @@ import { rights, type User } from "../shared/model";
 export type Env = {
   DB: D1Database;
   AUTH_LIMIT?: RateLimit;
+  OWNER_PEPPER?: string;
+  PASSWORD_LIMIT?: RateLimit;
   ASSETS: Fetcher;
   MEDIA: R2Bucket;
 
@@ -25,11 +27,13 @@ export function local(req: Request, env: Env) {
 }
 export async function identity(req: Request, env: Env, session?: string) {
   if (local(req, env)) return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
-  ensure(session, "Autentifică-te cu passkey.", 401);
+  ensure(session, "Autentifică-te pentru a continua.", 401);
+  const hash = await digest(session),
+    now = Date.now();
   const entry = await env.DB.prepare(
-    "SELECT p.email FROM sessions s JOIN passkeys p ON p.id=s.credential WHERE s.hash=? AND s.expires>?",
+    "SELECT p.email FROM sessions s JOIN passkeys p ON p.id=s.credential WHERE s.hash=? AND s.expires>? UNION ALL SELECT a.email FROM owner_sessions s JOIN administrator a ON a.id=s.owner WHERE s.hash=? AND s.expires>? AND a.token IS NULL",
   )
-    .bind(await digest(session), Date.now())
+    .bind(hash, now, hash, now)
     .first<{ email: string }>();
   ensure(entry, "Sesiunea a expirat.", 401);
   return entry.email;
