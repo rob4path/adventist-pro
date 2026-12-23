@@ -54,7 +54,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   "dist/_headers",
-  "/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
+  "/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
 );
 fs.writeFileSync(
   "api/home.json",
@@ -88,4 +88,22 @@ Promise.all([import("./api/render.js"), import("./propose/page.js")]).then(
         homepage(prefix ? "en" : "ro"),
       );
   },
+);
+
+// Reuse the catalog's actual card composition, including the original illustrated cards.
+const cardCode = app.match(
+  /function asset\(file,[\s\S]+?(?=function card\(project\))/,
+)?.[0];
+const cardCss = read("styles/style.css").match(
+  /\.card-cover\{[\s\S]+?(?=\.card-body\{)/,
+)?.[0];
+if (!cardCode || !cardCss) throw Error("Missing catalog cover renderer");
+fs.writeFileSync(
+  "shared/card-art.js",
+  [
+    'const assetBase = "/assets/";',
+    cardCode,
+    "export {coverArt};",
+    "export const cardStyles = " + JSON.stringify(cardCss),
+  ].join("\n"),
 );

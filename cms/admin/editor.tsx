@@ -13,6 +13,7 @@ import {
 import { allowed, type Project, type State, type Row } from "../shared/model";
 import { api, Button, Field, Modal, slugify, toggle, type Run } from "./ui";
 import { emptyProject } from "../shared/model";
+const ImagePanels = React.lazy(() => import("./images"));
 const empty = (state: State) => emptyProject(state.categories[0].id);
 async function optimize(file: File) {
   if (
@@ -27,10 +28,20 @@ async function optimize(file: File) {
   canvas.height = Math.round(image.height * scale);
   canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  const blob = await new Promise<Blob | null>((resolve) =>
+  let blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/webp", 0.84),
   );
-  if (!blob || blob.size > 2000000)
+  // Safari can return a PNG when the requested WebP encoder is unavailable.
+  if (blob?.type !== "image/webp") {
+    const { default: encode } = await import("@jsquash/webp/encode.js");
+    const pixels = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    blob = new Blob([await encode(pixels, { quality: 84 })], {
+      type: "image/webp",
+    });
+  }
+  if (blob.size > 2000000)
     throw Error("Imagine prea mare. Alege o imagine mai mică.");
   return {
     ...(await api("upload", blob)),
@@ -91,12 +102,13 @@ export function Editor({
       <ImagePlus />
       {label}
       <input
-        hidden
+        className="sr-only"
         type="file"
         disabled={busy}
         accept="image/png,image/jpeg,image/webp"
         onChange={async (e) => {
           const file = e.target.files?.[0];
+          e.currentTarget.value = "";
           if (!file) return;
           wait(true);
           fail("");
@@ -174,8 +186,8 @@ export function Editor({
       <div className="tabs">
         {[
           "Prezentare",
-          "Conținut",
           "Imagini",
+          "Conținut",
           "Linkuri",
           "Căutare",
           ...(row ? ["Istoric"] : []),
@@ -183,6 +195,7 @@ export function Editor({
           <button
             key={name}
             aria-current={tab === name}
+            disabled={busy}
             onClick={() => show(name)}
           >
             {name}
@@ -243,6 +256,7 @@ export function Editor({
               ))}
             </div>
             <Field
+              id="project-url-Web"
               label="Site sau newsletter"
               placeholder="https://"
               value={p.url}
@@ -252,6 +266,7 @@ export function Editor({
               {(["Android", "iOS"] as const).map((k) => (
                 <Field
                   key={k}
+                  id={"project-url-" + k}
                   label={k === "iOS" ? "App Store" : "Google Play"}
                   placeholder="https://"
                   value={p.stores?.[k]}
@@ -262,8 +277,8 @@ export function Editor({
               ))}
             </div>
             <p>
-              Adaugă descrierea în Conținut și captura principală în Imagini.
-              Poți salva o ciornă înainte să completezi toate secțiunile.
+              Adaugă imaginile în Imagini și descrierea în Conținut. Poți salva
+              o ciornă înainte să completezi toate secțiunile.
             </p>
           </>
         )}
@@ -346,36 +361,39 @@ export function Editor({
         )}
         {tab === "Imagini" && (
           <>
-            <p>Imaginile se comprimă în browser înainte de încărcare.</p>
-            <div className="cols">
-              <div>
-                {picture(p.preview && p.preview + ".webp")}
-                {upload("Captură principală", (i) =>
-                  patch({ preview: i.file.slice(0, -5) }),
-                )}
-              </div>
-              <div>
-                {picture(p.coverImage)}
-                {upload("Copertă pentru card", (i) =>
-                  patch({ coverImage: i.file }),
-                )}
-                {p.coverImage && (
-                  <Button
-                    onClick={() =>
-                      patch({
-                        coverImage: undefined,
-                        cover: p.cover || "misiune",
-                      })
-                    }
-                  >
-                    Elimină coperta
-                  </Button>
-                )}
-              </div>
+            <React.Suspense fallback={<p>Se încarcă previzualizările…</p>}>
+              <ImagePanels
+                p={p}
+                patch={patch}
+                upload={upload}
+                editUrl={(field) => {
+                  show("Prezentare");
+                  requestAnimationFrame(() =>
+                    document.getElementById("project-url-" + field)?.focus(),
+                  );
+                }}
+              />
+            </React.Suspense>
+            <div>
+              <h3>Capturi mobile</h3>
+              <p>
+                {p.url
+                  ? "Prima captură apare în telefonul de lângă site."
+                  : "Pentru aplicații fără site, prima captură se deschide la apăsarea copertei."}{" "}
+                La promovare apar primele două capturi în locul imaginii
+                principale.
+              </p>
             </div>
-            <h3>Capturi mobile</h3>
             {screens.map((s, i) => (
               <div className="group" key={i}>
+                <strong>
+                  Captura {i + 1} ·{" "}
+                  {i === 0
+                    ? "Pagina proiectului și promovare"
+                    : i === 1
+                      ? "Promovare"
+                      : "Rezervă, nu apare public"}
+                </strong>
                 {picture(s.file)}
                 <div className="cols">
                   {(["label", "labelEn", "alt", "altEn"] as const).map(
@@ -413,11 +431,12 @@ export function Editor({
                 </Button>
               </div>
             ))}
-            {upload("Adaugă o captură mobilă", (i) =>
-              patch({
-                mobileScreenshots: [...screens, { ...i, label: "", alt: "" }],
-              }),
-            )}
+            {screens.length < 10 &&
+              upload("Adaugă o captură mobilă", (i) =>
+                patch({
+                  mobileScreenshots: [...screens, { ...i, label: "", alt: "" }],
+                }),
+              )}
           </>
         )}
         {tab === "Linkuri" && (

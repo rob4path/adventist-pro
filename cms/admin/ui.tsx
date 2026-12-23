@@ -47,6 +47,7 @@ export function Field({
   value?: string;
   onChange: (value: string) => void;
   area?: boolean;
+  id?: string;
   placeholder?: string;
   disabled?: boolean;
   type?: string;
