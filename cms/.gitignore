@@ -5,3 +5,5 @@
 .env*
 *.local
 /api/home.json
+/.private/
+/wrangler.local.json

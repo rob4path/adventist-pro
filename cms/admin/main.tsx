@@ -1,3 +1,5 @@
+import { Login } from "./login";
+import "./ripple";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -184,15 +186,25 @@ function App() {
     document.documentElement.dataset.theme = light ? "light" : "dark";
     localStorage.setItem("cms-theme", light ? "light" : "dark");
   }, [light]);
+  const [authenticate, login] = useState(false);
+  const [ticket] = useState(() =>
+    location.hash.startsWith("#invite=") ? location.hash.slice(8) : "",
+  );
   useEffect(() => {
+    if (ticket && location.hostname !== "127.0.0.1") {
+      login(true);
+      return;
+    }
     (async () => {
-      if (location.hash.startsWith("#invite=")) {
-        const token = location.hash.slice(8);
-        await api("accept", { token });
+      if (ticket) {
+        await api("accept", { token: ticket });
         history.replaceState(null, "", "/admin/");
       }
       set(await api("state"));
-    })().catch((e) => fail(e.message));
+    })().catch((e) => {
+      if (e.status === 401) login(true);
+      else fail(e.message);
+    });
   }, []);
   useEffect(() => {
     if (notice) {
@@ -200,6 +212,7 @@ function App() {
       return () => clearTimeout(t);
     }
   }, [notice]);
+  if (authenticate) return <Login token={ticket} />;
   if (!state)
     return (
       <div className="loading">
@@ -306,11 +319,6 @@ function App() {
             <strong>{me.name}</strong>
             <small>{me.email}</small>
           </div>
-          {!state.local && (
-            <a href="/cdn-cgi/access/logout" title="Ieșire">
-              <LogOut />
-            </a>
-          )}
         </div>
       </aside>
       <main>
@@ -319,7 +327,20 @@ function App() {
             Administrare <span className="slash">/</span> {section}
           </span>
           <div className="actions">
-            {state.local && <small>Local</small>}
+            {state.local ? (
+              <small>Local</small>
+            ) : (
+              <Button
+                variant="ghost"
+                title="Ieșire din cont"
+                onClick={async () => {
+                  await api("logout", {});
+                  location.reload();
+                }}
+              >
+                <LogOut /> Ieșire
+              </Button>
+            )}
             <Button
               variant="ghost"
               title="Schimbă tema"

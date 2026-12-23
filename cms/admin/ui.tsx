@@ -97,14 +97,7 @@ export function Modal({
     </dialog>
   );
 }
-export const slugify = (v: string) =>
-  v
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 90);
+export { slugify } from "../shared/model";
 export async function api(cmd: string, data?: any) {
   const res = await fetch(
     "/admin/api/" + cmd,
@@ -124,7 +117,10 @@ export async function api(cmd: string, data?: any) {
       "Sesiune expirată sau serviciu indisponibil. Reîncarcă pagina.",
     );
   const result = (await res.json()) as any;
-  if (!res.ok) throw Error(result.error || "Eroare de salvare.");
+  if (!res.ok)
+    throw Object.assign(Error(result.error || "Eroare de salvare."), {
+      status: res.status,
+    });
   return result;
 }
 export type Run = (cmd: string, data: any, success?: string) => Promise<any>;

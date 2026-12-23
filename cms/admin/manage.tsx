@@ -1,3 +1,31 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  GripVertical,
+  Mail,
+  X,
+  Search,
+  PlusCircle,
+  Check,
+  Users,
+  ChevronRight,
+  Link2,
+  Clock3,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import {
   Plus,
@@ -19,27 +47,86 @@ import {
 } from "../shared/model";
 import { Button, Field, Modal, slugify, toggle, type Run } from "./ui";
 type Props = { state: State; run: Run };
+function SortRow({
+  id,
+  name,
+  children,
+}: {
+  id: string;
+  name: string;
+  children: ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+  return (
+    <div
+      ref={setNodeRef}
+      className={"category " + (isDragging ? "dragging" : "")}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <button
+        type="button"
+        className="handle"
+        {...attributes}
+        {...listeners}
+        aria-label={"Mută categoria " + name}
+        title="Trage pentru reordonare"
+      >
+        <GripVertical />
+      </button>
+      {children}
+    </div>
+  );
+}
 export function Settings({ state, run }: Props) {
-  const [groups, set] = useState(state.categories),
+  const [groups, set] = useState(() =>
+      state.categories.map((g) => ({ ...g, key: g.id })),
+    ),
     [promo, change] = useState(state.promotion),
     [error, fail] = useState("");
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+  const keys = groups.map((g) => g.key);
+  const [saving, save] = useState(false);
+  async function persist(next = groups) {
+    save(true);
+    fail("");
+    try {
+      await run(
+        "settings",
+        { categories: next, promotion: promo },
+        "Catalog actualizat",
+      );
+      set(next.map((g) => ({ ...g, key: g.id })));
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      save(false);
+    }
+  }
+  const reorder = (from: number, to: number) => {
+    const next = arrayMove(groups, from, to);
+    set(next);
+    if (next.every((g) => g.name.trim() && g.en.trim() && g.id) && !saving)
+      void persist(next);
+  };
   const update = (i: number, data: object) =>
     set(groups.map((g, j) => (j === i ? { ...g, ...data } : g)));
   return (
     <>
       <div className="bar">
         <h1>Catalog</h1>
-        <Button
-          variant="primary"
-          onClick={() => {
-            fail("");
-            run(
-              "settings",
-              { categories: groups, promotion: promo },
-              "Catalog actualizat",
-            ).catch((e) => fail(e.message));
-          }}
-        >
+        <Button variant="primary" disabled={saving} onClick={() => persist()}>
           Salvează modificările
         </Button>
       </div>
@@ -103,79 +190,143 @@ export function Settings({ state, run }: Props) {
           <h2>Categorii</h2>
           <Button
             onClick={() =>
-              set([...groups, { id: "", name: "", en: "", icon: "grid" }])
+              set([
+                ...groups,
+                {
+                  key: crypto.randomUUID(),
+                  id: "",
+                  name: "",
+                  en: "",
+                  icon: "grid",
+                },
+              ])
             }
           >
             <Plus /> Categorie
           </Button>
         </div>
-        {groups.map((g, i) => (
-          <div className="category" key={i}>
-            <Field
-              label="Română"
-              value={g.name}
-              onChange={(name) =>
-                update(i, {
-                  name,
-                  ...(!state.categories.some((c) => c.id === g.id)
-                    ? { id: slugify(name) }
-                    : {}),
-                })
-              }
-            />
-            <Field
-              label="English"
-              value={g.en}
-              onChange={(en) => update(i, { en })}
-            />
-            <label>
-              Simbol
-              <select
-                value={g.icon}
-                onChange={(e) => update(i, { icon: e.target.value })}
-              >
-                {icons.map((icon) => (
-                  <option key={icon}>{icon}</option>
-                ))}
-              </select>
-            </label>
-            <div className="actions">
-              <Button
-                disabled={!i}
-                title="Mai sus"
-                onClick={() => set(arrayMove(groups, i, i - 1))}
-              >
-                <ArrowUp />
-              </Button>
-              <Button
-                disabled={i === groups.length - 1}
-                title="Mai jos"
-                onClick={() => set(arrayMove(groups, i, i + 1))}
-              >
-                <ArrowDown />
-              </Button>
-              <Button
-                variant="danger"
-                title="Elimină"
-                onClick={() => set(groups.filter((_, j) => i !== j))}
-              >
-                <Trash2 />
-              </Button>
-            </div>
-          </div>
-        ))}
+        <p>
+          Trage de mânerul din stânga pentru a schimba ordinea. Ordinea se
+          salvează automat când toate câmpurile sunt completate.
+        </p>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={({ active, over }) => {
+            if (over && active.id !== over.id && !saving)
+              reorder(
+                keys.indexOf(String(active.id)),
+                keys.indexOf(String(over.id)),
+              );
+          }}
+        >
+          <SortableContext items={keys} strategy={verticalListSortingStrategy}>
+            {groups.map((g, i) => (
+              <SortRow key={g.key} id={g.key} name={g.name}>
+                <Field
+                  label="Română"
+                  value={g.name}
+                  onChange={(name) =>
+                    update(i, {
+                      name,
+                      ...(!state.categories.some((c) => c.id === g.id)
+                        ? { id: slugify(name) }
+                        : {}),
+                    })
+                  }
+                />
+                <Field
+                  label="English"
+                  value={g.en}
+                  onChange={(en) => update(i, { en })}
+                />
+                <label>
+                  Simbol
+                  <select
+                    value={g.icon}
+                    onChange={(e) => update(i, { icon: e.target.value })}
+                  >
+                    {icons.map((icon) => (
+                      <option key={icon}>{icon}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="actions">
+                  <Button
+                    disabled={!i || saving}
+                    title="Mai sus"
+                    onClick={() => reorder(i, i - 1)}
+                  >
+                    <ArrowUp />
+                  </Button>
+                  <Button
+                    disabled={saving || i === groups.length - 1}
+                    title="Mai jos"
+                    onClick={() => reorder(i, i + 1)}
+                  >
+                    <ArrowDown />
+                  </Button>
+                  <Button
+                    variant="danger"
+                    title="Elimină"
+                    onClick={() => set(groups.filter((_, j) => i !== j))}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </SortRow>
+            ))}
+          </SortableContext>
+        </DndContext>
+        <div className="bar">
+          <small>
+            {saving
+              ? "Se salvează…"
+              : "Modificările sunt vizibile pe site după salvare."}
+          </small>
+          <Button variant="primary" disabled={saving} onClick={() => persist()}>
+            Salvează modificările
+          </Button>
+        </div>
       </div>
     </>
   );
 }
+const details = {
+  create: "Poate adăuga proiecte noi în afara selecției, ca ciorne.",
+  edit: "Poate redenumi, modifica și salva ciorne.",
+  publish: "Poate face proiectele publice sau le poate retrage.",
+  delete: "Poate muta proiecte în coș și le poate restaura.",
+  sort: "Poate schimba ordinea în cadrul selecției.",
+  settings:
+    "Poate modifica întregul catalog doar cu acces la toate proiectele.",
+};
+const clean = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 export function Team({ state, run }: Props) {
   const [m, member] = useState<Member>(),
     [r, role] = useState<Role>(),
     [link, invite] = useState(""),
+    [email, recipient] = useState(""),
     [error, fail] = useState(""),
-    [copied, copy] = useState(false);
+    [copied, copy] = useState(false),
+    [busy, wait] = useState(false);
   const [existing, manage] = useState(false),
-    editing = state.roles.some((x) => x.id === r?.id);
+    [titles, add] = useState<string[]>([]),
+    [query, search] = useState(""),
+    [step, next] = useState(1);
+  const editing = state.roles.some((x) => x.id === r?.id);
+  const selected = state.roles.find((role) => role.id === m?.role);
+  const scope = m?.scope;
+  const active = state.rows.filter((x) => !x.deleted);
+  const newTitles =
+    scope === "assigned" ? titles.map((x) => x.trim()).filter(Boolean) : [];
+  const chosen = active.filter((x) => m?.assigned.includes(x.id));
+  const total = chosen.length + newTitles.length;
+  const permissions =
+    selected?.rights.filter((k) => k !== "settings" || scope === "all") || [];
+  const summary =
+    permissions.map((k) => labels[k]).join(" · ") || "Doar vizualizare";
   const close = () => {
     manage(false);
     member(undefined);
@@ -183,21 +334,47 @@ export function Team({ state, run }: Props) {
     invite("");
     copy(false);
     fail("");
+    next(1);
+    add([]);
+    search("");
   };
   async function act(cmd: string, data: object) {
+    if (busy) return;
+    wait(true);
     fail("");
     try {
       const res = await run(cmd, data, "Echipă actualizată");
       close();
-      if (res.token) invite(location.origin + "/admin/#invite=" + res.token);
+      if (res.token) {
+        recipient(m!.email.trim());
+        invite(location.origin + "/admin/#invite=" + res.token);
+      }
     } catch (e) {
       fail((e as Error).message);
+    } finally {
+      wait(false);
     }
   }
+  const mail =
+    "mailto:" +
+    encodeURIComponent(email) +
+    "?subject=" +
+    encodeURIComponent("Invitație în echipa Adventist Pro") +
+    "&body=" +
+    encodeURIComponent(
+      "Bună!\n\nTe invit să lucrezi la catalogul Adventist Pro. Deschide acest link privat în Safari sau Chrome și creează o cheie de acces cu Touch ID, Face ID sau PIN.\n\n" +
+        link +
+        "\n\nLinkul este valabil șapte zile, o singură dată. Te rog să nu îl redirecționezi.",
+    );
   return (
     <>
       <div className="bar">
-        <h1>Echipă și roluri</h1>
+        <div>
+          <h1>Echipă și roluri</h1>
+          <p>
+            Alege ce poate face fiecare persoană și la ce proiecte are acces.
+          </p>
+        </div>
         <Button
           variant="primary"
           onClick={() =>
@@ -207,45 +384,67 @@ export function Team({ state, run }: Props) {
           <UserPlus /> Invită o persoană
         </Button>
       </div>
-      <div className="panel stack">
+      <section className="panel members">
         <div className="bar">
-          <strong>{state.me.email}</strong>
+          <div className="person">
+            <span className="avatar">{state.me.email[0].toUpperCase()}</span>
+            <strong>
+              {state.me.email} <small>Contul tău</small>
+            </strong>
+          </div>
           <span className="badge">
             <ShieldCheck /> Super admin
           </span>
         </div>
         {state.members.map((x) => (
           <div key={x.email} className="bar">
-            <div>
-              <strong>{x.email}</strong>
-              <small>
-                {state.roles.find((v) => v.id === x.role)?.name} ·{" "}
+            <div className="person">
+              <span className="avatar">{x.email[0].toUpperCase()}</span>
+              <div>
+                <strong>{x.email}</strong>
+                <small>
+                  {state.roles.find((v) => v.id === x.role)?.name} ·{" "}
+                  {x.scope === "all"
+                    ? "Toate proiectele"
+                    : x.scope === "own"
+                      ? "Proiecte proprii"
+                      : x.assigned.length + " selectate"}
+                </small>
+              </div>
+            </div>
+            <div className="actions">
+              <span className={"badge " + (x.expires ? "draft" : "live")}>
                 {x.expires
                   ? x.expires < Date.now()
                     ? "Expirată"
-                    : "Invitație în așteptare"
-                  : "Activ"}{" "}
-                ·{" "}
-                {x.scope === "all"
-                  ? "Toate proiectele"
-                  : x.scope === "own"
-                    ? "Proiecte proprii"
-                    : x.assigned.length + " alocate"}
-              </small>
+                    : "În așteptare"
+                  : "Activ"}
+              </span>
+              <Button
+                onClick={() => {
+                  manage(true);
+                  member({
+                    ...x,
+                    assigned: x.assigned.filter((id) =>
+                      active.some((y) => y.id === id),
+                    ),
+                  });
+                }}
+              >
+                Gestionează
+              </Button>
             </div>
-            <Button
-              onClick={() => {
-                manage(true);
-                member(x);
-              }}
-            >
-              Gestionează
-            </Button>
           </div>
         ))}
-      </div>
+      </section>
       <div className="bar">
-        <h2>Roluri</h2>
+        <div>
+          <h2>Roluri</h2>
+          <p>
+            Modificările unui rol se aplică tuturor persoanelor care îl
+            folosesc.
+          </p>
+        </div>
         <Button
           onClick={() =>
             role({ id: crypto.randomUUID(), name: "", rights: [] })
@@ -254,14 +453,21 @@ export function Team({ state, run }: Props) {
           <Plus /> Rol nou
         </Button>
       </div>
-      <div className="cols">
+      <div className="cols roles">
         {state.roles.map((x) => (
           <button
             key={x.id}
             className="panel text-left"
             onClick={() => role(x)}
           >
-            <h3>{x.name}</h3>
+            <div className="bar">
+              <h3>{x.name}</h3>
+              <span className="actions">
+                <Users />
+                {state.members.filter((v) => v.role === x.id).length}
+                <ChevronRight />
+              </span>
+            </div>
             <p>
               {x.rights.map((k) => labels[k]).join(" · ") || "Doar vizualizare"}
             </p>
@@ -270,94 +476,271 @@ export function Team({ state, run }: Props) {
       </div>
       {m && (
         <Modal
-          title={existing ? "Acces la proiecte" : "Invită o persoană"}
+          title={existing ? "Gestionează accesul" : "Invită o persoană"}
           close={close}
         >
           <div className="stack">
-            <Field
-              label="E-mail pentru autentificare"
-              disabled={existing}
-              type="email"
-              value={m.email}
-              onChange={(email) => member({ ...m, email })}
-            />
-            <label>
-              Rol
-              <select
-                value={m.role}
-                onChange={(e) => member({ ...m, role: e.target.value })}
-              >
-                <option value="">Alege un rol</option>
-                {state.roles.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Acces
-              <select
-                value={m.scope}
-                onChange={(e) =>
-                  member({ ...m, scope: e.target.value as Member["scope"] })
-                }
-              >
-                <option value="assigned">Doar proiectele selectate</option>
-                <option value="own">Doar proiectele proprii</option>
-                <option value="all">Toate proiectele</option>
-              </select>
-            </label>
-            {m.scope === "assigned" && (
-              <div className="group scroll">
-                {state.rows
-                  .filter((x) => !x.deleted)
-                  .map((x) => (
-                    <label className="choice" key={x.id}>
-                      <input
-                        type="checkbox"
-                        checked={m.assigned.includes(x.id)}
-                        onChange={() =>
-                          member({ ...m, assigned: toggle(m.assigned, x.id) })
-                        }
-                      />
-                      {x.draft.title}
-                    </label>
-                  ))}
-              </div>
-            )}
-            <p>
-              Crearea permite trimiterea de proiecte noi. Editarea, publicarea
-              și ștergerea se aplică doar selecției de mai sus. Setările
-              catalogului necesită acces la toate proiectele.
-            </p>
-            {error && <p role="alert">{error}</p>}
-            <div className="bar">
-              {existing && (
-                <Button
-                  variant="danger"
-                  onClick={() =>
-                    confirm("Revoci accesul pentru " + m.email + "?") &&
-                    act("revoke", { email: m.email })
-                  }
-                >
-                  Revocă
-                </Button>
-              )}
-              <Button
-                variant="primary"
-                disabled={!m.role || !m.email}
-                onClick={() =>
-                  act(existing && !m.expires ? "assign" : "invite", { data: m })
-                }
-              >
-                {existing
-                  ? m.expires
-                    ? "Reînnoiește invitația"
-                    : "Salvează accesul"
-                  : "Generează invitația"}
-              </Button>
+            <div className="steps">
+              <span aria-current={step === 1}>1. Persoană și rol</span>
+              <span aria-current={step === 2}>2. Proiecte și acces</span>
             </div>
+            {step === 1 ? (
+              <>
+                <Field
+                  label="Adresa de e-mail"
+                  type="email"
+                  placeholder="nume@exemplu.ro"
+                  disabled={existing}
+                  value={m.email}
+                  onChange={(email) => member({ ...m, email })}
+                />
+                <span className="caption">Ce poate face?</span>
+                <div className="choices">
+                  {state.roles.map((x) => (
+                    <button
+                      className="pick"
+                      key={x.id}
+                      aria-pressed={x.id === m.role}
+                      onClick={() =>
+                        member({
+                          ...m,
+                          role: x.id,
+                          scope:
+                            !existing &&
+                            x.rights.includes("create") &&
+                            !x.rights.includes("publish")
+                              ? "own"
+                              : m.scope,
+                        })
+                      }
+                    >
+                      <div>
+                        <strong>{x.name}</strong>
+                        <small>
+                          {x.rights.map((k) => labels[k]).join(" · ") ||
+                            "Doar vizualizare"}
+                        </small>
+                      </div>
+                      {x.id === m.role && <Check />}
+                    </button>
+                  ))}
+                </div>
+                {!state.roles.length && (
+                  <p>Creează mai întâi un rol în secțiunea Roluri.</p>
+                )}
+                <div className="bar">
+                  {existing && (
+                    <Button
+                      variant="danger"
+                      onClick={() =>
+                        confirm("Revoci accesul pentru " + m.email + "?") &&
+                        act("revoke", { email: m.email })
+                      }
+                    >
+                      Revocă accesul
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    disabled={!selected || !m.email.trim() || busy}
+                    onClick={() => {
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email.trim()))
+                        return fail("Verifică adresa de e-mail.");
+                      fail("");
+                      next(2);
+                    }}
+                  >
+                    Alege proiectele <ChevronRight />
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="person">
+                  <span className="avatar">
+                    {m.email.trim()[0]?.toUpperCase()}
+                  </span>
+                  <div>
+                    <strong>{m.email}</strong>
+                    <small>
+                      {selected?.name} · {summary}
+                    </small>
+                  </div>
+                </div>
+                <label>
+                  La ce proiecte are acces?
+                  <select
+                    value={scope}
+                    onChange={(e) =>
+                      member({ ...m, scope: e.target.value as Member["scope"] })
+                    }
+                  >
+                    <option value="assigned">Doar proiectele selectate</option>
+                    <option value="own">Doar proiectele proprii</option>
+                    <option value="all">
+                      Toate proiectele, inclusiv cele viitoare
+                    </option>
+                  </select>
+                </label>
+                {scope === "assigned" && (
+                  <>
+                    <div className="stack">
+                      <div className="bar">
+                        <strong>Proiecte noi</strong>
+                        <Button
+                          disabled={titles.length >= 12}
+                          onClick={() => add([...titles, ""])}
+                        >
+                          <PlusCircle /> Adaugă un titlu
+                        </Button>
+                      </div>
+                      {titles.map((v, i) => (
+                        <div className="titleRow" key={i}>
+                          <input
+                            autoFocus
+                            aria-label={"Titlul proiectului " + (i + 1)}
+                            placeholder="Titlul proiectului"
+                            value={v}
+                            maxLength={140}
+                            onChange={(e) =>
+                              add(
+                                titles.map((t, j) =>
+                                  i === j ? e.target.value : t,
+                                ),
+                              )
+                            }
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === "Enter" &&
+                                v.trim() &&
+                                titles.length < 12
+                              )
+                                add([...titles, ""]);
+                            }}
+                          />
+                          <Button
+                            variant="ghost"
+                            title="Elimină titlul"
+                            onClick={() =>
+                              add(titles.filter((_, j) => j !== i))
+                            }
+                          >
+                            <X />
+                          </Button>
+                        </div>
+                      ))}
+                      <small>
+                        Fiecare titlu creează o ciornă privată și o alocă
+                        automat persoanei. Poți adăuga mai multe cu Enter.
+                      </small>
+                    </div>
+                    <div className="chooser">
+                      <label className="search">
+                        <Search />
+                        <input
+                          placeholder="Caută în proiectele existente"
+                          value={query}
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      </label>
+                      <div className="scroll">
+                        {active
+                          .filter((x) =>
+                            clean(x.draft.title).includes(clean(query)),
+                          )
+                          .map((x) => (
+                            <label className="choice" key={x.id}>
+                              <input
+                                type="checkbox"
+                                checked={m.assigned.includes(x.id)}
+                                onChange={() =>
+                                  member({
+                                    ...m,
+                                    assigned: toggle(m.assigned, x.id),
+                                  })
+                                }
+                              />
+                              {x.draft.title}
+                              {!x.live && <small>Ciornă</small>}
+                            </label>
+                          ))}
+                        {!active.some((x) =>
+                          clean(x.draft.title).includes(clean(query)),
+                        ) && (
+                          <p>
+                            Nu am găsit proiectul. Poți adăuga un titlu nou.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="recap">
+                      <strong>
+                        {total === 1
+                          ? "Un proiect selectat"
+                          : total + " proiecte selectate"}
+                      </strong>
+                      <small>
+                        {[
+                          ...chosen.map((x) => x.draft.title),
+                          ...newTitles.map((t) => t + " (nou)"),
+                        ].join(" · ") ||
+                          "Bifează un proiect sau adaugă un titlu."}
+                      </small>
+                      {permissions.includes("create") && (
+                        <small>
+                          Rolul permite și crearea de proiecte suplimentare.
+                        </small>
+                      )}
+                      {!permissions.includes("edit") && (
+                        <small>
+                          Rolul nu permite editarea proiectelor alocate. Alege
+                          un rol cu Editare pentru a completa ciornele.
+                        </small>
+                      )}
+                    </div>
+                  </>
+                )}
+                {scope === "own" && (
+                  <p>Va vedea doar proiectele pe care le-a creat personal.</p>
+                )}
+                {scope === "all" && (
+                  <p>Va vedea toate proiectele și ciornele din catalog.</p>
+                )}
+                {(!existing || m.expires) && (
+                  <small>
+                    Generezi un link privat. Apoi alegi dacă îl copiezi sau
+                    deschizi aplicația de e-mail. Nu se trimite nimic automat.
+                  </small>
+                )}
+                <div className="bar">
+                  <Button
+                    onClick={() => {
+                      next(1);
+                      fail("");
+                    }}
+                  >
+                    Înapoi
+                  </Button>
+                  <Button
+                    variant="primary"
+                    disabled={busy || (scope === "assigned" && !total)}
+                    onClick={() =>
+                      act(existing && !m.expires ? "assign" : "invite", {
+                        data: { ...m, email: m.email.trim() },
+                        titles: newTitles,
+                      })
+                    }
+                  >
+                    {existing
+                      ? m.expires
+                        ? "Reînnoiește invitația"
+                        : "Salvează accesul"
+                      : "Generează invitația"}
+                  </Button>
+                </div>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
           </div>
         </Modal>
       )}
@@ -365,10 +748,15 @@ export function Team({ state, run }: Props) {
         <Modal title={editing ? "Editează rolul" : "Rol nou"} close={close}>
           <div className="stack">
             <Field
-              label="Numele rolului"
+              label="Denumirea rolului"
+              placeholder="De exemplu, Redactor"
               value={r.name}
               onChange={(name) => role({ ...r, name })}
             />
+            <p>
+              Bifează acțiunile permise. Proiectele se aleg separat, pentru
+              fiecare persoană.
+            </p>
             {rights.map((k) => (
               <label key={k} className="choice">
                 <input
@@ -376,7 +764,10 @@ export function Team({ state, run }: Props) {
                   checked={r.rights.includes(k)}
                   onChange={() => role({ ...r, rights: toggle(r.rights, k) })}
                 />
-                {labels[k]}
+                <span>
+                  <strong>{labels[k]}</strong>
+                  <small>{details[k]}</small>
+                </span>
               </label>
             ))}
             {error && <p role="alert">{error}</p>}
@@ -393,6 +784,7 @@ export function Team({ state, run }: Props) {
               )}
               <Button
                 variant="primary"
+                disabled={busy || !r.name.trim()}
                 onClick={() => act("role", { data: r })}
               >
                 Salvează rolul
@@ -402,28 +794,54 @@ export function Team({ state, run }: Props) {
         </Modal>
       )}
       {link && (
-        <Modal title="Link de invitație" close={close}>
+        <Modal title="Invitația este pregătită" close={close}>
           <div className="stack">
-            <p>
-              {state.local
-                ? "Demonstrație locală. Linkul funcționează numai cu identitatea invitată și Cloudflare Access configurat."
-                : "Trimite linkul destinatarului. Se poate folosi o singură dată în următoarele 7 zile."}
-            </p>
+            <div className="recap">
+              <strong>{email}</strong>
+              <p>
+                Nu s-a trimis niciun e-mail. Trimite acest link doar
+                destinatarului. Cine îl folosește primul poate activa accesul.
+              </p>
+            </div>
+            <div className="actions">
+              <Clock3 /> Valabil 7 zile · o singură utilizare
+            </div>
             <input
+              aria-label="Link privat"
               readOnly
               value={link}
               onClick={(e) => e.currentTarget.select()}
             />
-            <Button
-              variant="primary"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link);
-                copy(true);
-              }}
-            >
-              <Copy />
-              {copied ? "Copiat" : "Copiază linkul"}
-            </Button>
+            <div className="actions">
+              <Button variant="primary" asChild>
+                <a href={mail}>
+                  <Mail /> Deschide e-mailul
+                </a>
+              </Button>
+              <Button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(link);
+                    copy(true);
+                  } catch {
+                    fail("Selectează linkul și copiază-l manual.");
+                  }
+                }}
+              >
+                {copied ? <Check /> : <Copy />}
+                {copied ? "Copiat" : "Copiază linkul"}
+              </Button>
+            </div>
+            <p>
+              {state.local
+                ? "Demonstrație locală. Nu trimite acest link."
+                : "În aplicația de e-mail verifici mesajul și apeși Trimite. Persoana deschide linkul și salvează un passkey. Starea din Echipă devine Activ."}
+            </p>
+            <small>
+              După închidere poți genera un link nou din Gestionează. Linkul
+              anterior va expira.
+            </small>
+            {error && <p role="alert">{error}</p>}
           </div>
         </Modal>
       )}

@@ -11,28 +11,8 @@ import {
 } from "lucide-react";
 import { allowed, type Project, type State, type Row } from "../shared/model";
 import { api, Button, Field, Modal, slugify, toggle, type Run } from "./ui";
-const copy = {
-  summary: "",
-  detail: "",
-  guideTitle: "",
-  steps: [],
-  previewAlt: "",
-};
-const terms = { primary: [], aliases: [], terms: [] };
-function empty(state: State): Project {
-  return {
-    ...copy,
-    id: "",
-    title: "",
-    platforms: ["Web"],
-    categories: [state.categories[0].id],
-    preview: "",
-    cover: "misiune",
-    en: copy,
-    roTerms: terms,
-    enTerms: terms,
-  };
-}
+import { emptyProject } from "../shared/model";
+const empty = (state: State) => emptyProject(state.categories[0].id);
 async function optimize(file: File) {
   if (
     !["image/webp", "image/jpeg", "image/png"].includes(file.type) ||

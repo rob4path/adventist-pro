@@ -18,6 +18,9 @@ function setup() {
           args = values;
           return this;
         },
+        run() {
+          return query.run(...args);
+        },
         first() {
           return query.get(...args);
         },
@@ -67,7 +70,7 @@ function setup() {
     );
     return json;
   }
-  return { call, sql };
+  return { call, sql, DB };
 }
 test("21 proiecte valide, 42 pagini, ambele indexuri de căutare", async () => {
   const { call } = setup();
@@ -190,4 +193,172 @@ test("validare adrese și HTML, protecția paginii de administrare", async () =>
     { LOCAL_DEMO: "1", SUPER_ADMIN: "admin@example.test" },
   );
   assert.equal(result.status, 401);
+});
+test("Invitația creează ciorne alocate exclusiv și respectă permisiunile", async () => {
+  const { call, sql } = setup();
+  const email = "nou@example.test",
+    m = { email, scope: "assigned", assigned: [], role: "redactor" };
+  const { token } = await call("invite", {
+    data: m,
+    titles: ["Proiect nou", "MyBible"],
+  });
+  await call("accept", { token }, email);
+  const s = await call("state", undefined, email);
+  assert.deepEqual(
+    s.rows.map((r: any) => r.id),
+    ["proiect-nou", "mybible-2"],
+  );
+  assert.ok(s.rows.every((r: any) => !r.live));
+  await call(
+    "save",
+    { data: { ...s.rows[0].draft, title: "Ciornă modificată" } },
+    email,
+  );
+  await call("delete", { id: "mybible-2" }, email, 403);
+  await call("save", { data: (await call("state")).rows[0].draft }, email, 403);
+  await call("invite", { data: m, titles: ["Dublură"] }, undefined, 400);
+  assert.equal(
+    sql.prepare("select count(*) n from projects where id='dublura'").get()!.n,
+    0,
+  );
+  await call("assign", { data: m, titles: ["Alt proiect"] });
+  assert.deepEqual(
+    (await call("state", undefined, email)).rows.map((r: any) => r.id),
+    ["alt-proiect"],
+  );
+});
+test("Ordinea categoriilor se reflectă în ambele limbi", async () => {
+  const { call, sql } = setup(),
+    s = await call("state");
+  await call("settings", {
+    categories: s.categories.reverse(),
+    promotion: s.promotion,
+  });
+  for (const path of ["/en/catalog.js", "/catalog.js"]) {
+    const body = sql
+      .prepare("select body from rendered where path=?")
+      .get(path)!.body as string;
+    assert.ok(body.indexOf("tineri") < body.indexOf("misiune"));
+  }
+});
+import {
+  generateKeyPairSync,
+  sign,
+  randomBytes,
+  createHash,
+} from "node:crypto";
+import { isoCBOR } from "@simplewebauthn/server/helpers";
+import { digest } from "../api/auth";
+test("WebAuthn cu un autentificator de test, sesiune, ieșire și reautentificare", async () => {
+  const { sql, DB } = setup();
+  const email = "owner@example.test",
+    token = crypto.randomUUID() + crypto.randomUUID();
+  sql
+    .prepare("INSERT INTO administrator VALUES(1,?,?,?)")
+    .run(email, await digest(token), Date.now() + 60000);
+  const host = "adventistpro-cms.techandfriends.ro",
+    origin = "https://" + host;
+  let cookie = "";
+  const send = async (cmd: string, data?: any, status = 200) => {
+    const res = await app.request(
+      origin + "/admin/api/" + cmd,
+      {
+        method: data ? "POST" : "GET",
+        headers: {
+          Origin: origin,
+          Cookie: cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      },
+      { DB },
+    );
+    const body: any = await res.json();
+    assert.equal(
+      res.status,
+      status,
+      cmd + ": " + JSON.stringify(body).slice(0, 120),
+    );
+    for (const item of res.headers.getSetCookie())
+      if (!item.includes("Max-Age=0")) cookie = item.split(";")[0];
+    return body;
+  };
+  const hash = (v: string | Buffer) => createHash("sha256").update(v).digest();
+  const b64 = (b: Uint8Array) => Buffer.from(b).toString("base64url");
+  const client = (type: string, challenge: string) =>
+    Buffer.from(
+      JSON.stringify({ type, challenge, origin, crossOrigin: false }),
+    );
+  const { privateKey, publicKey } = generateKeyPairSync("ec", {
+    namedCurve: "prime256v1",
+  });
+  const pub = publicKey.export({ format: "jwk" });
+  const publicData = isoCBOR.encode(
+    new Map<any, any>([
+      [1, 2],
+      [3, -7],
+      [-1, 1],
+      [-2, Buffer.from(pub.x!, "base64url")],
+      [-3, Buffer.from(pub.y!, "base64url")],
+    ]),
+  );
+  const raw = randomBytes(32),
+    id = b64(raw);
+  const reg = await send("options", { token });
+  const authData = Buffer.concat([
+    hash(host),
+    Buffer.from([69, 0, 0, 0, 0]),
+    Buffer.alloc(16),
+    Buffer.from([0, 32]),
+    raw,
+    publicData,
+  ]);
+  const attestationObject = isoCBOR.encode(
+    new Map<any, any>([
+      ["fmt", "none"],
+      ["authData", authData],
+      ["attStmt", new Map()],
+    ]),
+  );
+  const base = {
+    id,
+    rawId: id,
+    type: "public-key",
+    clientExtensionResults: {},
+  };
+  await send("verify", {
+    response: {
+      ...base,
+      response: {
+        clientDataJSON: b64(client("webauthn.create", reg.options.challenge)),
+        attestationObject: b64(attestationObject),
+      },
+    },
+  });
+  assert.ok((await send("state")).me.root);
+  await send("options", { token }, 403);
+  await send("logout", {});
+  await send("state", undefined, 401);
+  const auth = await send("options", {}),
+    bytes = client("webauthn.get", auth.options.challenge);
+  const authenticatorData = Buffer.concat([
+    hash(host),
+    Buffer.from([5, 0, 0, 0, 1]),
+  ]);
+  const signature = sign(
+    "sha256",
+    Buffer.concat([authenticatorData, hash(bytes)]),
+    privateKey,
+  );
+  await send("verify", {
+    response: {
+      ...base,
+      response: {
+        clientDataJSON: b64(bytes),
+        authenticatorData: b64(authenticatorData),
+        signature: b64(signature),
+      },
+    },
+  });
+  assert.equal((await send("state")).me.email, email);
 });

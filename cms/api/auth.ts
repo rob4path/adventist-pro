@@ -1,12 +1,11 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
 import { HTTPException } from "hono/http-exception";
 import { rights, type User } from "../shared/model";
 export type Env = {
   DB: D1Database;
+  AUTH_LIMIT?: RateLimit;
   ASSETS: Fetcher;
   MEDIA: R2Bucket;
-  ACCESS_ISSUER?: string;
-  ACCESS_AUD?: string;
+
   SUPER_ADMIN?: string;
   LOCAL_EMAIL?: string;
   LOCAL_DEMO?: string;
@@ -21,40 +20,31 @@ export function ensure(
 export function local(req: Request, env: Env) {
   return (
     env.LOCAL_DEMO === "1" &&
-    new URL(req.url).origin === "http://127.0.0.1:8791" &&
-    !env.ACCESS_ISSUER
+    new URL(req.url).origin === "http://127.0.0.1:8791"
   );
 }
-let keys: ReturnType<typeof createRemoteJWKSet> | undefined;
-export async function identity(req: Request, env: Env) {
+export async function identity(req: Request, env: Env, session?: string) {
   if (local(req, env)) return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
-  const issuer = env.ACCESS_ISSUER,
-    audience = env.ACCESS_AUD;
-  const jwt = req.headers.get("Cf-Access-Jwt-Assertion");
-  ensure(
-    issuer &&
-      /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer) &&
-      audience &&
-      jwt,
-    "Autentificare Cloudflare Access necesară.",
-    401,
-  );
-  keys ??= createRemoteJWKSet(new URL("/cdn-cgi/access/certs", issuer));
-  const result = await jwtVerify(jwt, keys, {
-    issuer,
-    audience,
-    algorithms: ["RS256"],
-    requiredClaims: ["exp", "email", "sub"],
-  }).catch(() => null);
-  ensure(
-    result && typeof result.payload.email === "string",
-    "Sesiune invalidă.",
-    401,
-  );
-  return result.payload.email.toLowerCase();
+  ensure(session, "Autentifică-te cu passkey.", 401);
+  const entry = await env.DB.prepare(
+    "SELECT p.email FROM sessions s JOIN passkeys p ON p.id=s.credential WHERE s.hash=? AND s.expires>?",
+  )
+    .bind(await digest(session), Date.now())
+    .first<{ email: string }>();
+  ensure(entry, "Sesiunea a expirat.", 401);
+  return entry.email;
 }
 export async function user(env: Env, email: string): Promise<User> {
-  if (email && email === env.SUPER_ADMIN?.toLowerCase())
+  if (
+    email &&
+    (env.LOCAL_DEMO === "1"
+      ? email === env.SUPER_ADMIN?.toLowerCase()
+      : !!(await env.DB.prepare(
+          "SELECT 1 FROM administrator WHERE email=? AND token IS NULL",
+        )
+          .bind(email)
+          .first()))
+  )
     return {
       email,
       root: true,

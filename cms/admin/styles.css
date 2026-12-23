@@ -667,3 +667,235 @@ iframe {
     flex-wrap: nowrap;
   }
 }
+button,
+a.inline-flex,
+.upload {
+  position: relative;
+}
+.wave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+}
+.category {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(
+      0,
+      1fr
+    ) auto;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 8px;
+}
+.category .handle {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 30px;
+}
+.category .handle svg {
+  width: 20px;
+  height: 20px;
+}
+.category > label {
+  min-width: 0;
+}
+.category .actions button {
+  padding: 9px;
+}
+.members {
+  padding-block: 6px;
+}
+.members > .bar {
+  padding-block: 16px;
+}
+.members > .bar + .bar {
+  border-top: 1px solid var(--line);
+}
+.person,
+.pick,
+.steps,
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.person,
+.recap {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.person div {
+  min-width: 0;
+}
+.roles {
+  margin-top: 12px;
+}
+.roles button {
+  transition: border-color 0.15s;
+}
+.roles button:hover {
+  border-color: var(--primary);
+}
+.roles p {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.roles .actions {
+  color: var(--muted);
+  font-size: 13px;
+}
+dialog:has(.steps) {
+  width: min(94vw, 610px);
+}
+dialog > .bar {
+  position: sticky;
+  top: -24px;
+  z-index: 4;
+  background: var(--chrome);
+  padding-block: 14px;
+  margin-top: -14px;
+}
+.steps span {
+  flex: 1;
+  padding-bottom: 9px;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+.steps [aria-current="true"] {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.choices {
+  display: grid;
+  gap: 9px;
+}
+.pick,
+.recap,
+.chooser {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+.pick {
+  justify-content: space-between;
+  text-align: left;
+}
+.pick:hover,
+.choice:hover {
+  background: var(--hover);
+}
+.pick[aria-pressed="true"],
+.recap {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+.pick small,
+.recap small,
+.recap p {
+  margin-top: 4px;
+  line-height: 1.55;
+}
+.chooser {
+  padding: 8px;
+}
+.chooser .search {
+  width: 100%;
+}
+.chooser .scroll {
+  max-height: 160px;
+  margin-top: 8px;
+}
+.choice {
+  cursor: pointer;
+  padding: 7px;
+  border-radius: 7px;
+}
+.choice input {
+  flex-shrink: 0;
+}
+.entry {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    var(--accent-soft),
+    var(--page) 66%
+  );
+  padding: 16px;
+}
+.entry .panel {
+  width: min(100%, 420px);
+  text-align: center;
+  gap: 20px;
+  padding: 32px;
+}
+.entry .brand {
+  height: auto;
+  justify-content: center;
+}
+.entry h1 {
+  font-size: 27px;
+  margin: 0;
+}
+.entry a {
+  color: var(--primary);
+}
+.key {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  margin: 14px auto 0;
+}
+.key svg {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 1000px) {
+  .category {
+    grid-template-columns: 30px 1fr 1fr;
+  }
+  .category label:nth-of-type(3) {
+    grid-column: 2;
+  }
+  .category .actions {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 500px) {
+  .category {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .category label,
+  .category .actions {
+    grid-column: 2;
+  }
+  .category .actions {
+    justify-content: start;
+  }
+  .category .handle {
+    align-self: center;
+    grid-row: span 4;
+    height: 100%;
+  }
+  .steps {
+    font-size: 12px;
+  }
+  .members .person {
+    font-size: 12px;
+  }
+  .entry .panel {
+    padding: 22px;
+  }
+}

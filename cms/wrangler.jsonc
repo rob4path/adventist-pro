@@ -4,6 +4,16 @@
   "compatibility_date": "2026-11-24",
   "workers_dev": false,
   "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "913041",
+      "simple": { "limit": 25, "period": 60 },
+    },
+  ],
+  "routes": [
+    { "pattern": "adventistpro-cms.techandfriends.ro", "custom_domain": true },
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -13,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "adventist-pro-cms",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "2d45ce69-b7cd-4e16-8c17-f82083cf3b16",
       "migrations_dir": "database/migrations",
     },
   ],

@@ -56,7 +56,15 @@ fs.writeFileSync(
   "dist/_headers",
   "/admin/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\n",
 );
-fs.writeFileSync("api/home.json", JSON.stringify(read("index.html")));
+fs.writeFileSync(
+  "api/home.json",
+  JSON.stringify(
+    read("index.html").replaceAll(
+      "adventist-pro.techandfriends.ro",
+      "adventistpro-cms.techandfriends.ro",
+    ),
+  ),
+);
 import("./api/render.js").then(({ homepage }) => {
   for (const prefix of ["", "en/"])
     fs.writeFileSync(

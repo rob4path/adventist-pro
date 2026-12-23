@@ -1,3 +1,6 @@
+import { emptyProject, slugify } from "../shared/model";
+import { getCookie } from "hono/cookie";
+import { passkey, sessionCookie } from "./passkeys";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
@@ -57,7 +60,8 @@ app.all("/admin/api/:command", async (c) => {
           )
       : req.method === "GET" && cmd === "state",
   );
-  const email = await identity(req, env);
+  if (["options", "verify", "logout"].includes(cmd)) return passkey(c, cmd);
+  const email = await identity(req, env, getCookie(c, sessionCookie));
   const conf = await q("SELECT * FROM settings").first<any>();
   const categories = JSON.parse(conf.categories),
     promo = JSON.parse(conf.promotion);
@@ -94,6 +98,7 @@ app.all("/admin/api/:command", async (c) => {
     }
   };
   if (cmd === "accept") {
+    ensure(local(req, env));
     const token = await digest(
       z
         .string()
@@ -458,13 +463,67 @@ app.all("/admin/api/:command", async (c) => {
       );
     } else if (cmd === "invite" || cmd === "assign") {
       const m = member.parse(input.data);
+      const titles = z
+        .array(z.string().trim().min(1).max(140))
+        .max(12)
+        .default([])
+        .parse(input.titles);
+      check(
+        !titles.length || m.scope === "assigned",
+        "Alege proiecte selectate pentru a crea ciorne.",
+      );
+      if (m.scope !== "assigned") m.assigned = [];
+      m.assigned = [...new Set(m.assigned)];
+      const extra: D1PreparedStatement[] = [];
+      const used = new Set(rows.map((r) => r.id));
+      const names = new Set<string>();
+      for (const title of titles) {
+        const base =
+          slugify(title).slice(0, 82).replace(/-+$/, "") || "proiect";
+        check(
+          !names.has(title.toLowerCase()),
+          "Ai introdus de două ori același titlu.",
+        );
+        names.add(title.toLowerCase());
+        let id = base,
+          n = 2;
+        while (used.has(id)) id = base + "-" + n++;
+        used.add(id);
+        const draft = project.parse({
+          ...emptyProject(categories[0].id),
+          title,
+          id,
+        });
+        const data = JSON.stringify(draft);
+        extra.push(
+          q(
+            "INSERT INTO projects(id,owner,position,draft) VALUES(?,?,?,?)",
+            id,
+            email,
+            used.size - 1,
+            data,
+          ),
+          q(
+            "INSERT INTO history(actor,action,project,snapshot) VALUES(?,?,?,?)",
+            email,
+            "Ciornă · " + title,
+            id,
+            data,
+          ),
+        );
+        m.assigned.push(id);
+      }
+      check(
+        m.scope !== "assigned" || m.assigned.length > 0,
+        "Selectează cel puțin un proiect sau creează o ciornă.",
+      );
       ensure(m.email !== email);
       check(
         await q("SELECT 1 FROM roles WHERE id=?", m.role).first(),
         "Alege un rol.",
       );
       check(
-        m.assigned.every((id) => !!find(id)),
+        m.assigned.every((id) => used.has(id) && !find(id)?.deleted),
         "Proiect inexistent.",
       );
       const values = [m.role, m.scope, JSON.stringify(m.assigned), m.email];
@@ -479,6 +538,7 @@ app.all("/admin/api/:command", async (c) => {
         const token = crypto.randomUUID() + crypto.randomUUID();
         await commit(
           [
+            ...extra,
             q(
               "INSERT OR REPLACE INTO members(role,scope,assigned,email,token,expires) VALUES (?,?,?,?,?,?)",
               ...values,
@@ -490,8 +550,16 @@ app.all("/admin/api/:command", async (c) => {
         );
         return c.json({ token });
       }
+      check(
+        await q(
+          "SELECT 1 FROM members WHERE email=? AND token IS NULL",
+          m.email,
+        ).first(),
+        "Membru inactiv.",
+      );
       await commit(
         [
+          ...extra,
           q(
             "UPDATE members SET role=?,scope=?,assigned=? WHERE email=?",
             ...values,

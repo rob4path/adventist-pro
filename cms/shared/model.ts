@@ -179,3 +179,34 @@ export function ready(p: Project) {
   if (!p.url && !p.coverImage)
     return "Pentru o aplicație mobilă, adaugă și coperta.";
 }
+
+const blankCopy = {
+  summary: "",
+  detail: "",
+  guideTitle: "",
+  steps: [],
+  previewAlt: "",
+};
+const blankTerms = { primary: [], aliases: [], terms: [] };
+export function emptyProject(categoryId: string): Project {
+  return {
+    ...blankCopy,
+    id: "",
+    title: "",
+    platforms: ["Web"],
+    categories: [categoryId],
+    preview: "",
+    cover: "misiune",
+    en: blankCopy,
+    roTerms: blankTerms,
+    enTerms: blankTerms,
+  };
+}
+export const slugify = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 90);

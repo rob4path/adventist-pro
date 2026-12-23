@@ -6,7 +6,7 @@ const socialNetworkNames = {
   instagram: "Instagram",
   youtube: "YouTube",
 };
-const origin = "https://adventist-pro.techandfriends.ro";
+const origin = "https://adventistpro-cms.techandfriends.ro";
 
 // Reuse the catalog identity, footer and about dialog on each presentation page.
 const identity = home
