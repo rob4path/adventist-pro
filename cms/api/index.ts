@@ -172,12 +172,15 @@ app.all("/admin/api/:command", async (c) => {
     const members = me.root
       ? (
           await q(
-            "SELECT email,role,scope,assigned,expires FROM members ORDER BY email",
+            "SELECT email,role,scope,assigned,expires FROM members WHERE email<>? ORDER BY email",
+            email,
           ).all<any>()
         ).results.map((m) => ({ ...m, assigned: JSON.parse(m.assigned) }))
       : [];
     const roles = me.root
-      ? (await q("SELECT * FROM roles").all<any>()).results.map((r) => ({
+      ? (
+          await q("SELECT * FROM roles WHERE id<>'root'").all<any>()
+        ).results.map((r) => ({
           ...r,
           rights: JSON.parse(r.rights),
         }))
@@ -424,9 +427,17 @@ app.all("/admin/api/:command", async (c) => {
     );
   } else {
     ensure(me.root);
+    const protectAccount = (target: string) => {
+      ensure(target !== email, "Nu poți modifica propriul acces.");
+      ensure(target !== me.ownerEmail, "Contul principal este protejat.");
+    };
     if (cmd === "role") {
       const r = role.parse(input.data);
       ensure(r.id !== "root");
+      check(
+        !/^super[ -]*admin(istrator)?$/i.test(r.name),
+        "Nume rezervat pentru super administratori.",
+      );
       await commit(
         [
           q(
@@ -440,18 +451,33 @@ app.all("/admin/api/:command", async (c) => {
       );
     } else if (cmd === "dropRole") {
       const id = slug.parse(input.id);
+      ensure(id !== "root");
       check(
         !(await q("SELECT 1 FROM members WHERE role=?", id).first()),
         "Rol atribuit unui membru.",
       );
       await commit([q("DELETE FROM roles WHERE id=?", id)], "Rol eliminat");
     } else if (cmd === "revoke") {
+      const target = z.email().toLowerCase().parse(input.email);
+      protectAccount(target);
       await commit(
-        [q("DELETE FROM members WHERE email=?", z.email().parse(input.email))],
-        "Acces revocat · " + input.email,
+        [q("DELETE FROM members WHERE email=?", target)],
+        "Acces revocat · " + target,
       );
     } else if (cmd === "invite" || cmd === "assign") {
       const m = member.parse(input.data);
+      protectAccount(m.email);
+      const fullAccess = m.role === "root";
+      if (fullAccess) {
+        ensure(
+          input.confirmRoot === true,
+          "Confirmă acordarea accesului complet.",
+        );
+        check(
+          m.scope === "all" && !m.assigned.length,
+          "Un super administrator are acces la toate proiectele.",
+        );
+      }
       const titles = z
         .array(z.string().trim().min(1).max(140))
         .max(12)
@@ -506,7 +532,6 @@ app.all("/admin/api/:command", async (c) => {
         m.scope !== "assigned" || m.assigned.length > 0,
         "Selectează cel puțin un proiect sau creează o ciornă.",
       );
-      ensure(m.email !== email);
       check(
         await q("SELECT 1 FROM roles WHERE id=?", m.role).first(),
         "Alege un rol.",
@@ -535,17 +560,19 @@ app.all("/admin/api/:command", async (c) => {
               Date.now() + 7 * 86400000,
             ),
           ],
-          "Invitație · " + m.email,
+          (fullAccess ? "Invitație super administrator · " : "Invitație · ") +
+            m.email,
         );
         return c.json({ token });
       }
-      check(
-        await q(
-          "SELECT 1 FROM members WHERE email=? AND token IS NULL",
-          m.email,
-        ).first(),
-        "Membru inactiv.",
-      );
+      const current = await q(
+        "SELECT role FROM members WHERE email=? AND token IS NULL",
+        m.email,
+      ).first<{ role: string }>();
+      ensure(current, "Membru inactiv.", 400);
+      // A session opened before a promotion must never inherit full privileges.
+      if ((current.role === "root") !== fullAccess)
+        extra.push(q("DELETE FROM member_sessions WHERE email=?", m.email));
       await commit(
         [
           ...extra,
@@ -554,7 +581,11 @@ app.all("/admin/api/:command", async (c) => {
             ...values,
           ),
         ],
-        "Acces actualizat · " + m.email,
+        (fullAccess
+          ? "Super administrator acordat · "
+          : current.role === "root"
+            ? "Super administrator retras · "
+            : "Acces actualizat · ") + m.email,
       );
     } else throw new HTTPException(404);
   }

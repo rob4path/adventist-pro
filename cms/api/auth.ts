@@ -39,31 +39,30 @@ export async function identity(req: Request, env: Env, session?: string) {
   return entry.email;
 }
 export async function user(env: Env, email: string): Promise<User> {
-  if (
-    email &&
-    (env.LOCAL_DEMO === "1"
-      ? email === env.SUPER_ADMIN?.toLowerCase()
-      : !!(await env.DB.prepare(
-          "SELECT 1 FROM administrator WHERE email=? AND token IS NULL",
-        )
-          .bind(email)
-          .first()))
-  )
-    return {
-      email,
-      root: true,
-      rights,
-      scope: "all",
-      name: "Super admin",
-      role: "root",
-      assigned: [],
-    };
+  const owner =
+    env.LOCAL_DEMO === "1"
+      ? { email: env.SUPER_ADMIN?.toLowerCase(), pending: 0 }
+      : await env.DB.prepare(
+          "SELECT email, token IS NOT NULL AS pending FROM administrator WHERE id=1",
+        ).first<{ email: string; pending: number }>();
+  const administrator = (): User => ({
+    email,
+    ownerEmail: owner?.email,
+    root: true,
+    rights,
+    scope: "all",
+    name: "Super administrator",
+    role: "root",
+    assigned: [],
+  });
+  if (email && email === owner?.email && !owner.pending) return administrator();
   const u = await env.DB.prepare(
     "SELECT email,role,scope,assigned,name,rights FROM members JOIN roles ON role=roles.id WHERE email=? AND token IS NULL",
   )
     .bind(email)
     .first<any>();
   ensure(u, "Contul nu are acces activ.");
+  if (u.role === "root" && u.scope === "all") return administrator();
   return {
     ...u,
     assigned: JSON.parse(u.assigned),

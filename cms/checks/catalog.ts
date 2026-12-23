@@ -409,3 +409,111 @@ test("Pictogramele personalizate se salvează în ambele limbi și sunt validate
     ),
   );
 });
+
+test("Invitația de super administrator acordă acces complet doar după activare", async () => {
+  const { call, sql, send, activate } = setup();
+  const owner = "admin@example.test",
+    email = "coleg@example.test";
+  sql.prepare("INSERT INTO administrator VALUES(1,?,NULL,NULL)").run(owner);
+  const grant = {
+    data: { email, role: "root", scope: "all", assigned: [] },
+    confirmRoot: true,
+  };
+  await call("invite", { data: grant.data }, owner, 403);
+  await call(
+    "invite",
+    { ...grant, data: { ...grant.data, scope: "own" } },
+    owner,
+    400,
+  );
+  await call(
+    "invite",
+    { ...grant, data: { ...grant.data, assigned: ["test"] } },
+    owner,
+    400,
+  );
+  await call("dropRole", { id: "root" }, owner, 403);
+  await call(
+    "role",
+    { data: { id: "root", name: "Redenumit", rights: [] } },
+    owner,
+    403,
+  );
+  const old = await call("invite", grant);
+  const { token } = await call("invite", grant);
+  await send("invitation", old, 403);
+  await call("state", undefined, email, 403);
+  const proof = await activate(token, email);
+  await send("invitation", { token }, 403);
+  const s = await send("state");
+  assert.equal(s.me.root, true);
+  assert.equal(s.me.ownerEmail, owner);
+  assert.equal(s.me.scope, "all");
+  assert.equal(s.rows.length, 21);
+  assert.ok(!s.members.some((m: any) => m.email === email));
+  assert.ok(!s.roles.some((r: any) => r.id === "root"));
+  for (const target of [email, owner.toUpperCase()]) {
+    const data = { ...grant.data, email: target };
+    await send("revoke", { email: target, revision: s.revision }, 403);
+    await send("invite", { ...grant, data, revision: s.revision }, 403);
+    await send(
+      "assign",
+      { data: { ...data, role: "admin" }, revision: s.revision },
+      403,
+    );
+  }
+  await send("role", {
+    data: { id: "rol-nou", name: "Rol nou", rights: ["create"] },
+    revision: s.revision,
+  });
+  const newState = await send("state");
+  const third = { ...grant.data, email: "alt-coleg@example.test" };
+  const pending = await send("invite", {
+    ...grant,
+    data: third,
+    revision: newState.revision,
+  });
+  await call("revoke", { email: third.email });
+  await send("invitation", pending, 403);
+  await call("revoke", { email });
+  await send("state", undefined, 401);
+  await send("password", { email, proof }, 401);
+  assert.ok((await call("state")).me.root);
+});
+
+test("Administratorul obișnuit nu poate invita superadministratori. Schimbarea nivelului închide sesiunile", async () => {
+  const { call, send, activate } = setup();
+  const email = "editor@example.test",
+    owner = "admin@example.test";
+  const admin = { email, role: "admin", scope: "all", assigned: [] };
+  const root = { ...admin, role: "root" };
+  const { token } = await call("invite", { data: admin });
+  const proof = await activate(token, email);
+  const state = await send("state");
+  assert.equal(state.me.root, false);
+  assert.equal(state.me.ownerEmail, undefined);
+  assert.deepEqual(state.members, []);
+  await send(
+    "invite",
+    {
+      data: { ...root, email: "test@example.test" },
+      confirmRoot: true,
+      revision: state.revision,
+    },
+    403,
+  );
+  await send(
+    "assign",
+    { data: root, confirmRoot: true, revision: state.revision },
+    403,
+  );
+  await call("assign", { data: root }, owner, 403);
+  await call("assign", { data: root, confirmRoot: true });
+  await send("state", undefined, 401);
+  await send("password", { email, proof });
+  assert.equal((await send("state")).me.root, true);
+  await call("assign", { data: admin });
+  await send("state", undefined, 401);
+  await send("password", { email, proof });
+  assert.equal((await send("state")).me.root, false);
+});

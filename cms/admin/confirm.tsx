@@ -12,6 +12,7 @@ import {
   Globe,
   Trash2,
   Undo2,
+  ShieldCheck,
   UserMinus,
   X,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const icons = {
   publish: Globe,
   discard: CircleAlert,
   revoke: UserMinus,
+  grant: ShieldCheck,
 };
 type Request = {
   kind: keyof typeof icons;

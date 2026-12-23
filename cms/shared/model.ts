@@ -140,7 +140,12 @@ export const member = z.object({
 });
 export type Role = z.infer<typeof role>;
 export type Member = z.infer<typeof member> & { expires?: number | null };
-export type User = Member & { root: boolean; rights: Right[]; name: string };
+export type User = Member & {
+  root: boolean;
+  ownerEmail?: string;
+  rights: Right[];
+  name: string;
+};
 export type Row = {
   id: string;
   owner: string;

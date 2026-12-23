@@ -388,7 +388,7 @@ function App() {
             Administrare <span className="slash">/</span> {section}
           </span>
           <div className="actions">
-            {state.local && state.me.root ? (
+            {state.local && me.email === me.ownerEmail ? (
               <small>Local</small>
             ) : (
               <Button

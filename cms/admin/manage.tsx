@@ -324,6 +324,7 @@ export function Team({ state, run }: Props) {
     [r, role] = useState<Role>(),
     [link, invite] = useState(""),
     [email, recipient] = useState(""),
+    [rootLink, setRootLink] = useState(false),
     [error, fail] = useState(""),
     [copied, copy] = useState(false),
     [busy, wait] = useState(false);
@@ -333,6 +334,11 @@ export function Team({ state, run }: Props) {
     [step, next] = useState(1);
   const editing = state.roles.some((x) => x.id === r?.id);
   const selected = state.roles.find((role) => role.id === m?.role);
+  const grantingRoot = m?.role === "root";
+  const activeMember = existing && !m?.expires;
+  const alreadyRoot =
+    activeMember &&
+    state.members.some((x) => x.email === m?.email && x.role === "root");
   const scope = m?.scope;
   const active = state.rows.filter((x) => !x.deleted);
   const newTitles =
@@ -354,7 +360,7 @@ export function Team({ state, run }: Props) {
     add([]);
     search("");
   };
-  async function act(cmd: string, data: object) {
+  async function act(cmd: string, data: object, confirmed = false) {
     if (busy) return;
     wait(true);
     fail("");
@@ -362,24 +368,65 @@ export function Team({ state, run }: Props) {
       const res = await run(cmd, data, "Echipă actualizată");
       close();
       if (res.token) {
+        setRootLink(grantingRoot);
         recipient(m!.email.trim());
         invite(location.origin + "/admin/#invite=" + res.token);
       }
     } catch (e) {
-      if (cmd === "revoke" || cmd === "dropRole") throw e;
+      if (confirmed || cmd === "revoke" || cmd === "dropRole") throw e;
       fail((e as Error).message);
     } finally {
       wait(false);
     }
   }
+  function confirmAdministrator(target: Member) {
+    const email = target.email.trim().toLowerCase();
+    ask({
+      kind: "grant",
+      title: activeMember
+        ? "Acorzi acces de super administrator?"
+        : "Inviți un super administrator?",
+      description: (
+        <>
+          <strong>{email}</strong> va putea gestiona toate proiectele, echipa și
+          rolurile. Va putea invita și alți superadministratori.
+          {activeMember
+            ? " Persoana va trebui să se conecteze din nou."
+            : " Trimite linkul doar acestei persoane. Cine îl folosește primul primește acces complet."}
+        </>
+      ),
+      label: activeMember
+        ? "Acordă acces complet"
+        : existing
+          ? "Reînnoiește invitația"
+          : "Generează invitația",
+      onConfirm: () =>
+        act(
+          activeMember ? "assign" : "invite",
+          {
+            data: { email, role: "root", scope: "all", assigned: [] },
+            confirmRoot: true,
+          },
+          true,
+        ),
+    });
+  }
   const mail =
     "mailto:" +
     encodeURIComponent(email) +
     "?subject=" +
-    encodeURIComponent("Invitație în echipa Adventist Pro") +
+    encodeURIComponent(
+      rootLink
+        ? "Invitație de super administrator · Adventist Pro"
+        : "Invitație în echipa Adventist Pro",
+    ) +
     "&body=" +
     encodeURIComponent(
-      "Bună!\n\nTe invit să lucrezi la catalogul Adventist Pro. Deschide linkul privat de mai jos și alege o parolă pentru a-ți activa contul. Apoi te poți conecta cu adresa de e-mail și parola aleasă.\n\n" +
+      "Bună!\n\n" +
+        (rootLink
+          ? "Te invit ca super administrator al catalogului Adventist Pro. "
+          : "Te invit să lucrezi la catalogul Adventist Pro. ") +
+        "Deschide linkul privat de mai jos și alege o parolă pentru a-ți activa contul. Apoi te poți conecta cu adresa de e-mail și parola aleasă.\n\n" +
         link +
         "\n\nLinkul este valabil șapte zile, o singură dată. Te rog să nu îl redirecționezi.",
     );
@@ -406,13 +453,33 @@ export function Team({ state, run }: Props) {
           <div className="person">
             <span className="avatar">{state.me.email[0].toUpperCase()}</span>
             <strong>
-              {state.me.email} <small>Contul tău</small>
+              {state.me.email}{" "}
+              <small>
+                Contul tău
+                {state.me.ownerEmail === state.me.email ? " · Titular" : ""}
+              </small>
             </strong>
           </div>
           <span className="badge">
             <ShieldCheck /> Super admin
           </span>
         </div>
+        {state.me.ownerEmail && state.me.ownerEmail !== state.me.email && (
+          <div className="bar">
+            <div className="person">
+              <span className="avatar">
+                {state.me.ownerEmail[0].toUpperCase()}
+              </span>
+              <strong>
+                {state.me.ownerEmail}
+                <small>Titular · cont protejat</small>
+              </strong>
+            </div>
+            <span className="badge">
+              <ShieldCheck /> Super admin
+            </span>
+          </div>
+        )}
         {state.members.map((x) => (
           <div key={x.email} className="bar">
             <div className="person">
@@ -420,7 +487,10 @@ export function Team({ state, run }: Props) {
               <div>
                 <strong>{x.email}</strong>
                 <small>
-                  {state.roles.find((v) => v.id === x.role)?.name} ·{" "}
+                  {x.role === "root"
+                    ? "Super administrator"
+                    : state.roles.find((v) => v.id === x.role)?.name}{" "}
+                  ·{" "}
                   {x.scope === "all"
                     ? "Toate proiectele"
                     : x.scope === "own"
@@ -499,7 +569,9 @@ export function Team({ state, run }: Props) {
           <div className="stack">
             <div className="steps">
               <span aria-current={step === 1}>1. Persoană și rol</span>
-              <span aria-current={step === 2}>2. Proiecte și acces</span>
+              <span aria-current={step === 2}>
+                {grantingRoot ? "2. Confirmare" : "2. Proiecte și acces"}
+              </span>
             </div>
             {step === 1 ? (
               <>
@@ -513,6 +585,22 @@ export function Team({ state, run }: Props) {
                 />
                 <span className="caption">Ce poate face?</span>
                 <div className="choices">
+                  <button
+                    type="button"
+                    className="pick super-role"
+                    aria-pressed={grantingRoot}
+                    onClick={() => member({ ...m, role: "root" })}
+                  >
+                    <ShieldCheck aria-hidden="true" />
+                    <div>
+                      <strong>Super administrator</strong>
+                      <small>
+                        Acces complet la proiecte, echipă și roluri. Poate
+                        invita alți superadministratori.
+                      </small>
+                    </div>
+                    {grantingRoot && <Check />}
+                  </button>
                   {state.roles.map((x) => (
                     <button
                       className="pick"
@@ -527,7 +615,9 @@ export function Team({ state, run }: Props) {
                             x.rights.includes("create") &&
                             !x.rights.includes("publish")
                               ? "own"
-                              : m.scope,
+                              : grantingRoot && alreadyRoot
+                                ? "assigned"
+                                : m.scope,
                         })
                       }
                     >
@@ -542,10 +632,7 @@ export function Team({ state, run }: Props) {
                     </button>
                   ))}
                 </div>
-                {!state.roles.length && (
-                  <p>Creează mai întâi un rol în secțiunea Roluri.</p>
-                )}
-                <div className="bar">
+                <div className="bar role-actions">
                   {existing && (
                     <Button
                       variant="danger"
@@ -581,15 +668,26 @@ export function Team({ state, run }: Props) {
                   )}
                   <Button
                     variant="primary"
-                    disabled={!selected || !m.email.trim() || busy}
+                    disabled={
+                      (!selected && !grantingRoot) ||
+                      !m.email.trim() ||
+                      busy ||
+                      (grantingRoot && alreadyRoot)
+                    }
                     onClick={() => {
                       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email.trim()))
                         return fail("Verifică adresa de e-mail.");
                       fail("");
+                      if (grantingRoot) return confirmAdministrator(m);
                       next(2);
                     }}
                   >
-                    Alege proiectele <ChevronRight />
+                    {grantingRoot
+                      ? alreadyRoot
+                        ? "Acces complet activ"
+                        : "Confirmă accesul"
+                      : "Alege proiectele"}{" "}
+                    <ChevronRight />
                   </Button>
                 </div>
               </>
@@ -853,6 +951,11 @@ export function Team({ state, run }: Props) {
           <div className="stack">
             <div className="recap">
               <strong>{email}</strong>
+              {rootLink && (
+                <div className="actions">
+                  <ShieldCheck /> Super administrator · acces complet
+                </div>
+              )}
               <p>
                 Nu s-a trimis niciun e-mail. Trimite acest link doar
                 destinatarului. Cine îl folosește primul poate activa accesul.

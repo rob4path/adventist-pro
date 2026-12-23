@@ -1182,3 +1182,39 @@ dialog > .bar {
     transform: scale(1.12);
   }
 }
+
+.pick.super-role {
+  border-color: var(--accent-line);
+}
+.super-role > div {
+  flex: 1;
+}
+.super-role > svg {
+  color: var(--primary);
+  width: 21px;
+  height: 21px;
+}
+.recap > .actions {
+  margin-block: 8px;
+  font-weight: 600;
+}
+.role-actions {
+  position: sticky;
+  bottom: -24px;
+  z-index: 2;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+  margin-bottom: -10px;
+}
+.role-actions .primary {
+  margin-left: auto;
+}
+@media (max-width: 500px) {
+  .role-actions {
+    gap: 8px;
+  }
+  .role-actions button {
+    flex: 1 1 auto;
+  }
+}
