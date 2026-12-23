@@ -8,9 +8,9 @@ export function proposalMessage(
   proposal: ProposalData,
 ): EmailMessageBuilder {
   const subject = "Adventist Pro · Propunere nouă #" + id;
-  const url = "https://" + cms + "/admin/?propunere=" + id;
+  const url = "https://" + cms + "/admin/proposals/" + id + "/";
   const kind = proposal.kind === "submit" ? "Proiect propriu" : "Recomandare";
-  const platforms = proposal.links.map(platform).join(" · ");
+  const platforms = [...new Set(proposal.links.map(platform))].join(" · ");
   // Keep the submitter's private contact, free-form description and external links in the CMS.
   const title = proposal.title
     .replace(/[\p{Cc}\p{Cf}]/gu, " ")

@@ -70,6 +70,7 @@ fs.appendFileSync(
   "dist/style.css",
   fs.readFileSync("propose/link.css", "utf8"),
 );
+fs.copyFileSync("shared/links.js", "dist/proposal-links.js");
 for (const file of ["proposal.js", "proposal.css"])
   fs.copyFileSync("propose/" + file, "dist/" + file);
 Promise.all([import("./api/render.js"), import("./propose/page.js")]).then(

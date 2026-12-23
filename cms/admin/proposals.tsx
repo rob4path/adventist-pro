@@ -1,3 +1,5 @@
+import { paths, type Go } from "./routes";
+import { analyzeLinks, linkNames, recognize } from "../shared/links.js";
 import { useEffect, useState } from "react";
 import {
   Inbox,
@@ -28,11 +30,15 @@ const date = (v: string) =>
 const kind = (p: Proposal) =>
   p.data.kind === "submit" ? "Proiect propriu" : "Recomandare";
 export function Proposals({
+  proposalId,
+  go,
   state,
   run,
   edit,
   updateCount,
 }: {
+  proposalId?: string;
+  go: Go;
   state: State;
   run: Run;
   edit: (row: Row) => void;
@@ -65,13 +71,15 @@ export function Proposals({
     };
   }, [status, offset, refresh, state.revision]);
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("propunere");
+    const id = proposalId;
+    select(undefined);
+    choose("");
     if (!id || !/^[1-9]\d*$/.test(id)) return;
     let active = true;
     api("proposals?id=" + id)
       .then(({ item }) => {
         if (!active) return;
-        history.replaceState(null, "", "/admin/");
+
         filter(item.status);
         select(item);
       })
@@ -81,7 +89,7 @@ export function Proposals({
     return () => {
       active = false;
     };
-  }, []);
+  }, [proposalId]);
   const draft = state.rows.find((row) => row.id === selected?.project);
   const similar =
     selected?.status === "pending"
@@ -95,7 +103,12 @@ export function Proposals({
               row.draft.stores?.iOS,
             ].some(
               (link) =>
-                link && selected.data.links.includes(new URL(link).href),
+                link &&
+                selected.data.links.some(
+                  (s) =>
+                    recognize(s)?.site === recognize(link)?.site &&
+                    (platform(s) === "Web" || s === new URL(link).href),
+                ),
             ),
         )
       : undefined;
@@ -121,7 +134,7 @@ export function Proposals({
           { id: p.id, category },
           accept ? "Propunere acceptată · ciornă creată" : "Propunere respinsă",
         );
-        select(undefined);
+        if (!accept) go(paths.Propuneri, true);
       },
     });
   }
@@ -174,8 +187,7 @@ export function Proposals({
                 key={p.id}
                 className="review-row"
                 onClick={() => {
-                  select(p);
-                  choose("");
+                  go(paths.Propuneri + p.id + "/");
                 }}
               >
                 <span className="avatar">
@@ -227,7 +239,7 @@ export function Proposals({
       {selected && (
         <Modal
           title={status === "pending" ? "Revizuiește propunerea" : tabs[status]}
-          close={() => select(undefined)}
+          close={() => go(paths.Propuneri, true)}
         >
           <div className="stack review-detail">
             <div>
@@ -238,7 +250,7 @@ export function Proposals({
             </div>
             <p>{selected.data.description}</p>
             <div className="review-links">
-              {selected.data.links.map((link) => (
+              {selected.data.links.map((link, i) => (
                 <a
                   key={link}
                   href={link}
@@ -246,7 +258,10 @@ export function Proposals({
                   rel="noopener noreferrer nofollow ugc"
                 >
                   <strong>
-                    {platform(link)} <ArrowUpRight />
+                    {analyzeLinks(selected.data.links)[i].primary
+                      ? "Site principal"
+                      : linkNames[recognize(link)?.type || "Web"]}{" "}
+                    <ArrowUpRight />
                   </strong>
                   <span>{link}</span>
                 </a>

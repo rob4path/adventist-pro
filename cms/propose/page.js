@@ -30,7 +30,7 @@ export function proposalPage(lang, languageToggle) {
   <link rel="stylesheet" href="/ripple.css">
   <link rel="stylesheet" href="/proposal.css">
   <script src="/ripple.js" defer></script>
-  <script src="/proposal.js" defer></script>
+  <script type="module" src="/proposal.js"></script>
 </head>
 <body class="proposal">
   <header class="wrap feature-identity">
@@ -62,9 +62,9 @@ export function proposalPage(lang, languageToggle) {
         <label>${t("Numele proiectului", "Project name")}<input name="title" required maxlength="140" placeholder="${t("Numele site-ului sau al aplicației", "Website or app name")}"></label>
         <div class="links">
           <label>${t("Link către site sau aplicație", "Website or app link")}<input name="link" inputmode="url" autocomplete="url" required maxlength="2048" placeholder="https://"></label>
-          <div id="more-links"></div>
+          <small id="link-note" aria-live="polite"></small><div id="more-links"></div>
           <button type="button" class="add" id="add-link">${icon("plus")}${t("Adaugă alt link", "Add another link")}</button>
-          <small>${t("Câte un link pentru site, Google Play sau App Store.", "One link each for the website, Google Play or App Store.")}</small>
+          <small>${t("Primul site devine adresa principală. Poți adăuga și alte site-uri, rețele sociale și câte un link pentru fiecare magazin de aplicații.", "The first website is primary. You can add more sites, social profiles and one link per app store.")}</small>
         </div>
         <label>${t("Descriere", "Description")}
           <textarea name="description" required rows="3" maxlength="1500" placeholder="${t("Ce oferă proiectul și cui îi este util?", "What does the project offer and who is it for?")}"></textarea>

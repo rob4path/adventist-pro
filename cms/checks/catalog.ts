@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { project, ready, category, allowed } from "../shared/model";
 import app from "../api/index";
 import { homepage, page, catalog } from "../api/render.js";
-import { digest } from "../api/auth";
+import { requestReset } from "../api/recovery";
+import { digest, type Env } from "../api/auth";
 import { derivePassword } from "../shared/password";
 function setup() {
   const sql = new DatabaseSync(":memory:");
@@ -600,7 +601,7 @@ test("Propunere publică, deduplicare, acceptare în ciorne, publicare fără co
     assert.ok(!body.includes(exampleProposal.email));
   }
 });
-test("Doar administratorii cu acces complet pot revizui. Respingerea nu creează proiecte", async () => {
+test("Revizuirea cere acces la toate proiectele. Respingerea nu creează proiecte", async () => {
   const { DB, call, activate } = setup();
   await propose(DB, {
     ...exampleProposal,
@@ -639,7 +640,7 @@ test("Formularul respinge linkuri invalide, spam și cereri din alte origini", a
     { links: ["javascript:alert(1)"] },
     { links: ["http://example.test/"] },
     { links: ["https://test:password@example.test"] },
-    { links: ["example.test", "second.test"] },
+    { links: ["example.test", "https://example.test/"] },
     { website_check: "bot" },
     { email: "invalid" },
     { title: "   " },
@@ -717,7 +718,7 @@ test("E-mailul este trimis numai pentru inserări noi și doar destinatarului co
     items: [proposal],
   } = await call("proposals");
   assert.equal(msg.to, recipient);
-  assert.ok(msg.text?.includes("/admin/?propunere=" + proposal.id));
+  assert.ok(msg.text?.includes("/admin/proposals/" + proposal.id));
   assert.ok(msg.html?.includes("Litera &amp; &lt;Test&gt; Nou"));
   assert.ok(!JSON.stringify(msg).includes(exampleProposal.email));
   assert.ok(!JSON.stringify(msg).includes(exampleProposal.description));
@@ -768,4 +769,134 @@ test("Indisponibilitatea serviciului de e-mail nu pierde propunerea", async (t) 
     1,
     "E_TEST",
   ]);
+});
+
+test("Revizuire fără publicare, două website-uri și recunoașterea automată a adreselor", async () => {
+  const { DB, call, activate } = setup(),
+    email = "review@example.test";
+  const role = { id: "reviewer", name: "Verificare", rights: ["review"] };
+  await call("role", { data: role }, undefined, 400);
+  await call("role", {
+    data: { ...role, rights: ["create", "edit", "review"] },
+  });
+  const data = { email, scope: "own", role: role.id, assigned: [] };
+  const { token } = await call("invite", { data });
+  await activate(token, email);
+  await propose(DB, {
+    ...exampleProposal,
+    links: [
+      "instagram.com/test",
+      "first.example.test",
+      "second.example.test",
+      ...exampleProposal.links.slice(1),
+    ],
+  });
+  await call("proposals", undefined, email, 403);
+  await call("assign", { data: { ...data, scope: "all" } });
+  const {
+    items: [p],
+  } = await call("proposals", undefined, email);
+  const category = (await call("state")).categories[0].id;
+  const { project } = await call(
+    "acceptProposal",
+    { id: p.id, category },
+    email,
+  );
+  const row = (await call("state", undefined, email)).rows.find(
+    (r: any) => r.id === project,
+  );
+  assert.equal(row.draft.url, "https://first.example.test/");
+  assert.equal(row.draft.links[0].url, "https://second.example.test/");
+  assert.equal(row.draft.social.instagram, "https://instagram.com/test");
+  assert.equal(row.draft.stores.Android, exampleProposal.links[1]);
+  assert.equal(row.draft.stores.iOS, exampleProposal.links[2]);
+  await call(
+    "publish",
+    { data: { ...row.draft, preview: "captura" } },
+    email,
+    403,
+  );
+  await call("resetLink", { email: "other@example.test" }, email, 403);
+});
+
+test("Propuneri cu linkuri duplicate, magazine repetate sau domenii invalide", async () => {
+  const { DB } = setup();
+  for (const links of [
+    ["www.example.org/?utm_medium=email", "https://example.org"],
+    [exampleProposal.links[1], "play.google.com/store/apps/details?id=other"],
+    ["https:example.org"],
+    ["https://127.0.0.1/"],
+    ["https://bad-.example.org"],
+    Array.from({ length: 9 }, (_, i) => "example.org/" + i),
+  ])
+    await propose(DB, { ...exampleProposal, links }, 400);
+});
+
+test("Recuperare unică, expirare, închiderea sesiunilor și păstrarea proiectelor", async () => {
+  const { call, activate, send, sql } = setup();
+  const email = "account@example.test",
+    id = (await call("state")).rows[0].id;
+  const data = { email, scope: "assigned", role: "redactor", assigned: [id] };
+  const { token } = await call("invite", { data });
+  const proof = await activate(token, email);
+  const { code } = await send("backup", { email, proof });
+  const { salt } = await send("salt", { email });
+  const next = await derivePassword(crypto.randomUUID(), salt);
+  const reset = { email, code, proof: next };
+  await send("reset", { ...reset, email: "other@example.test" }, 403);
+  await send("reset", reset);
+  await send("state", undefined, 401);
+  await send("reset", reset, 403);
+  await send("password", { email, proof }, 401);
+  await send("password", { email, proof: next });
+  const state = await send("state");
+  assert.equal(state.me.role, data.role);
+  assert.deepEqual(
+    state.rows.map((r: any) => r.id),
+    [id],
+  );
+  const { code: link } = await call("resetLink", { email });
+  sql.prepare("UPDATE account_recovery SET expires=0 WHERE email=?").run(email);
+  await send("reset", { email, code: link, proof }, 403);
+  const { code: fresh } = await call("resetLink", { email });
+  await call("assign", { data: { ...data, scope: "own" } });
+  await send("reset", { email, proof, code: fresh }, 403);
+  const { code: valid } = await call("resetLink", { email });
+  await send("reset", { email, proof, code: valid });
+  await send("state", undefined, 401);
+  await send("reset", { email, proof, code: valid }, 403);
+  await send("password", { email, proof });
+  await send("changePassword", { email, proof, next });
+  await send("state", undefined, 401);
+  await send("password", { email, proof: next });
+});
+
+test("E-mail de recuperare doar pentru adresa activă, cu limită de retrimitere", async () => {
+  const { DB, call, activate, send } = setup(),
+    email = "confirmed@example.test";
+  const messages: { to: string; text: string }[] = [];
+  const env = {
+    DB,
+    PROPOSAL_MAIL: {
+      async send(m: { to: string; text: string }) {
+        messages.push(m);
+      },
+    },
+  } as unknown as Env;
+  const { token } = await call("invite", {
+    data: { email, role: "redactor", scope: "own", assigned: [] },
+  });
+  await requestReset(env, email);
+  await requestReset(env, "missing@example.test");
+  assert.equal(messages.length, 0);
+  await activate(token, email);
+  await requestReset(env, email);
+  await requestReset(env, email);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].to, email);
+  const code = messages[0].text.split("#reset=")[1].split("\n")[0];
+  const { salt } = await send("salt", { email });
+  const proof = await derivePassword(crypto.randomUUID(), salt);
+  await send("reset", { email, proof, code });
+  await send("password", { email, proof });
 });

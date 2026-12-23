@@ -1,3 +1,4 @@
+import { Permissions, CopyPrivate } from "./account";
 import { useConfirm } from "./confirm";
 import {
   DndContext,
@@ -313,6 +314,8 @@ const details = {
   publish: "Poate face proiectele publice sau le poate retrage.",
   delete: "Poate muta proiecte în coș și le poate restaura.",
   sort: "Poate schimba ordinea în cadrul selecției.",
+  review:
+    "Necesită creare, editare și acces la toate proiectele. Permite verificarea contactelor private și acceptarea sau respingerea propunerilor.",
   settings:
     "Poate modifica întregul catalog doar cu acces la toate proiectele.",
 };
@@ -320,6 +323,7 @@ const clean = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 export function Team({ state, run }: Props) {
   const ask = useConfirm();
+  const [reset, displayLink] = useState<{ email: string; url: string }>();
   const [m, member] = useState<Member>(),
     [r, role] = useState<Role>(),
     [link, invite] = useState(""),
@@ -346,7 +350,9 @@ export function Team({ state, run }: Props) {
   const chosen = active.filter((x) => m?.assigned.includes(x.id));
   const total = chosen.length + newTitles.length;
   const permissions =
-    selected?.rights.filter((k) => k !== "settings" || scope === "all") || [];
+    selected?.rights.filter(
+      (k) => !["settings", "review"].includes(k) || scope === "all",
+    ) || [];
   const summary =
     permissions.map((k) => labels[k]).join(" · ") || "Doar vizualizare";
   const close = () => {
@@ -480,6 +486,22 @@ export function Team({ state, run }: Props) {
             </span>
           </div>
         )}
+        {reset && (
+          <Modal
+            title="Link de recuperare"
+            close={() => displayLink(undefined)}
+          >
+            <div className="stack">
+              <p>
+                Trimite acest link privat numai către{" "}
+                <strong>{reset.email}</strong>. Expiră în 30 de minute și
+                funcționează o singură dată. Rolul și proiectele rămân
+                neschimbate.
+              </p>
+              <CopyPrivate label="Link privat" value={reset.url} />
+            </div>
+          </Modal>
+        )}
         {state.members.map((x) => (
           <div key={x.email} className="bar">
             <div className="person">
@@ -501,12 +523,51 @@ export function Team({ state, run }: Props) {
             </div>
             <div className="actions">
               <span className={"badge " + (x.expires ? "draft" : "live")}>
-                {x.expires
-                  ? x.expires < Date.now()
-                    ? "Expirată"
-                    : "În așteptare"
-                  : "Activ"}
+                {x.recoveryRequested
+                  ? "Recuperare solicitată"
+                  : x.expires
+                    ? x.expires < Date.now()
+                      ? "Expirată"
+                      : "În așteptare"
+                    : "Activ"}
               </span>
+              {!x.expires &&
+                (x.role !== "root" ||
+                  state.me.email === state.me.ownerEmail) && (
+                  <Button
+                    onClick={() =>
+                      ask({
+                        kind: "grant",
+                        title: "Generezi un link de recuperare?",
+                        description: (
+                          <>
+                            <strong>{x.email}</strong> își va putea schimba
+                            parola. Verifică identitatea persoanei înainte de a
+                            trimite linkul. Linkurile de resetare anterioare vor
+                            expira.
+                          </>
+                        ),
+                        label: "Generează linkul",
+                        onConfirm: async () => {
+                          const result = await run(
+                            "resetLink",
+                            { email: x.email },
+                            "Link generat",
+                          );
+                          displayLink({
+                            email: x.email,
+                            url:
+                              location.origin +
+                              "/admin/recover/#reset=" +
+                              result.code,
+                          });
+                        },
+                      })
+                    }
+                  >
+                    Recuperare
+                  </Button>
+                )}
               <Button
                 onClick={() => {
                   manage(true);
@@ -843,6 +904,25 @@ export function Team({ state, run }: Props) {
                 {scope === "all" && (
                   <p>Va vedea toate proiectele și ciornele din catalog.</p>
                 )}
+                <div className="recap">
+                  <strong>Acces efectiv · {selected?.name}</strong>
+                  <Permissions effective={permissions} />
+                  {scope !== "all" &&
+                    selected?.rights.some(
+                      (k) => k === "settings" || k === "review",
+                    ) && (
+                      <small>
+                        Gestionarea catalogului și revizuirea propunerilor sunt
+                        disponibile doar cu acces la toate proiectele.
+                      </small>
+                    )}
+                  {scope === "assigned" && permissions.includes("create") && (
+                    <small>
+                      Proiectele create ulterior trebuie alocate separat pentru
+                      a putea fi redeschise.
+                    </small>
+                  )}
+                </div>
                 {(!existing || m.expires) && (
                   <small>
                     Persoana invitată își alege parola când deschide linkul
@@ -899,7 +979,16 @@ export function Team({ state, run }: Props) {
                 <input
                   type="checkbox"
                   checked={r.rights.includes(k)}
-                  onChange={() => role({ ...r, rights: toggle(r.rights, k) })}
+                  onChange={() => {
+                    let next = toggle(r.rights, k);
+                    if (k === "review" && next.includes("review"))
+                      next = Array.from(
+                        new Set([...next, "create" as const, "edit" as const]),
+                      );
+                    if ((k === "create" || k === "edit") && !next.includes(k))
+                      next = next.filter((key) => key !== "review");
+                    role({ ...r, rights: next });
+                  }}
                 />
                 <span>
                   <strong>{labels[k]}</strong>
@@ -938,7 +1027,28 @@ export function Team({ state, run }: Props) {
               <Button
                 variant="primary"
                 disabled={busy || !r.name.trim()}
-                onClick={() => act("role", { data: r })}
+                onClick={() => {
+                  const count = state.members.filter(
+                    (x) => x.role === r.id,
+                  ).length;
+                  if (count)
+                    ask({
+                      kind: "grant",
+                      title: "Aplici modificările rolului?",
+                      description: (
+                        <>
+                          <p>
+                            Modificările se aplică imediat tuturor membrilor cu
+                            acest rol. Conturi afectate · {count}
+                          </p>
+                          <Permissions effective={r.rights} />
+                        </>
+                      ),
+                      label: "Aplică modificările",
+                      onConfirm: () => act("role", { data: r }),
+                    });
+                  else void act("role", { data: r });
+                }}
               >
                 Salvează rolul
               </Button>

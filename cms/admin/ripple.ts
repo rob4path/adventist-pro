@@ -6,7 +6,7 @@ function ripple(e: PointerEvent | KeyboardEvent) {
   )
     return;
   const target = e.target.closest<HTMLElement>(
-    "button:not(:disabled),a.inline-flex,.upload",
+    "button:not(:disabled),a.inline-flex,a.nav-link,.upload",
   );
   if (!target || target.classList.contains("handle")) return;
   const rect = target.getBoundingClientRect();

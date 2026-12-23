@@ -48,6 +48,7 @@ export function Field({
   onChange: (value: string) => void;
   area?: boolean;
   id?: string;
+  onPaste?: React.ClipboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   placeholder?: string;
   disabled?: boolean;
   type?: string;

@@ -1,4 +1,7 @@
-import { Proposals } from "./proposals";
+import { paths, projectPath, filters, useRoute } from "./routes";
+import { Dashboard } from "./dashboard";
+import { Account } from "./account";
+import { Gauge, UserRound, Menu, X } from "lucide-react";
 import { canReview } from "../shared/proposals";
 import { Login } from "./login";
 import "./ripple";
@@ -43,10 +46,20 @@ import {
 } from "lucide-react";
 import { allowed, type Row, type State } from "../shared/model";
 import { api, Button, type Run } from "./ui";
-import { Team, Settings } from "./manage";
-import { Editor } from "./editor";
 import { ConfirmationProvider, discardChanges, useConfirm } from "./confirm";
 import "./styles.css";
+const Team = React.lazy(() =>
+  import("./manage").then((m) => ({ default: m.Team })),
+);
+const Settings = React.lazy(() =>
+  import("./manage").then((m) => ({ default: m.Settings })),
+);
+const Editor = React.lazy(() =>
+  import("./editor").then((m) => ({ default: m.Editor })),
+);
+const Proposals = React.lazy(() =>
+  import("./proposals").then((m) => ({ default: m.Proposals })),
+);
 type ProjectAction = "publish" | "withdraw" | "delete" | "restore";
 type ItemProps = {
   state: State;
@@ -177,14 +190,18 @@ function Item({ state, row, drag, open, action }: ItemProps) {
 function App() {
   const ask = useConfirm();
   const [state, set] = useState<State>(),
-    [section, navigate] = useState("Proiecte"),
+    [menuOpen, toggleMenu] = useState(false),
     [query, search] = useState(""),
-    [filter, select] = useState("Toate"),
-    [edit, open] = useState<Row | "new">(),
     [editorDirty, setEditorDirty] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState(""),
     [light, theme] = useState(localStorage.getItem("cms-theme") === "light");
+  const { section, id, tab, proposal, filter, go } = useRoute(editorDirty);
+  useEffect(() => {
+    fail("");
+    toggleMenu(false);
+    setEditorDirty(false);
+  }, [section, id]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -205,6 +222,7 @@ function App() {
       if (
         ticket ||
         location.hash.startsWith("#invite=") ||
+        location.hash.startsWith("#reset=") ||
         location.hash === "#login"
       )
         location.reload();
@@ -213,18 +231,17 @@ function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [ticket]);
   useEffect(() => {
-    if (ticket || location.hash === "#login") {
+    if (
+      ticket ||
+      location.hash === "#login" ||
+      location.pathname.startsWith("/admin/recover") ||
+      location.hash.startsWith("#reset=")
+    ) {
       login(true);
       return;
     }
     api("state")
-      .then((data: State) => {
-        if (/^\?propunere=[1-9]\d*$/.test(location.search)) {
-          if (canReview(data.me)) navigate("Propuneri");
-          else fail("Contul curent nu are acces la propuneri.");
-        }
-        set(data);
-      })
+      .then(set)
       .catch((e) => {
         if (e.status === 401) login(true);
         else fail(e.message);
@@ -259,8 +276,7 @@ function App() {
       const fresh: State = await api("state");
       set(fresh);
       if (cmd === "acceptProposal") {
-        navigate("Proiecte");
-        open(fresh.rows.find((r) => r.id === result.project));
+        go(projectPath(result.project), true);
       }
       notify(success);
       fail("");
@@ -290,6 +306,7 @@ function App() {
   );
   const drag = allowed(me, "sort") && filter === "Toate" && !query;
   const menu = [
+    ["Prezentare generală", Gauge],
     ["Proiecte", LayoutGrid],
     ...(allowed(me, "settings")
       ? [["Catalog", SlidersHorizontal] as const]
@@ -297,7 +314,22 @@ function App() {
     ...(canReview(me) ? [["Propuneri", Inbox] as const] : []),
     ...(me.root ? [["Echipă", Users] as const] : []),
     ["Activitate", History],
+    ["Contul meu", UserRound],
   ] as const;
+  const edit =
+    id === undefined
+      ? undefined
+      : id === ""
+        ? "new"
+        : list.find((r) => r.id === id);
+  const denied =
+    !menu.some(([name]) => name === section) ||
+    (id !== undefined &&
+      (!edit ||
+        (edit === "new"
+          ? !allowed(me, "create")
+          : !allowed(me, "edit", edit)))) ||
+    (filter === "Coș" && !allowed(me, "delete"));
   const action = (cmd: ProjectAction, row: Row) => {
     const title = <strong>„{row.draft.title}”</strong>;
     const options = {
@@ -370,19 +402,37 @@ function App() {
           <img src="/assets/semn.svg" alt="" />
           adventist<span>.pro</span>
         </div>
-        <nav>
+        <button
+          className="menu-toggle plain"
+          aria-expanded={menuOpen}
+          aria-controls="sections"
+          onClick={() => toggleMenu(!menuOpen)}
+        >
+          {menuOpen ? <X /> : <Menu />} Meniu
+        </button>
+        <nav id="sections" className={menuOpen ? "expanded" : ""}>
           {menu.map(([name, Icon]) => (
-            <button
+            <a
+              href={paths[name]}
+              className="nav-link"
               key={name}
               aria-current={section === name}
-              onClick={() => {
-                const go = () => {
-                  open(undefined);
-                  fail("");
-                  navigate(name);
+              onClick={(event) => {
+                if (
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                const goToSection = () => {
+                  search("");
+                  toggleMenu(false);
+                  go(paths[name]);
                 };
-                if (edit && editorDirty) ask(discardChanges(go));
-                else go();
+                if (edit && editorDirty) ask(discardChanges(goToSection));
+                else goToSection();
               }}
             >
               <Icon />
@@ -390,7 +440,7 @@ function App() {
               {name === "Propuneri" && state.pendingProposals > 0 && (
                 <span className="pending-count">{state.pendingProposals}</span>
               )}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="profile">
@@ -443,138 +493,180 @@ function App() {
               {notice}
             </div>
           )}
-          {edit ? (
-            <Editor
-              state={state}
-              row={edit === "new" ? undefined : edit}
-              run={run}
-              onDirtyChange={setEditorDirty}
-              close={() => open(undefined)}
-            />
-          ) : section === "Propuneri" && canReview(me) ? (
-            <Proposals
-              state={state}
-              run={run}
-              updateCount={(pendingProposals) =>
-                set((current) => current && { ...current, pendingProposals })
-              }
-              edit={(row) => {
-                navigate("Proiecte");
-                open(row);
-              }}
-            />
-          ) : section === "Catalog" ? (
-            <Settings state={state} run={run} />
-          ) : section === "Echipă" ? (
-            <Team state={state} run={run} />
-          ) : section === "Activitate" ? (
-            <>
-              <h1>Activitate recentă</h1>
+          <React.Suspense fallback={<p role="status">Se încarcă…</p>}>
+            {denied ? (
               <div className="panel stack">
-                {state.history.map((h) => (
-                  <div className="bar" key={h.seq}>
-                    <div>
-                      {h.action}
-                      <small>{h.actor}</small>
+                <h2>Pagină indisponibilă</h2>
+                <p>
+                  Adresa este greșită sau contul tău nu are acces la această
+                  pagină.
+                </p>
+                <Button onClick={() => go("/admin/")}>
+                  Înapoi la prezentare
+                </Button>
+              </div>
+            ) : section === "Prezentare generală" ? (
+              <Dashboard
+                state={state}
+                go={go}
+                refresh={async () => set(await api("state"))}
+              />
+            ) : section === "Contul meu" ? (
+              <Account state={state} />
+            ) : edit ? (
+              <Editor
+                key={id}
+                tab={tab}
+                show={(name) =>
+                  go(
+                    projectPath(id!, name) +
+                      (new URLSearchParams(location.search).get("lang") === "en"
+                        ? "?lang=en"
+                        : ""),
+                  )
+                }
+                state={state}
+                row={edit === "new" ? undefined : edit}
+                run={run}
+                onDirtyChange={setEditorDirty}
+                close={() => go(paths.Proiecte)}
+              />
+            ) : section === "Propuneri" && canReview(me) ? (
+              <Proposals
+                proposalId={proposal}
+                go={go}
+                state={state}
+                run={run}
+                updateCount={(pendingProposals) =>
+                  set((current) => current && { ...current, pendingProposals })
+                }
+                edit={(row) => {
+                  go(projectPath(row.id));
+                }}
+              />
+            ) : section === "Catalog" ? (
+              <Settings state={state} run={run} />
+            ) : section === "Echipă" ? (
+              <Team state={state} run={run} />
+            ) : section === "Activitate" ? (
+              <>
+                <h1>Activitate recentă</h1>
+                <div className="panel stack">
+                  {state.history.map((h) => (
+                    <div className="bar" key={h.seq}>
+                      <div>
+                        {h.action}
+                        <small>{h.actor}</small>
+                      </div>
+                      <small>{h.created} UTC</small>
                     </div>
-                    <small>{h.created} UTC</small>
-                  </div>
-                ))}
-                {!state.history.length && <p>Nu există activitate recentă.</p>}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="bar">
-                <div>
-                  <h1>Proiecte</h1>
-                  <p>
-                    {list.length} în catalog ·{" "}
-                    {list.filter((x) => x.live).length} publicate ·{" "}
-                    {list.filter((x) => x.changed).length} ciorne
-                  </p>
-                </div>
-                {allowed(me, "create") && (
-                  <Button variant="primary" onClick={() => open("new")}>
-                    <Plus /> Proiect nou
-                  </Button>
-                )}
-              </div>
-              <div className="bar filters">
-                <div className="tabs">
-                  {tabs.map((name) => (
-                    <button
-                      key={name}
-                      aria-current={filter === name}
-                      onClick={() => select(name)}
-                    >
-                      {name}{" "}
-                      <span>
-                        {state.rows.filter((r) => matches(r, name)).length}
-                      </span>
-                    </button>
                   ))}
+                  {!state.history.length && (
+                    <p>Nu există activitate recentă.</p>
+                  )}
                 </div>
-                <label className="search">
-                  <Search />
-                  <input
-                    placeholder="Caută un proiect…"
-                    value={query}
-                    onChange={(e) => search(e.target.value)}
-                  />
-                </label>
-              </div>
-              <div className="list">
-                <div className="item listHead">
-                  {drag && <i />}
-                  <div>Proiect</div>
-                  <div className="groupName">Categorie</div>
-                  <div>Stare</div>
-                  <div className="text-right">Acțiuni</div>
+              </>
+            ) : (
+              <>
+                <div className="bar">
+                  <div>
+                    <h1>Proiecte</h1>
+                    <p>
+                      {list.length} în catalog ·{" "}
+                      {list.filter((x) => x.live).length} publicate ·{" "}
+                      {list.filter((x) => x.changed).length} ciorne
+                    </p>
+                  </div>
+                  {allowed(me, "create") && (
+                    <Button
+                      variant="primary"
+                      onClick={() => go(projectPath(""))}
+                    >
+                      <Plus /> Proiect nou
+                    </Button>
+                  )}
                 </div>
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={({ active, over }) => {
-                    if (!drag || !over || active.id === over.id) return;
-                    const ids = rows.map((r) => r.id);
-                    run(
-                      "sort",
-                      {
-                        ids: arrayMove(
-                          ids,
-                          ids.indexOf(String(active.id)),
-                          ids.indexOf(String(over.id)),
-                        ),
-                      },
-                      "Ordine salvată",
-                    ).catch((e) => fail(e.message));
-                  }}
-                >
-                  <SortableContext
-                    items={rows.map((x) => x.id)}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {rows.map((row) => (
-                      <Item
-                        key={row.id}
-                        state={state}
-                        row={row}
-                        open={() => open(row)}
-                        drag={drag}
-                        action={(cmd) => action(cmd, row)}
-                      />
+                <div className="bar filters">
+                  <div className="tabs">
+                    {tabs.map((name) => (
+                      <button
+                        key={name}
+                        aria-current={filter === name}
+                        onClick={() =>
+                          go(
+                            paths.Proiecte +
+                              (filters[name] ? "?filter=" + filters[name] : ""),
+                          )
+                        }
+                      >
+                        {name}{" "}
+                        <span>
+                          {state.rows.filter((r) => matches(r, name)).length}
+                        </span>
+                      </button>
                     ))}
-                  </SortableContext>
-                </DndContext>
-                {!rows.length && (
-                  <p className="p-10 text-center">
-                    Nu există proiecte în această selecție.
-                  </p>
-                )}
-              </div>
-            </>
-          )}
+                  </div>
+                  <label className="search">
+                    <Search />
+                    <input
+                      placeholder="Caută un proiect…"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="list">
+                  <div className="item listHead">
+                    {drag && <i />}
+                    <div>Proiect</div>
+                    <div className="groupName">Categorie</div>
+                    <div>Stare</div>
+                    <div className="text-right">Acțiuni</div>
+                  </div>
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={({ active, over }) => {
+                      if (!drag || !over || active.id === over.id) return;
+                      const ids = rows.map((r) => r.id);
+                      run(
+                        "sort",
+                        {
+                          ids: arrayMove(
+                            ids,
+                            ids.indexOf(String(active.id)),
+                            ids.indexOf(String(over.id)),
+                          ),
+                        },
+                        "Ordine salvată",
+                      ).catch((e) => fail(e.message));
+                    }}
+                  >
+                    <SortableContext
+                      items={rows.map((x) => x.id)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      {rows.map((row) => (
+                        <Item
+                          key={row.id}
+                          state={state}
+                          row={row}
+                          open={() => go(projectPath(row.id))}
+                          drag={drag}
+                          action={(cmd) => action(cmd, row)}
+                        />
+                      ))}
+                    </SortableContext>
+                  </DndContext>
+                  {!rows.length && (
+                    <p className="p-10 text-center">
+                      Nu există proiecte în această selecție.
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+          </React.Suspense>
         </article>
       </main>
     </div>

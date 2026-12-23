@@ -1,4 +1,5 @@
-import type { User } from "./model";
+import { recognize } from "./links.js";
+import { allowed, type User } from "./model";
 
 export type ProposalData = {
   kind: "recommend" | "submit";
@@ -16,16 +17,8 @@ export type Proposal = {
   reviewer: string | null;
   project: string | null;
 };
-export const canReview = (user: User) =>
-  user.root ||
-  (user.role === "admin" &&
-    user.scope === "all" &&
-    user.rights.includes("create") &&
-    user.rights.includes("edit") &&
-    user.rights.includes("publish"));
+export const canReview = (user: User) => allowed(user, "review");
 export function platform(url: string) {
-  const host = new URL(url).hostname;
-  if (host === "play.google.com") return "Android";
-  if (host === "apps.apple.com" || host === "itunes.apple.com") return "iOS";
-  return "Web";
+  const type = recognize(url)?.type;
+  return type === "Android" || type === "iOS" ? type : "Web";
 }

@@ -155,17 +155,20 @@
                 În <a href="/propune/">formularul public</a> sau
                 <a href="/en/propune/">varianta în engleză</a>, vizitatorul
                 recomandă o resursă ori înscrie un proiect propriu. Completează
-                numele, descrierea și până la trei linkuri, câte unul pentru
-                site, Google Play și App Store. E-mailul opțional rămâne privat.
+                numele, descrierea și până la opt linkuri distincte. Primul site
+                devine adresa principală. Celelalte apar la linkuri
+                suplimentare. Formularul recunoaște și YouTube, Instagram,
+                Facebook, Google Play și App Store. Păstrează un singur link
+                pentru fiecare magazin. E-mailul opțional rămâne privat.
               </li>
               <li>
                 Serverul verifică datele, limitează frecvența trimiterilor și
                 ignoră propunerile identice aflate deja în așteptare. În
-                <strong>Propuneri</strong>, verifică numărul de cereri și apasă
-                <strong>Reîncarcă</strong> pentru lista actuală. Dacă este
-                configurat un destinatar în Cloudflare, fiecare propunere nouă
-                declanșează o notificare. Linkul din e-mail deschide propunerea
-                după autentificare.
+                <a href="/admin/proposals/">Propuneri</a>, verifică numărul de
+                cereri și apasă <strong>Reîncarcă</strong> pentru lista actuală.
+                Dacă este configurat un destinatar în Cloudflare, fiecare
+                propunere nouă declanșează o notificare. Linkul din e-mail
+                deschide propunerea după autentificare.
               </li>
               <li>
                 Verifică linkurile și eventualele duplicate. Alege categoria și
@@ -195,7 +198,11 @@
             <ol>
               <li>
                 Intră în <a href="/admin/">Administrare</a> cu e-mailul și
-                parola. În <strong>Proiecte</strong>, apasă
+                parola. În <strong>De făcut</strong>, apasă o sarcină pentru a
+                deschide ciorna, propunerile sau invitațiile care cer atenție.
+                Poți salva adresa unui proiect sau a unei file din editor.
+                Accesul depinde de rol și de proiectele alocate. În
+                <a href="/admin/projects/">Proiecte</a>, apasă
                 <strong>Proiect nou</strong> sau creionul unui proiect existent.
               </li>
               <li>
@@ -315,14 +322,17 @@
           </summary>
           <div>
             <p>
-              Numai superadministratorii gestionează <strong>Echipă</strong>. Un
-              superadministrator nou primește acces la toate proiectele, la
-              roluri și la invitații.
+              Numai superadministratorii gestionează
+              <a href="/admin/team/">Echipă</a>. Un superadministrator nou
+              primește acces la toate proiectele, la roluri și la invitații.
             </p>
             <p>
               În <strong>Roluri</strong>, alege <strong>Rol nou</strong>,
               bifează acțiunile permise și salvează. Modificările unui rol
-              existent se aplică tuturor membrilor care îl folosesc.
+              existent se aplică tuturor membrilor care îl folosesc. Pentru
+              revizuirea propunerilor acordă drepturi de creare, editare și
+              revizuire și acces la toate proiectele. Publicarea are un drept
+              separat.
             </p>
             <ol>
               <li>
@@ -345,9 +355,20 @@
               </li>
             </ol>
             <p>
-              Pentru un membru care și-a uitat parola, notează rolul și
-              proiectele, revocă accesul și invită-l din nou. Revocarea închide
-              sesiunile existente.
+              În <a href="/admin/account/">Contul meu</a>, verifică drepturile
+              și salvează codul personal într-un manager de parole. Codul este
+              valabil un an, o singură dată. Schimbarea sau resetarea parolei
+              închide sesiunile și anulează codurile. Generează apoi unul nou.
+            </p>
+            <p>
+              Dacă ai uitat parola, folosește
+              <a href="/admin/recover/">recuperarea contului</a> cu acest cod
+              sau cere un link. Pe planul gratuit, Cloudflare trimite doar la
+              adrese verificate. Un superadministrator poate verifica
+              identitatea membrului și îi poate trimite privat un link din
+              Echipă. Linkul este valabil 30 de minute, o singură dată. Rolul și
+              proiectele se păstrează. Doar titularul contului principal poate
+              ajuta un alt superadministrator să își reseteze parola.
             </p>
           </div>
         </details>

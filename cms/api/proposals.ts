@@ -1,3 +1,4 @@
+import { recognize, analyzeLinks, maxLinks } from "../shared/links.js";
 import { notifyProposal } from "./notification";
 import type { Context } from "hono";
 import { z } from "zod";
@@ -11,22 +12,8 @@ const link = z
   .min(1)
   .max(2048)
   .transform((raw, ctx) => {
-    try {
-      const url = new URL(
-        /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : "https://" + raw,
-      );
-      if (
-        url.protocol === "https:" &&
-        !url.username &&
-        !url.password &&
-        url.hostname.includes(".") &&
-        !/(\.local|\.localhost|\.\d+)$/i.test(url.hostname) &&
-        url.href.length <= 2048
-      )
-        return url.href;
-    } catch {
-      /* Invalid URL */
-    }
+    const info = recognize(raw);
+    if (info) return info.href;
     ctx.addIssue({ code: "custom", message: "Link HTTPS invalid." });
     return z.NEVER;
   });
@@ -34,7 +21,7 @@ const submission = z.object({
   kind: z.enum(["recommend", "submit"]),
   title: z.string().trim().min(1).max(140),
   description: z.string().trim().min(1).max(1500),
-  links: z.array(link).min(1).max(3),
+  links: z.array(link).min(1).max(maxLinks),
   email: z.email().max(254).optional(),
   website_check: z.literal("").optional(),
 });
@@ -56,8 +43,9 @@ export async function submitProposal(c: Context<{ Bindings: Env }>) {
   if (!parsed.success)
     return c.json({ error: parsed.error.issues[0].path[0] || "form" }, 400);
   const { website_check, ...data } = parsed.data;
-  if (new Set(data.links.map(platform)).size !== data.links.length)
-    return c.json({ error: "platform" }, 400);
+  const analysis = analyzeLinks(data.links);
+  const index = analysis.findIndex((l) => l.error);
+  if (index >= 0) return c.json({ error: analysis[index].error, index }, 400);
   // Public submissions must not invalidate an editor's open revision.
   const fingerprint = await digest(
     JSON.stringify({ ...data, links: [...data.links].sort() }),
@@ -133,14 +121,29 @@ export function asDraft(
       data.description.length > 220
         ? data.description.slice(0, 216).trimEnd() + "…"
         : data.description,
-    platforms: data.links.map(platform),
+    platforms: [],
   };
-  for (const url of data.links) {
-    const type = platform(url);
-    if (type === "Web") {
-      draft.url = url;
-      draft.domain = new URL(url).hostname.replace(/^www\./, "");
-    } else draft.stores = { ...draft.stores, [type]: url };
+  const links = data.links.map((url) => recognize(url)!);
+  const primary =
+    links.find((l) => l.type === "Web") ??
+    (data.links.every((url) => platform(url) === "Web") ? links[0] : undefined);
+  for (const item of links) {
+    const { type, href, site } = item;
+    if (item === primary) {
+      draft.url = href;
+      draft.domain = site;
+      draft.platforms.push("Web");
+    } else if (type === "Android" || type === "iOS") {
+      draft.stores = { ...draft.stores, [type]: href };
+      draft.platforms.push(type);
+    } else if (
+      (type === "facebook" || type === "youtube" || type === "instagram") &&
+      !draft.social?.[type]
+    ) {
+      draft.social = { ...draft.social, [type]: href };
+    } else {
+      (draft.links ??= []).push({ url: href, label: site.slice(0, 140) });
+    }
   }
   return project.parse(draft);
 }

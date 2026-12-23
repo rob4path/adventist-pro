@@ -278,3 +278,18 @@
     padding-inline: 0.5rem;
   }
 }
+.links small[aria-live] {
+  color: var(--primary);
+  grid-column: 1/-1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.links small[aria-live]:empty {
+  display: none;
+}
+.links small.problem {
+  color: light-dark(#99203a, #ffacb7);
+}
+.proposal input[aria-invalid="true"] {
+  border-color: light-dark(#99203a, #ffacb7);
+}

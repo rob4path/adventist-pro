@@ -1,3 +1,4 @@
+import { halfHour, makeCode } from "./recovery";
 import { asDraft, proposalsPage, submitProposal } from "./proposals";
 import { canReview, type ProposalData } from "../shared/proposals";
 import { emptyProject, slugify } from "../shared/model";
@@ -67,7 +68,18 @@ app.all("/admin/api/:command", async (c) => {
       : req.method === "GET" && (cmd === "state" || cmd === "proposals"),
   );
   const cookie = sessionCookie(req, env);
-  if (["logout", "invitation", "salt", "password"].includes(cmd))
+  if (
+    [
+      "logout",
+      "invitation",
+      "salt",
+      "password",
+      "forgot",
+      "reset",
+      "backup",
+      "changePassword",
+    ].includes(cmd)
+  )
     return password(c, cmd, cookie);
   const email = await identity(req, env, getCookie(c, cookie));
   const conf = await q("SELECT * FROM settings").first<any>();
@@ -179,7 +191,8 @@ app.all("/admin/api/:command", async (c) => {
     const members = me.root
       ? (
           await q(
-            "SELECT email,role,scope,assigned,expires FROM members WHERE email<>? ORDER BY email",
+            "SELECT email,role,scope,assigned,expires,(SELECT issued FROM account_recovery WHERE email=members.email AND kind='email' AND issued>?) AS recoveryRequested FROM members WHERE email<>? ORDER BY email",
+            Date.now() - 86400000,
             email,
           ).all<any>()
         ).results.map((m) => ({ ...m, assigned: JSON.parse(m.assigned) }))
@@ -208,6 +221,14 @@ app.all("/admin/api/:command", async (c) => {
       : 0;
     return c.json({
       pendingProposals,
+      backupExpires:
+        (
+          await q(
+            "SELECT expires FROM account_recovery WHERE email=? AND kind='backup' AND expires>?",
+            email,
+            Date.now(),
+          ).first<{ expires: number }>()
+        )?.expires ?? null,
       revision,
       rows: visible.map((r) =>
         me.root || r.owner === email ? r : { ...r, owner: "" },
@@ -507,6 +528,11 @@ app.all("/admin/api/:command", async (c) => {
       const r = role.parse(input.data);
       ensure(r.id !== "root");
       check(
+        !r.rights.includes("review") ||
+          (r.rights.includes("create") && r.rights.includes("edit")),
+        "Revizuirea necesită drept de creare și editare.",
+      );
+      check(
         !/^super[ -]*admin(istrator)?$/i.test(r.name),
         "Nume rezervat pentru super administratori.",
       );
@@ -529,6 +555,36 @@ app.all("/admin/api/:command", async (c) => {
         "Rol atribuit unui membru.",
       );
       await commit([q("DELETE FROM roles WHERE id=?", id)], "Rol eliminat");
+    } else if (cmd === "resetLink") {
+      const target = z.email().toLowerCase().parse(input.email);
+      protectAccount(target);
+      const account = await q(
+        "SELECT role FROM members WHERE email=? AND token IS NULL",
+        target,
+      ).first<{ role: string }>();
+      ensure(
+        account && (account.role !== "root" || me.email === me.ownerEmail),
+        "Acest cont nu permite recuperarea asistată.",
+      );
+      const code = makeCode(),
+        now = Date.now();
+      await commit(
+        [
+          q(
+            "DELETE FROM account_recovery WHERE email=? AND kind IN ('link','email')",
+            target,
+          ),
+          q(
+            "INSERT INTO account_recovery VALUES(?,'link',?,?,?)",
+            target,
+            await digest(code),
+            now,
+            now + halfHour,
+          ),
+        ],
+        "Link de recuperare generat · " + target,
+      );
+      return c.json({ code });
     } else if (cmd === "revoke") {
       const target = z.email().toLowerCase().parse(input.email);
       protectAccount(target);
@@ -662,6 +718,16 @@ app.all("/admin/api/:command", async (c) => {
     } else throw new HTTPException(404);
   }
   return c.json({ ok: true });
+});
+// Static assets are served first. Nested admin URLs use the same SPA shell.
+app.get("/admin/*", (c) => {
+  if (
+    !/^\/admin\/(?:projects|new|proposals|settings|team|activity|account|recover)(?:\/[a-z0-9-]+)*\/?$/.test(
+      c.req.path,
+    )
+  )
+    return c.notFound();
+  return c.env.ASSETS.fetch(new URL("/admin/", c.req.url));
 });
 app.all("*", (c) =>
   serve(c.req.raw, c.env, c.executionCtx as ExecutionContext),

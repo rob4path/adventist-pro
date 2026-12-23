@@ -7,6 +7,7 @@ export const labels = {
   delete: "Ștergere și restaurare",
   sort: "Ordonare",
   settings: "Categorii și promovare",
+  review: "Revizuirea propunerilor",
 };
 export type Right = keyof typeof labels;
 export const rights = Object.keys(labels) as Right[];
@@ -139,7 +140,10 @@ export const member = z.object({
   assigned: z.array(slug),
 });
 export type Role = z.infer<typeof role>;
-export type Member = z.infer<typeof member> & { expires?: number | null };
+export type Member = z.infer<typeof member> & {
+  expires?: number | null;
+  recoveryRequested?: number | null;
+};
 export type User = Member & {
   root: boolean;
   ownerEmail?: string;
@@ -164,6 +168,7 @@ export type EventRow = {
 };
 export type State = {
   pendingProposals: number;
+  backupExpires?: number | null;
   revision: number;
   me: User;
   categories: Category[];
@@ -190,6 +195,12 @@ export function allowed(
 ) {
   if (user.root) return true;
   if (!user.rights.includes(right)) return false;
+  if (right === "review")
+    return (
+      user.scope === "all" &&
+      user.rights.includes("create") &&
+      user.rights.includes("edit")
+    );
   if (right === "settings") return user.scope === "all";
   return !row || applies(user, row);
 }

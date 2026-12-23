@@ -1,3 +1,4 @@
+import { Recover } from "./account";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { api, Button } from "./ui";
@@ -18,8 +19,7 @@ export function Login({ token }: { token: string }) {
     history.replaceState(
       null,
       "",
-      "/admin/" +
-        (/^\?propunere=[1-9]\d*$/.test(location.search) ? location.search : ""),
+      token ? "/admin/" : location.pathname + location.search,
     );
     location.reload();
   }
@@ -46,6 +46,11 @@ export function Login({ token }: { token: string }) {
       wait(false);
     }
   }
+  if (
+    location.pathname.startsWith("/admin/recover") ||
+    location.hash.startsWith("#reset=")
+  )
+    return <Recover />;
   const activating = !!token;
   return (
     <div className="entry">
@@ -124,7 +129,11 @@ export function Login({ token }: { token: string }) {
           </form>
         )}
         {error && <p role="alert">{error}</p>}
-        {token && <a href="/admin/">Am deja cont</a>}
+        {token ? (
+          <a href="/admin/">Am deja cont</a>
+        ) : (
+          <a href="/admin/recover/">Am uitat parola</a>
+        )}
       </div>
     </div>
   );

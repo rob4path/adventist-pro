@@ -1,3 +1,4 @@
+import { recognize } from "../shared/links.js";
 import { discardChanges, useConfirm } from "./confirm";
 import React, { useState } from "react";
 import {
@@ -50,12 +51,16 @@ async function optimize(file: File) {
   };
 }
 export function Editor({
+  tab,
+  show,
   state,
   row,
   run,
   close,
   onDirtyChange,
 }: {
+  tab: string;
+  show: (tab: string) => void;
   state: State;
   row?: Row;
   run: Run;
@@ -64,8 +69,9 @@ export function Editor({
 }) {
   const ask = useConfirm();
   const [p, set] = useState<Project>(row?.draft || empty(state)),
-    [lang, language] = useState<"ro" | "en">("ro"),
-    [tab, show] = useState("Prezentare"),
+    [lang, language] = useState<"ro" | "en">(
+      new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ro",
+    ),
     [html, preview] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
@@ -90,6 +96,55 @@ export function Editor({
         .catch((e) => fail(e.message));
   }, [tab, row]);
   const patch = (data: Partial<Project>) => set((old) => ({ ...old, ...data }));
+  const captureUrl =
+    (field: "Web" | "Android" | "iOS") =>
+    (e: React.ClipboardEvent<HTMLInputElement>) => {
+      const item = recognize(e.clipboardData.getData("text"));
+      if (
+        !item ||
+        (e.currentTarget.selectionEnd ?? 0) -
+          (e.currentTarget.selectionStart ?? 0) !==
+          e.currentTarget.value.length
+      )
+        return;
+      const type = item.type;
+      e.preventDefault();
+      fail("");
+      if (type === "Android" || type === "iOS") {
+        if (field !== type && p.stores?.[type]) {
+          fail(
+            "Există deja un link pentru acest magazin. Modifică-l în câmpul său.",
+          );
+          return;
+        }
+        const platforms = p.platforms.filter(
+          (k) => !(k === "Web" && !p.url && !row),
+        );
+        patch({
+          stores: { ...p.stores, [type]: item.href },
+          platforms: Array.from(new Set([...platforms, type])),
+        });
+        document.getElementById("project-url-" + type)?.focus();
+      } else if (
+        type === "facebook" ||
+        type === "instagram" ||
+        type === "youtube"
+      ) {
+        if (p.social?.[type]) {
+          fail("Există deja o adresă pentru această rețea în Linkuri.");
+          return;
+        }
+        patch({ social: { ...p.social, [type]: item.href } });
+        show("Linkuri");
+      } else if (field === "Web") {
+        patch({
+          url: item.href,
+          platforms: p.platforms.some((k) => k === "Web" || k === "Email")
+            ? p.platforms
+            : [...p.platforms, "Web"],
+        });
+      } else fail("Folosește câmpul Site pentru această adresă.");
+    };
   const local = lang === "en" ? p.en : p;
   const update = (data: Partial<Project["en"]>) =>
     lang === "en" ? patch({ en: { ...p.en, ...data } }) : patch(data);
@@ -257,6 +312,7 @@ export function Editor({
             </div>
             <Field
               id="project-url-Web"
+              onPaste={captureUrl("Web")}
               label="Site sau newsletter"
               placeholder="https://"
               value={p.url}
@@ -267,6 +323,7 @@ export function Editor({
                 <Field
                   key={k}
                   id={"project-url-" + k}
+                  onPaste={captureUrl(k)}
                   label={k === "iOS" ? "App Store" : "Google Play"}
                   placeholder="https://"
                   value={p.stores?.[k]}
@@ -277,8 +334,9 @@ export function Editor({
               ))}
             </div>
             <p>
-              Adaugă imaginile în Imagini și descrierea în Conținut. Poți salva
-              o ciornă înainte să completezi toate secțiunile.
+              La lipire, adresele magazinelor de aplicații și rețelelor sociale
+              ajung automat în câmpurile potrivite. Poți salva o ciornă înainte
+              să completezi toate secțiunile.
             </p>
           </>
         )}
@@ -289,7 +347,13 @@ export function Editor({
                 key={l}
                 className="chip"
                 aria-pressed={lang === l}
-                onClick={() => language(l)}
+                onClick={() => {
+                  language(l);
+                  const u = new URL(location.href);
+                  if (l === "en") u.searchParams.set("lang", "en");
+                  else u.searchParams.delete("lang");
+                  history.replaceState(null, "", u);
+                }}
               >
                 {l === "ro" ? "Română" : "English"}
               </button>

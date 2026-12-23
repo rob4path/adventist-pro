@@ -1,7 +1,8 @@
+import { makeCode, requestReset } from "./recovery";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Context } from "hono";
-import { digest, ensure, local, type Env } from "./auth";
+import { digest, ensure, identity, local, type Env } from "./auth";
 export function sessionCookie(req: Request, env: Env) {
   return local(req, env) ? "dev-adventist-session" : "__Host-adventist-session";
 }
@@ -26,7 +27,9 @@ export async function password(
   const ip = { key: c.req.header("cf-connecting-ip") || "local" };
   if (
     (AUTH_LIMIT && !(await AUTH_LIMIT.limit(ip)).success) ||
-    (cmd === "password" &&
+    (["password", "forgot", "reset", "backup", "changePassword"].includes(
+      cmd,
+    ) &&
       PASSWORD_LIMIT &&
       !(await PASSWORD_LIMIT.limit(ip)).success)
   )
@@ -73,6 +76,17 @@ export async function password(
     return c.json({ email: (await invitation(token)).email });
   }
   const email = z.email().max(254).parse(input.email).toLowerCase();
+  if (cmd === "forgot") {
+    c.executionCtx.waitUntil(
+      requestReset(c.env, email).catch(() =>
+        console.error("reset_request_failed"),
+      ),
+    );
+    return c.json({ ok: true }, 202);
+  }
+  if (cmd !== "password") ensure(!token);
+  if (cmd === "backup" || cmd === "changePassword")
+    ensure((await identity(c.req.raw, c.env, getCookie(c, cookie))) === email);
   const key = await crypto.subtle.importKey(
     "raw",
     utf8.encode(pepper),
@@ -87,14 +101,35 @@ export async function password(
         await crypto.subtle.sign("HMAC", key, utf8.encode("salt-v1:" + email)),
       ),
     });
-  const proof = z
-    .string()
-    .regex(/^[A-Za-z0-9+/]{43}=$/)
-    .parse(input.proof);
+  const proofSchema = z.string().regex(/^[A-Za-z0-9+/]{43}=$/);
+  const proof = proofSchema.parse(input.proof);
   const message = utf8.encode("password-v1:" + email + ":" + proof);
   const ops: D1PreparedStatement[] = [];
   let owner: boolean;
-  if (token) {
+  if (cmd === "reset") {
+    const value = z.string().length(72).parse(input.code);
+    const hash = await digest(value);
+    const recovery = await q(
+      "SELECT EXISTS(SELECT 1 FROM administrator WHERE email=?) AS owner FROM account_recovery WHERE email=? AND hash=? AND expires>?",
+      email,
+      email,
+      hash,
+      Date.now(),
+    ).first<{ owner: number }>();
+    ensure(
+      recovery,
+      "Codul, adresa sau linkul de recuperare nu este valid. Verifică datele și termenul de expirare.",
+    );
+    owner = !!recovery.owner;
+    ops.push(
+      q(
+        "INSERT INTO conflict SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM account_recovery WHERE hash=? AND email=? AND expires>?)",
+        hash,
+        email,
+        Date.now(),
+      ),
+    );
+  } else if (token) {
     const target = await invitation(token);
     ensure(target.email === email, expired);
     owner = !!target.owner;
@@ -147,6 +182,59 @@ export async function password(
             record.verifier,
           ),
     );
+  }
+  if (cmd === "backup") {
+    const code = makeCode(),
+      now = Date.now(),
+      expires = now + 365 * 86400000;
+    await DB.batch([
+      ...ops,
+      q(
+        "INSERT OR REPLACE INTO account_recovery VALUES(?,'backup',?,?,?)",
+        email,
+        await digest(code),
+        now,
+        expires,
+      ),
+      q(
+        "INSERT INTO history(actor,action) VALUES(?,?)",
+        email,
+        "Cod de recuperare generat",
+      ),
+    ]);
+    return c.json({ code, expires });
+  }
+  if (cmd === "reset" || cmd === "changePassword") {
+    const next = cmd === "reset" ? proof : proofSchema.parse(input.next);
+    ensure(cmd === "reset" || next !== proof, "Alege o parolă diferită.", 400);
+    const verifier = encode(
+      await crypto.subtle.sign(
+        "HMAC",
+        key,
+        utf8.encode("password-v1:" + email + ":" + next),
+      ),
+    );
+    await DB.batch([
+      ...ops,
+      owner
+        ? q("UPDATE owner_password SET verifier=? WHERE owner=1", verifier)
+        : q(
+            "UPDATE member_passwords SET verifier=? WHERE email=?",
+            verifier,
+            email,
+          ),
+      owner
+        ? q("DELETE FROM owner_sessions WHERE owner=1")
+        : q("DELETE FROM member_sessions WHERE email=?", email),
+      q("DELETE FROM account_recovery WHERE email=?", email),
+      q(
+        "INSERT INTO history(actor,action) VALUES(?,?)",
+        email,
+        cmd === "reset" ? "Parolă resetată" : "Parolă schimbată",
+      ),
+    ]);
+    deleteCookie(c, cookie, policy);
+    return c.json({ ok: true });
   }
   const session = crypto.randomUUID() + crypto.randomUUID();
   const seconds = input.remember === true ? 30 * 86400 : 43200;

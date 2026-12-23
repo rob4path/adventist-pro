@@ -121,7 +121,7 @@ aside {
 }
 .brand,
 header,
-nav button,
+nav .nav-link,
 .profile,
 .bar,
 .actions,
@@ -157,20 +157,20 @@ nav {
   gap: 5px;
   margin-top: 24px;
 }
-nav button {
+nav .nav-link {
   padding: 12px 14px;
   gap: 12px;
   color: var(--copy);
   border-radius: 11px;
   font-weight: 550;
 }
-nav button[aria-current="true"],
+nav .nav-link[aria-current="true"],
 .avatar,
 .chip[aria-pressed="true"] {
   color: var(--primary);
   background: var(--accent-soft);
 }
-nav button:hover,
+nav .nav-link:hover,
 .ghost:hover,
 .plain:hover,
 button.panel:hover,
@@ -598,7 +598,7 @@ iframe {
     overflow: auto;
     margin: 0;
   }
-  nav button {
+  nav .nav-link {
     padding: 9px;
     font-size: 13px;
     gap: 6px;
@@ -1567,4 +1567,230 @@ dialog > .bar {
     gap: 26px;
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.menu-toggle {
+  display: none;
+}
+aside {
+  overflow: auto;
+}
+.overview h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.stats,
+.overview-columns {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.overview-columns {
+  grid-template-columns: 1.55fr 1fr;
+  align-items: start;
+}
+.overview .panel {
+  margin: 0;
+  min-width: 0;
+}
+.stats button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 6px 12px;
+  padding: 20px;
+}
+.stats button svg:first-child,
+.task > svg:first-child,
+.all-done > svg {
+  background: var(--accent-soft);
+  color: var(--primary);
+  padding: 9px;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+}
+.stats button:nth-child(2) svg:first-child {
+  color: var(--tag-servicii);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.stats button:nth-child(3) svg:first-child {
+  color: var(--tag-carti);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.stats button:nth-child(4) svg:first-child {
+  color: var(--tag-daruri);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.stats strong {
+  font-size: 30px;
+  letter-spacing: -0.05em;
+}
+.stats span {
+  grid-row: 2;
+  grid-column: 1/-1;
+  color: var(--copy);
+  font-weight: 550;
+}
+.stats button svg:last-child,
+.task > svg:last-child {
+  grid-row: 1;
+  grid-column: 3;
+  color: var(--muted);
+}
+.overview .chip {
+  cursor: default;
+}
+.overview .panel > .bar {
+  margin-bottom: 14px;
+}
+.task {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 15px 4px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.task:hover {
+  background: var(--hover);
+  color: var(--primary);
+}
+.task small,
+.recent small {
+  margin-top: 4px;
+}
+.team-shortcut.task {
+  padding: 20px;
+}
+.recent p {
+  margin: 14px 0;
+  color: var(--copy);
+  overflow-wrap: anywhere;
+}
+.overview .ghost {
+  margin-top: 8px;
+  color: var(--primary);
+}
+.all-done {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 32px 0;
+}
+@media (max-width: 1050px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 870px) {
+  aside {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .menu-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #sections {
+    display: none;
+    grid-column: 1/-1;
+    padding-bottom: 12px;
+  }
+  #sections.expanded {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #sections.expanded .nav-link {
+    text-align: left;
+  }
+}
+@media (max-width: 700px) {
+  .overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats,
+  .overview-columns {
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .stats button {
+    padding: 12px;
+    gap: 5px 8px;
+  }
+  .stats button svg:first-child {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+  }
+  .stats strong {
+    font-size: 25px;
+  }
+  .stats button span {
+    font-size: 13px;
+  }
+}
+.account {
+  margin-top: 22px;
+  align-items: start;
+}
+.account .panel {
+  min-width: 0;
+}
+.account h2,
+.permission-grid > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.permission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 9px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.permission-grid .permitted {
+  color: var(--primary);
+  font-weight: 600;
+}
+.permission-grid .permitted svg {
+  stroke-width: 3;
+}
+.entry:has(form) {
+  padding-block: 24px;
+}
+
+.nav-link {
+  cursor: pointer;
+  position: relative;
+}
+.suggestions {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.suggestions summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+.suggestions summary:hover {
+  text-decoration: underline;
+}
+.suggestions p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.overview .suggestions .task {
+  padding-block: 10px;
 }
