@@ -4,6 +4,8 @@ export type Env = {
   DB: D1Database;
   AUTH_LIMIT?: RateLimit;
   PROPOSAL_LIMIT?: RateLimit;
+  PROPOSAL_MAIL?: SendEmail;
+  PROPOSAL_RECIPIENT?: string;
   OWNER_PEPPER?: string;
   PASSWORD_LIMIT?: RateLimit;
   ASSETS: Fetcher;

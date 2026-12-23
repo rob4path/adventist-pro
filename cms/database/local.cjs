@@ -9,5 +9,6 @@ if (!fs.existsSync(".dev.vars"))
 const source = fs.readFileSync("wrangler.jsonc", "utf8");
 const cfg = JSON.parse(source.replace(/,\s*([}\]])/g, "$1"));
 delete cfg.routes;
+delete cfg.send_email;
 cfg.d1_databases[0].database_id = "00000000-0000-0000-0000-000000000001";
 fs.writeFileSync("wrangler.local.json", JSON.stringify(cfg, null, 2));

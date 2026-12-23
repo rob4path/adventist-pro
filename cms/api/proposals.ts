@@ -1,3 +1,4 @@
+import { notifyProposal } from "./notification";
 import type { Context } from "hono";
 import { z } from "zod";
 import { digest, ensure, type Env } from "./auth";
@@ -61,16 +62,33 @@ export async function submitProposal(c: Context<{ Bindings: Env }>) {
   const fingerprint = await digest(
     JSON.stringify({ ...data, links: [...data.links].sort() }),
   );
-  await c.env.DB.prepare(
-    "INSERT INTO proposals(data,fingerprint) VALUES(?,?) ON CONFLICT DO NOTHING",
+  const inserted = await c.env.DB.prepare(
+    "INSERT INTO proposals(data,fingerprint) VALUES(?,?) ON CONFLICT DO NOTHING RETURNING id",
   )
     .bind(JSON.stringify(data), fingerprint)
-    .run();
+    .first<{ id: number }>();
+  const { PROPOSAL_MAIL, PROPOSAL_RECIPIENT, LOCAL_DEMO } = c.env;
+  if (inserted && PROPOSAL_MAIL && PROPOSAL_RECIPIENT && LOCAL_DEMO !== "1") {
+    c.executionCtx.waitUntil(
+      notifyProposal(PROPOSAL_MAIL, PROPOSAL_RECIPIENT, inserted.id, data),
+    );
+  }
   return c.json({ ok: true }, 202);
 }
 
 export async function proposalsPage(req: Request, db: D1Database) {
   const params = new URL(req.url).searchParams;
+  if (params.has("id")) {
+    const id = z.coerce.number().int().positive().parse(params.get("id"));
+    const row = await db
+      .prepare(
+        "SELECT id,data,status,created,reviewer,reviewed,project FROM proposals WHERE id=?",
+      )
+      .bind(id)
+      .first<{ data: string }>();
+    ensure(row, "Propunerea nu mai este disponibilă.", 404);
+    return { item: { ...row, data: JSON.parse(row.data) } };
+  }
   const status = z
     .enum(["pending", "accepted", "rejected"])
     .parse(params.get("status") || "pending");

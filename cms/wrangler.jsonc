@@ -4,6 +4,12 @@
   "compatibility_date": "2026-11-24",
   "workers_dev": false,
   "preview_urls": false,
+  "send_email": [
+    {
+      "name": "PROPOSAL_MAIL",
+      "allowed_sender_addresses": ["notificari@adventistpro-cms.techandfriends.ro"]
+    }
+  ],
   "ratelimits": [
     {"name":"PROPOSAL_LIMIT","namespace_id":"913043","simple":{"limit":5,"period":60}},
     {"name":"PASSWORD_LIMIT","namespace_id":"913042","simple":{"limit":5,"period":60}},

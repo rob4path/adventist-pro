@@ -15,7 +15,12 @@ export function Login({ token }: { token: string }) {
       .catch((e) => fail(e.message));
   }, [token]);
   function finish() {
-    history.replaceState(null, "", "/admin/");
+    history.replaceState(
+      null,
+      "",
+      "/admin/" +
+        (/^\?propunere=[1-9]\d*$/.test(location.search) ? location.search : ""),
+    );
     location.reload();
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {

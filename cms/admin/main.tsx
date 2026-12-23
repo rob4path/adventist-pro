@@ -218,7 +218,13 @@ function App() {
       return;
     }
     api("state")
-      .then(set)
+      .then((data: State) => {
+        if (/^\?propunere=[1-9]\d*$/.test(location.search)) {
+          if (canReview(data.me)) navigate("Propuneri");
+          else fail("Contul curent nu are acces la propuneri.");
+        }
+        set(data);
+      })
       .catch((e) => {
         if (e.status === 401) login(true);
         else fail(e.message);

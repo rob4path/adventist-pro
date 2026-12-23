@@ -618,6 +618,7 @@ test("Doar administratorii cu acces complet pot revizui. Respingerea nu creează
     const { token } = await call("invite", { data });
     await activate(token, email);
     await call("proposals", undefined, email, 403);
+    await call("proposals?id=" + p.id, undefined, email, 403);
     await call("acceptProposal", { id: p.id, category }, email, 403);
     await call("rejectProposal", { id: p.id }, email, 403);
     await call("assign", { data: { ...data, scope: "all" } });
@@ -669,4 +670,102 @@ test("Linkul de administrare apare o singură dată lângă Despre, în ambele l
       assert.ok(body.includes(lang === "ro" ? "Administrare" : "Admin"));
     }
   }
+});
+
+test("E-mailul este trimis numai pentru inserări noi și doar destinatarului configurat", async () => {
+  const { DB, call, send } = setup();
+  const messages: EmailMessageBuilder[] = [];
+  const jobs: Promise<unknown>[] = [];
+  const recipient = "reviewer@example.test";
+  const origin = "https://adventistpro-cms.techandfriends.ro";
+  const notify = async (patch: object = {}, status = 202, env: object = {}) => {
+    const response = await app.request(
+      origin + "/api/proposals",
+      {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...exampleProposal,
+          title: "Litera & <Test>\nNou",
+          ...patch,
+        }),
+      },
+      {
+        DB,
+        PROPOSAL_RECIPIENT: recipient,
+        PROPOSAL_MAIL: {
+          async send(message: EmailMessageBuilder) {
+            messages.push(message);
+          },
+        },
+        ...env,
+      },
+      {
+        waitUntil: (job: Promise<unknown>) => jobs.push(job),
+      } as ExecutionContext,
+    );
+    assert.equal(response.status, status);
+  };
+  await notify({ links: [] }, 400);
+  await notify();
+  await notify({ links: [...exampleProposal.links].reverse() });
+  assert.equal(jobs.length, 1);
+  await Promise.all(jobs);
+  assert.equal(messages.length, 1);
+  const msg = messages[0];
+  const {
+    items: [proposal],
+  } = await call("proposals");
+  assert.equal(msg.to, recipient);
+  assert.ok(msg.text?.includes("/admin/?propunere=" + proposal.id));
+  assert.ok(msg.html?.includes("Litera &amp; &lt;Test&gt; Nou"));
+  assert.ok(!JSON.stringify(msg).includes(exampleProposal.email));
+  assert.ok(!JSON.stringify(msg).includes(exampleProposal.description));
+  assert.ok(!JSON.stringify(msg).includes("play.google.com"));
+  assert.equal(
+    (await call("proposals?id=" + proposal.id)).item.id,
+    proposal.id,
+  );
+  await send("proposals?id=" + proposal.id, undefined, 401);
+  await call("proposals?id=999", undefined, undefined, 404);
+  await notify({ title: "Local" }, 202, { LOCAL_DEMO: "1" });
+  assert.equal(jobs.length, 1);
+  await notify({ kind: "recommend" });
+  assert.equal(messages.length, 2);
+  assert.match(messages[1].html!, /Recomandare/);
+});
+
+test("Indisponibilitatea serviciului de e-mail nu pierde propunerea", async (t) => {
+  const { DB, call } = setup();
+  const log = t.mock.method(console, "error", () => {});
+  const jobs: Promise<unknown>[] = [];
+  const origin = "https://adventistpro-cms.techandfriends.ro";
+  const res = await app.request(
+    origin + "/api/proposals",
+    {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify(exampleProposal),
+    },
+    {
+      DB,
+      PROPOSAL_RECIPIENT: "admin@example.test",
+      PROPOSAL_MAIL: {
+        async send() {
+          throw Error("E_TEST admin@example.test");
+        },
+      },
+    },
+    {
+      waitUntil: (job: Promise<unknown>) => jobs.push(job),
+    } as ExecutionContext,
+  );
+  assert.equal(res.status, 202);
+  await Promise.all(jobs);
+  assert.equal((await call("state")).pendingProposals, 1);
+  assert.deepEqual(log.mock.calls[0].arguments, [
+    "proposal_email_failed",
+    1,
+    "E_TEST",
+  ]);
 });

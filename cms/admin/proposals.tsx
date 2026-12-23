@@ -64,6 +64,24 @@ export function Proposals({
       active = false;
     };
   }, [status, offset, refresh, state.revision]);
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("propunere");
+    if (!id || !/^[1-9]\d*$/.test(id)) return;
+    let active = true;
+    api("proposals?id=" + id)
+      .then(({ item }) => {
+        if (!active) return;
+        history.replaceState(null, "", "/admin/");
+        filter(item.status);
+        select(item);
+      })
+      .catch((e) => {
+        if (active) fail(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const draft = state.rows.find((row) => row.id === selected?.project);
   const similar =
     selected?.status === "pending"
