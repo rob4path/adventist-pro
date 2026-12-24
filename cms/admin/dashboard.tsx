@@ -1,3 +1,4 @@
+import { uiText } from "./locale";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -55,13 +56,13 @@ export function Dashboard({
       icon: LayoutGrid,
     },
     {
-      label: "Publicate",
+      label: uiText("Publicate"),
       value: publicRows.length,
       to: paths.Proiecte + "?filter=published",
       icon: Globe,
     },
     {
-      label: "Ciorne",
+      label: uiText("Ciorne"),
       value: drafts.length,
       to: paths.Proiecte + "?filter=drafts",
       icon: FilePenLine,
@@ -69,7 +70,7 @@ export function Dashboard({
     ...(review
       ? [
           {
-            label: "Propuneri în așteptare",
+            label: uiText("Propuneri în așteptare"),
             value: state.pendingProposals,
             to: paths.Propuneri,
             icon: Inbox,
@@ -86,18 +87,20 @@ export function Dashboard({
     ...(me.root && requests.length
       ? [
           {
-            title: "Cereri de recuperare",
+            title: uiText("Cereri de recuperare"),
             hint: "Verifică identitatea membrilor · " + requests.length,
             icon: Users,
             to: paths.Echipă,
           },
         ]
       : []),
-    ...(!state.backupExpires && !(state.local && me.email === me.ownerEmail)
+    ...(!state.edition.bridge &&
+    !state.backupExpires &&
+    !(state.local && me.email === me.ownerEmail)
       ? [
           {
-            title: "Salvează un cod de recuperare",
-            hint: "Pentru acces la cont dacă uiți parola",
+            title: uiText("Salvează un cod de recuperare"),
+            hint: uiText("Pentru acces la cont dacă uiți parola"),
             icon: CheckCircle2,
             to: paths["Contul meu"],
           },
@@ -106,7 +109,7 @@ export function Dashboard({
     ...(review && state.pendingProposals
       ? [
           {
-            title: "Verifică propunerile",
+            title: uiText("Verifică propunerile"),
             hint: "Cereri în așteptare · " + state.pendingProposals,
             icon: Inbox,
             to: paths.Propuneri,
@@ -131,7 +134,7 @@ export function Dashboard({
     ...(me.root && expired.length
       ? [
           {
-            title: "Verifică invitațiile expirate",
+            title: uiText("Verifică invitațiile expirate"),
             hint: "Invitații de reînnoit · " + expired.length,
             icon: Users,
             to: paths.Echipă,
@@ -172,7 +175,7 @@ export function Dashboard({
         to: projectPath(r.id, "Imagini"),
       })),
     ...untranslated
-      .filter((r) => !r.changed)
+      .filter((r) => state.edition.lang !== "en" && !r.changed)
       .map((r) => ({
         title: r.draft.title,
         hint: "Completează traducerea în engleză",
@@ -184,14 +187,14 @@ export function Dashboard({
     <div className="overview">
       <div className="bar">
         <div>
-          <h1>Prezentare generală</h1>
+          <h1>{uiText("Prezentare generală")}</h1>
           <p>
             {me.name} ·{" "}
             {me.scope === "all"
-              ? "Toate proiectele"
+              ? uiText("Toate proiectele")
               : me.scope === "own"
-                ? "Proiectele proprii"
-                : "Proiectele alocate"}
+                ? uiText("Proiectele proprii")
+                : uiText("Proiectele alocate")}
           </p>
         </div>
         <div className="actions">
@@ -210,11 +213,11 @@ export function Dashboard({
             }}
           >
             <RefreshCw />
-            {busy ? "Se încarcă…" : "Actualizează"}
+            {busy ? uiText("Se încarcă…") : uiText("Actualizează")}
           </Button>
           {allowed(me, "create") && (
             <Button variant="primary" onClick={() => go(projectPath(""))}>
-              <Plus /> Proiect nou
+              <Plus /> {uiText("Proiect nou")}
             </Button>
           )}
         </div>
@@ -230,7 +233,7 @@ export function Dashboard({
           >
             <Icon />
             <strong>{value}</strong>
-            <span>{label}</span>
+            <span>{uiText(label)}</span>
             <ArrowRight />
           </button>
         ))}
@@ -238,7 +241,7 @@ export function Dashboard({
       <div className="overview-columns">
         <section className="panel">
           <div className="bar">
-            <h2>De făcut</h2>
+            <h2>{uiText("De făcut")}</h2>
             <span className="chip">{tasks.length}</span>
           </div>
           {tasks.length ? (
@@ -262,9 +265,9 @@ export function Dashboard({
           ) : (
             <div className="all-done">
               <CheckCircle2 />
-              <p>Nu ai sarcini în așteptare.</p>
+              <p>{uiText("Nu ai sarcini în așteptare.")}</p>
               <Button onClick={() => go(paths.Proiecte)}>
-                Vezi proiectele
+                {uiText("Vezi proiectele")}
               </Button>
             </div>
           )}
@@ -303,14 +306,16 @@ export function Dashboard({
             >
               <Users />
               <span>
-                <strong>Echipă și roluri</strong>
-                <small>Invitații neactivate · {waiting.length}</small>
+                <strong>{uiText("Echipă și roluri")}</strong>
+                <small>
+                  {uiText("Invitații neactivate ·")} {waiting.length}
+                </small>
               </span>
               <ArrowRight />
             </button>
           )}
           <section className="panel recent">
-            <h3>Activitate recentă</h3>
+            <h3>{uiText("Activitate recentă")}</h3>
             {history.slice(0, 4).map((h) => (
               <p key={h.seq}>
                 {h.action}
@@ -327,10 +332,12 @@ export function Dashboard({
                 </small>
               </p>
             ))}
-            {!history.length && <p>Nu există activitate recentă.</p>}
+            {!history.length && (
+              <p>{uiText("Nu există activitate recentă.")}</p>
+            )}
             <Button variant="ghost" onClick={() => go(paths.Activitate)}>
               <History />
-              Vezi istoricul
+              {uiText("Vezi istoricul")}
             </Button>
           </section>
         </div>

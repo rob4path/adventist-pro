@@ -1,3 +1,12 @@
+import { domains, mediaKey, resolve, originalSite } from "./tenant";
+import {
+  platformAction,
+  isGlobal,
+  library,
+  importProject,
+  saveProfile,
+} from "./platform";
+import { countryHtml, landing } from "./country-page";
 import { halfHour, makeCode } from "./recovery";
 import { asDraft, proposalsPage, submitProposal } from "./proposals";
 import { canReview, type ProposalData } from "../shared/proposals";
@@ -81,7 +90,34 @@ app.all("/admin/api/:command", async (c) => {
     ].includes(cmd)
   )
     return password(c, cmd, cookie);
-  const email = await identity(req, env, getCookie(c, cookie));
+  const t = env.tenant!,
+    country = t.country;
+  const session = getCookie(c, cookie);
+  let bridge = false;
+  let email: string;
+  if (!session && t.central && country.code !== "ro") {
+    // The local country cookie always takes precedence. Only the authenticated
+    // platform owner may cross into a country from the central host.
+    const central = { ...env, tenant: undefined, DB: t.registry };
+    email = await identity(
+      req,
+      central,
+      getCookie(c, sessionCookie(req, central)),
+    );
+    const who = await user(central, email);
+    ensure(who.root && who.email === who.ownerEmail);
+    bridge = true;
+  } else email = await identity(req, env, session);
+  const me = await user(env, email);
+  if (bridge) ensure(me.root && me.ownerEmail === email);
+  if (cmd === "platform" || cmd === "profile" || cmd === "library") {
+    ensure(writing);
+    const data = await req.json();
+    if (cmd === "platform") return c.json(await platformAction(env, me, data));
+    if (cmd === "profile") return c.json(await saveProfile(env, me, data));
+    ensure(allowed(me, "create"));
+    return c.json(await library(env, data));
+  }
   const conf = await q("SELECT * FROM settings").first<any>();
   const categories = JSON.parse(conf.categories),
     promo = JSON.parse(conf.promotion);
@@ -112,12 +148,14 @@ app.all("/admin/api/:command", async (c) => {
       const cache = (caches as unknown as { default: Cache }).default;
       c.executionCtx.waitUntil(
         Promise.all(
-          invalidate.map((path) => cache.delete(new URL(path, req.url).href)),
+          invalidate.map((path) =>
+            cache.delete(new URL(t.prefix + path, req.url).href),
+          ),
         ),
       );
     }
   };
-  const me = await user(env, email);
+
   const can = (right: Parameters<typeof allowed>[1], row?: Row) =>
     allowed(me, right, row);
   if (cmd === "proposals") {
@@ -151,7 +189,7 @@ app.all("/admin/api/:command", async (c) => {
       );
     }
     const file = "upload-" + crypto.randomUUID() + (isIcon ? ".png" : ".webp");
-    await env.MEDIA.put(file, buf, {
+    await env.MEDIA.put(mediaKey(country.code, file), buf, {
       httpMetadata: { contentType: isIcon ? "image/png" : "image/webp" },
     });
     return c.json({ file });
@@ -220,6 +258,23 @@ app.all("/admin/api/:command", async (c) => {
         ).first<{ n: number }>())!.n
       : 0;
     return c.json({
+      edition: {
+        code: country.code,
+        name: country.name,
+        lang: country.lang,
+        version: country.version,
+        platform: isGlobal(t, me),
+        bridge,
+        url: t.canonical,
+        domains: me.root ? await domains(t) : [],
+        ...(me.root
+          ? {
+              profile: country.profile,
+              sharing: country.sharing,
+              recipient: country.recipient,
+            }
+          : {}),
+      },
       pendingProposals,
       backupExpires:
         (
@@ -285,6 +340,18 @@ app.all("/admin/api/:command", async (c) => {
   const find = (id: string) => rows.find((p) => p.id === id);
   const row = find(input.id);
   const check = (ok: unknown, msg: string) => ensure(ok, msg, 400);
+  if (cmd === "import") {
+    ensure(can("create"));
+    const { ops, p } = await importProject(
+      t,
+      input,
+      email,
+      new Set(rows.map((r) => r.id)),
+      categories,
+    );
+    await commit(ops, "Import · " + p.title, p.id, JSON.stringify(p));
+    return c.json({ project: p.id });
+  }
   if (cmd === "acceptProposal" || cmd === "rejectProposal") {
     ensure(canReview(me));
     const id = z.number().int().positive().parse(input.id);
@@ -369,9 +436,17 @@ app.all("/admin/api/:command", async (c) => {
     }
     if (cmd === "preview")
       return c.json({
-        html: page(p, categories, input.lang === "en" ? "en" : "ro").replace(
+        html: countryHtml(
+          page(p, categories, input.lang === "en" ? "en" : "ro"),
+          t,
+          input.lang === "en",
+          true,
+        ).replace(
           '<base href="../../">',
-          '<base href="' + (input.lang === "en" ? "/en/" : "/") + '">',
+          '<base href="' +
+            t.prefix +
+            (input.lang === "en" ? "/en/" : "/") +
+            '">',
         ),
       });
     const publish = cmd === "publish";
@@ -722,7 +797,7 @@ app.all("/admin/api/:command", async (c) => {
 // Static assets are served first. Nested admin URLs use the same SPA shell.
 app.get("/admin/*", (c) => {
   if (
-    !/^\/admin\/(?:projects|new|proposals|settings|team|activity|account|recover)(?:\/[a-z0-9-]+)*\/?$/.test(
+    !/^\/admin\/(?:projects|new|proposals|settings|team|activity|account|recover|countries|country|library)(?:\/[a-z0-9-]+)*\/?$/.test(
       c.req.path,
     )
   )
@@ -732,4 +807,39 @@ app.get("/admin/*", (c) => {
 app.all("*", (c) =>
   serve(c.req.raw, c.env, c.executionCtx as ExecutionContext),
 );
-export default app;
+const gateway = new Hono<{ Bindings: Env }>();
+gateway.onError((e, c) =>
+  e instanceof HTTPException
+    ? c.json({ error: e.message }, e.status)
+    : c.json({ error: "Catalog indisponibil temporar." }, 500),
+);
+gateway.all("*", async (c) => {
+  const req = c.req.raw;
+  const { url, scoped, tenant } = await resolve(req, c.env);
+  const path = url.pathname;
+  if (req.method === "GET" || req.method === "HEAD") {
+    if (
+      (tenant.prefix && new URL(req.url).pathname === tenant.prefix) ||
+      ["/admin", "/en", "/propune", "/en/propune"].includes(path)
+    )
+      return c.redirect(
+        tenant.prefix + path + (path === "/" ? "" : "/") + url.search,
+        308,
+      );
+    if (path === "/admin/") return scoped.ASSETS.fetch(url);
+    if (["/", "/en/", "/propune/", "/en/propune/"].includes(path)) {
+      if (originalSite(tenant)) return scoped.ASSETS.fetch(url);
+      return landing(tenant, path);
+    }
+    if (tenant.prefix && /^\/assets\/(?!projects\/upload-)/.test(path))
+      return scoped.ASSETS.fetch(url);
+  }
+  let ctx;
+  try {
+    ctx = c.executionCtx;
+  } catch {
+    /* local request tests */
+  }
+  return app.fetch(tenant.prefix ? new Request(url, req) : req, scoped, ctx);
+});
+export default gateway;

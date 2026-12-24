@@ -89,3 +89,36 @@
     font-size: 16px;
   }
 }
+[data-country] .brand {
+  min-width: 0;
+  max-width: 60%;
+}
+[data-country] .brand > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-country] .language-picker a {
+  white-space: nowrap;
+}
+[data-country] .hero-copy h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  [data-country] .feature-identity {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  [data-country] .feature-identity .brand {
+    max-width: 42%;
+    font-size: 1.04rem;
+  }
+  [data-country] .feature-identity .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  [data-country] .feature-identity .propose-link {
+    font-size: 0.77rem;
+    padding-inline: 0.35rem;
+  }
+}

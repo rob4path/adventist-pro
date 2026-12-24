@@ -1,3 +1,5 @@
+import { uiText } from "./locale";
+import { site } from "./base";
 import { roleSummary, scopeLabel } from "./roles";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -60,7 +62,7 @@ export function CopyPrivate({
         }}
       >
         <Copy />
-        Copiază
+        {uiText("Copiază")}
       </Button>
       <small aria-live="polite">{status}</small>
     </div>
@@ -70,7 +72,7 @@ function NewPassword() {
   return (
     <>
       <label>
-        Parolă nouă
+        {uiText("Parolă nouă")}
         <input
           name="next"
           type="password"
@@ -82,7 +84,7 @@ function NewPassword() {
         <small>Cel puțin 15 caractere. Poți folosi o frază.</small>
       </label>
       <label>
-        Confirmă parola nouă
+        {uiText("Confirmă parola nouă")}
         <input
           type="password"
           name="confirm"
@@ -111,7 +113,7 @@ export function Recover() {
     [sent, done] = useState(false),
     [success, complete] = useState(false);
   useEffect(() => {
-    if (token) history.replaceState(null, "", "/admin/recover/");
+    if (token) history.replaceState(null, "", site("/admin/recover/"));
   }, [token]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -179,7 +181,7 @@ export function Recover() {
               <>
                 {!token && (
                   <label>
-                    Cod de recuperare
+                    {uiText("Cod de recuperare")}
                     <input
                       name="code"
                       required
@@ -227,7 +229,7 @@ export function Recover() {
           </form>
         )}
         <Button asChild variant="ghost">
-          <a href="/admin/#login">
+          <a href={site("/admin/#login")}>
             <ArrowLeft /> Înapoi la autentificare
           </a>
         </Button>
@@ -260,7 +262,7 @@ export function Account({ state }: { state: State }) {
           proof,
           next: await proofFor(form, salt),
         });
-        location.replace("/admin/#login");
+        location.replace(site("/admin/#login"));
       } else {
         const result = await api("backup", { email, proof });
         target.reset();
@@ -275,7 +277,7 @@ export function Account({ state }: { state: State }) {
   }
   return (
     <>
-      <h1>Contul meu</h1>
+      <h1>{uiText("Contul meu")}</h1>
       <p>{me.email}</p>
       <div className="cols account">
         <section className="panel stack">
@@ -354,7 +356,7 @@ export function Account({ state }: { state: State }) {
               ) : (
                 <form key={String(change)} className="stack" onSubmit={submit}>
                   <label>
-                    Parola actuală
+                    {uiText("Parola actuală")}
                     <input
                       type="password"
                       name="current"

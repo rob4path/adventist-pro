@@ -37,7 +37,9 @@ export async function requestReset(env: Env, email: string) {
       to: email,
       subject: "Resetarea parolei · Adventist Pro",
       text:
-        "Ai cerut schimbarea parolei pentru Adventist Pro. Folosește linkul privat în următoarele 30 de minute. Funcționează o singură dată.\n\nhttps://adventistpro-cms.techandfriends.ro/admin/recover/#reset=" +
+        "Ai cerut schimbarea parolei pentru Adventist Pro. Folosește linkul privat în următoarele 30 de minute. Funcționează o singură dată.\n\n" +
+        (env.tenant?.origin ?? "https://adventistpro-cms.techandfriends.ro") +
+        "/admin/recover/#reset=" +
         code +
         "\n\nDacă nu ai făcut această cerere, ignoră mesajul. Parola rămâne neschimbată.",
     });

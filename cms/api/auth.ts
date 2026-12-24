@@ -1,7 +1,14 @@
+import type { Tenant } from "./tenant";
 import { HTTPException } from "hono/http-exception";
 import { rights, type User } from "../shared/model";
 export type Env = {
   DB: D1Database;
+  tenant?: Tenant;
+  ZONE_ID?: string;
+  ACCOUNT_ID?: string;
+  SAAS_TARGET?: string;
+  SAAS_TOKEN?: string;
+  DOMAIN_TOKEN?: string;
   AUTH_LIMIT?: RateLimit;
   PROPOSAL_LIMIT?: RateLimit;
   PROPOSAL_MAIL?: SendEmail;
@@ -29,7 +36,12 @@ export function local(req: Request, env: Env) {
   );
 }
 export async function identity(req: Request, env: Env, session?: string) {
-  if (!session && local(req, env)) return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
+  if (
+    !session &&
+    local(req, env) &&
+    (!env.tenant || env.tenant.country.code === "ro")
+  )
+    return env.LOCAL_EMAIL || env.SUPER_ADMIN!;
   ensure(session, "Autentifică-te pentru a continua.", 401);
   const hash = await digest(session),
     now = Date.now();
@@ -43,7 +55,7 @@ export async function identity(req: Request, env: Env, session?: string) {
 }
 export async function user(env: Env, email: string): Promise<User> {
   const owner =
-    env.LOCAL_DEMO === "1"
+    env.LOCAL_DEMO === "1" && (!env.tenant || env.tenant.country.code === "ro")
       ? { email: env.SUPER_ADMIN?.toLowerCase(), pending: 0 }
       : await env.DB.prepare(
           "SELECT email, token IS NOT NULL AS pending FROM administrator WHERE id=1",

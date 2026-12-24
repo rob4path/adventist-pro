@@ -2061,3 +2061,111 @@ body:has(dialog[open]) {
 .admin-sheet .pending-count {
   margin-left: auto;
 }
+.edition-tag,
+.country-name,
+.country-name > span,
+.site-link,
+.international h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.edition-tag {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--primary);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.edition-tag > span,
+.country-row small {
+  color: var(--muted);
+}
+.edition-tag a,
+.edition-tag button {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.country-row {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.country-name {
+  gap: 14px;
+}
+.country-name > span {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-weight: 750;
+  border-radius: 14px;
+}
+.site-link,
+.international summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 14px;
+}
+.international,
+.country-name h3,
+.site-link {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.international .stack,
+.international.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.international .dns-record {
+  white-space: pre-line;
+  font-size: 14px;
+}
+.international input[type="color"] {
+  height: 44px;
+  width: 78px;
+  border: 0;
+  padding: 2px;
+  cursor: pointer;
+}
+.international .upload {
+  min-height: 44px;
+}
+.international .site-link svg {
+  flex-shrink: 0;
+}
+.international details > p {
+  margin-top: 16px;
+}
+@media (min-width: 871px) {
+  aside {
+    overflow: auto;
+  }
+  #sections {
+    margin-top: 12px;
+    gap: 3px;
+  }
+  #sections .nav-link {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .edition-tag a,
+  .edition-tag button {
+    margin-left: 0;
+  }
+  .international .actions button,
+  .international .actions a {
+    padding: 10px;
+    min-height: 44px;
+  }
+  .international .bar h1 {
+    font-size: 26px;
+  }
+}

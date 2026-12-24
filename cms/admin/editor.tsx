@@ -1,3 +1,6 @@
+import { uiText } from "./locale";
+import { site } from "./base";
+import { languages } from "../shared/countries";
 import { Translator } from "./translator";
 import { recognize } from "../shared/links.js";
 import { discardChanges, useConfirm } from "./confirm";
@@ -217,20 +220,20 @@ export function Editor({
     links = p.links || [];
   const picture = (file: string | undefined) =>
     file ? (
-      <img className="picture" alt="" src={"/assets/projects/" + file} />
+      <img className="picture" alt="" src={site("/assets/projects/") + file} />
     ) : null;
   return (
     <>
       <div className="bar editor-bar">
         <Button variant="ghost" onClick={back}>
-          <ArrowLeft /> Proiecte
+          <ArrowLeft /> {uiText("Proiecte")}
         </Button>
         <div className="actions">
           <Button disabled={busy} onClick={() => save("preview")}>
-            <Eye /> Previzualizare
+            <Eye /> {uiText("Previzualizare")}
           </Button>
           <Button disabled={busy} onClick={() => save("save")}>
-            <Save /> Salvează ciorna
+            <Save /> {uiText("Salvează ciorna")}
           </Button>
           {allowed(
             state.me,
@@ -242,12 +245,12 @@ export function Editor({
               variant="primary"
               onClick={() => save("publish")}
             >
-              <Check /> Publică
+              <Check /> {uiText("Publică")}
             </Button>
           )}
         </div>
       </div>
-      <h1>{row ? p.title || "Editare proiect" : "Proiect nou"}</h1>
+      <h1>{row ? p.title || "Editare proiect" : uiText("Proiect nou")}</h1>
       <div className="tabs editor-tabs">
         {[
           "Prezentare",
@@ -258,12 +261,12 @@ export function Editor({
           ...(row ? ["Istoric"] : []),
         ].map((name) => (
           <button
-            key={name}
+            key={uiText(name)}
             aria-current={tab === name}
             disabled={busy}
             onClick={() => show(name)}
           >
-            {name}
+            {uiText(name)}
           </button>
         ))}
       </div>
@@ -271,7 +274,7 @@ export function Editor({
         <div className="translation-note" role="status">
           {notice}
           <Button
-            aria-label="Închide"
+            aria-label={uiText("Închide")}
             variant="ghost"
             onClick={() => announce("")}
           >
@@ -285,7 +288,7 @@ export function Editor({
           <>
             <div className="cols">
               <Field
-                label="Numele proiectului"
+                label={uiText("Numele proiectului")}
                 value={p.title}
                 onChange={(title) =>
                   patch({
@@ -295,7 +298,7 @@ export function Editor({
                 }
               />
               <Field
-                label="Adresă permanentă · /proiecte/"
+                label={uiText("Adresă permanentă · /proiecte/")}
                 disabled={!!row}
                 value={p.id}
                 onChange={(id) => {
@@ -304,7 +307,7 @@ export function Editor({
                 }}
               />
             </div>
-            <h3>Categorii</h3>
+            <h3>{uiText("Categorii")}</h3>
             <div className="actions">
               {state.categories.map((c) => (
                 <button
@@ -319,7 +322,7 @@ export function Editor({
                 </button>
               ))}
             </div>
-            <h3>Platforme</h3>
+            <h3>{uiText("Platforme")}</h3>
             <div className="actions">
               {(["Web", "Android", "iOS", "Email"] as const).map((x) => (
                 <button
@@ -335,7 +338,7 @@ export function Editor({
             <Field
               id="project-url-Web"
               onPaste={captureUrl("Web")}
-              label="Site sau newsletter"
+              label={uiText("Site sau newsletter")}
               placeholder="https://"
               value={p.url}
               onChange={(url) => patch({ url: url || undefined })}
@@ -356,55 +359,60 @@ export function Editor({
               ))}
             </div>
             <p>
-              La lipire, adresele magazinelor de aplicații și rețelelor sociale
-              ajung automat în câmpurile potrivite. Poți salva o ciornă înainte
-              să completezi toate secțiunile.
+              {uiText(
+                "La lipire, adresele magazinelor de aplicații și rețelelor sociale ajung automat în câmpurile potrivite. Poți salva o ciornă înainte să completezi toate secțiunile.",
+              )}
             </p>
           </>
         )}
-        {["Conținut", "Căutare"].includes(tab) && (
-          <div className="actions">
-            {(["ro", "en"] as const).map((l) => (
-              <button
-                key={l}
-                className="chip"
-                aria-pressed={lang === l}
-                onClick={() => language(l)}
+        {state.edition.lang !== "en" &&
+          ["Conținut", "Căutare"].includes(tab) && (
+            <div className="actions">
+              {(["ro", "en"] as const).map((l) => (
+                <button
+                  key={l}
+                  className="chip"
+                  aria-pressed={lang === l}
+                  onClick={() => language(l)}
+                >
+                  {l === "ro" ? languages[state.edition.lang] : "English"}
+                </button>
+              ))}
+              <Button
+                className="translate-button"
+                onClick={() => openTranslator(true)}
               >
-                {l === "ro" ? "Română" : "English"}
-              </button>
-            ))}
-            <Button
-              className="translate-button"
-              onClick={() => openTranslator(true)}
-            >
-              <Languages />
-              Traducere cu AI
-            </Button>
-            <small>Textele lipsă în engleză preiau versiunea română.</small>
-          </div>
-        )}
+                <Languages />
+                {uiText("Traducere cu AI")}
+              </Button>
+              <small>
+                {uiText(
+                  "Textele lipsă în engleză preiau versiunea principală.",
+                )}
+              </small>
+            </div>
+          )}
         {tab === "Conținut" && (
           <>
             <Field
-              label="Rezumat pentru card"
+              label={uiText("Rezumat pentru card")}
               area
               value={local.summary}
               onChange={(summary) => update({ summary })}
             />
             <Field
-              label="Descriere"
+              label={uiText("Descriere")}
               area
               value={local.detail}
               onChange={(detail) => update({ detail })}
             />
             <Field
-              label="Text alternativ pentru imagine"
+              label={uiText("Text alternativ pentru imagine")}
               value={local.previewAlt}
               onChange={(previewAlt) => update({ previewAlt })}
             />
             <Field
-              label="Titlul ghidului"
+              label={uiText("Titlul ghidului")}
               value={local.guideTitle}
               onChange={(guideTitle) => update({ guideTitle })}
             />
@@ -442,7 +450,7 @@ export function Editor({
                 update({ steps: [...local.steps, { title: "", text: "" }] })
               }
             >
-              <Plus /> Adaugă pas
+              <Plus /> {uiText("Adaugă pas")}
             </Button>
           </>
         )}
@@ -489,9 +497,9 @@ export function Editor({
                         key={k}
                         label={
                           [
-                            "Etichetă RO",
+                            "Etichetă " + state.edition.lang.toUpperCase(),
                             "Etichetă EN",
-                            "Descriere RO",
+                            "Descriere " + state.edition.lang.toUpperCase(),
                             "Descriere EN",
                           ][n]
                         }
@@ -545,7 +553,13 @@ export function Editor({
                 {(["label", "en", "url"] as const).map((k, n) => (
                   <Field
                     key={k}
-                    label={["Titlu RO", "Titlu EN", "Adresă HTTPS"][n]}
+                    label={
+                      [
+                        "Titlu " + state.edition.lang.toUpperCase(),
+                        "Titlu EN",
+                        "Adresă HTTPS",
+                      ][n]
+                    }
                     value={link[k]}
                     onChange={(v) =>
                       patch({
@@ -570,7 +584,7 @@ export function Editor({
                 patch({ links: [...links, { url: "", label: "" }] })
               }
             >
-              <Plus /> Adaugă link
+              <Plus /> {uiText("Adaugă link")}
             </Button>
           </>
         )}
@@ -598,7 +612,7 @@ export function Editor({
             ))}
             {lang === "ro" && (
               <Field
-                label="Cuvinte-cheie"
+                label={uiText("Cuvinte-cheie")}
                 value={p.keywords}
                 onChange={(keywords) => patch({ keywords })}
               />
@@ -637,6 +651,7 @@ export function Editor({
       </fieldset>
       {translate && (
         <Translator
+          primary={state.edition.lang}
           p={p}
           close={() => openTranslator(false)}
           apply={(draft, target) => {

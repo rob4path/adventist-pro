@@ -58,7 +58,13 @@ export async function submitProposal(c: Context<{ Bindings: Env }>) {
   const { PROPOSAL_MAIL, PROPOSAL_RECIPIENT, LOCAL_DEMO } = c.env;
   if (inserted && PROPOSAL_MAIL && PROPOSAL_RECIPIENT && LOCAL_DEMO !== "1") {
     c.executionCtx.waitUntil(
-      notifyProposal(PROPOSAL_MAIL, PROPOSAL_RECIPIENT, inserted.id, data),
+      notifyProposal(
+        PROPOSAL_MAIL,
+        PROPOSAL_RECIPIENT,
+        inserted.id,
+        data,
+        c.env.tenant?.origin,
+      ),
     );
   }
   return c.json({ ok: true }, 202);

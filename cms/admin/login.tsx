@@ -1,3 +1,5 @@
+import { uiText } from "./locale";
+import { site, currentPath } from "./base";
 import { Recover } from "./account";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
@@ -19,7 +21,7 @@ export function Login({ token }: { token: string }) {
     history.replaceState(
       null,
       "",
-      token ? "/admin/" : location.pathname + location.search,
+      token ? site("/admin/") : location.pathname + location.search,
     );
     location.reload();
   }
@@ -47,7 +49,7 @@ export function Login({ token }: { token: string }) {
     }
   }
   if (
-    location.pathname.startsWith("/admin/recover") ||
+    currentPath().startsWith("/admin/recover") ||
     location.hash.startsWith("#reset=")
   )
     return <Recover />;
@@ -59,9 +61,11 @@ export function Login({ token }: { token: string }) {
           <img src="/assets/semn.svg" alt="" />
           adventist<span>.pro</span>
         </div>
-        <h1>{activating ? "Activează contul" : "Administrare"}</h1>
+        <h1>
+          {activating ? uiText("Activează contul") : uiText("Administrare")}
+        </h1>
         {activating && !invite ? (
-          !error && <p>Verificăm invitația…</p>
+          !error && <p>{uiText("Verificăm invitația…")}</p>
         ) : (
           <form className="stack signin" onSubmit={submit}>
             {invite ? (
@@ -74,13 +78,13 @@ export function Login({ token }: { token: string }) {
                   autoComplete="username"
                   name="email"
                   required
-                  placeholder="nume@exemplu.ro"
+                  placeholder={uiText("nume@exemplu.ro")}
                 />
               </label>
             )}
             <div>
               <label htmlFor="pwd">
-                {activating ? "Alege o parolă" : "Parolă"}
+                {activating ? uiText("Alege o parolă") : uiText("Parolă")}
               </label>
               <div className="pw">
                 <input
@@ -97,7 +101,9 @@ export function Login({ token }: { token: string }) {
                 />
                 <Button
                   variant="ghost"
-                  aria-label={visible ? "Ascunde parola" : "Arată parola"}
+                  aria-label={
+                    visible ? uiText("Ascunde parola") : uiText("Arată parola")
+                  }
                   onClick={() => show(!visible)}
                 >
                   {visible ? <EyeOff /> : <Eye />}
@@ -105,8 +111,9 @@ export function Login({ token }: { token: string }) {
               </div>
               {activating && (
                 <small>
-                  Cel puțin 15 caractere. Poți folosi o frază ușor de ținut
-                  minte.
+                  {uiText(
+                    "Cel puțin 15 caractere. Poți folosi o frază ușor de ținut minte.",
+                  )}
                 </small>
               )}
             </div>
@@ -116,23 +123,23 @@ export function Login({ token }: { token: string }) {
                 checked={remember}
                 onChange={() => keep(!remember)}
               />
-              Rămân conectat 30 de zile pe acest dispozitiv
+              {uiText("Rămân conectat 30 de zile pe acest dispozitiv")}
             </label>
             <Button variant="primary" type="submit" disabled={busy}>
               {busy
-                ? "Se verifică…"
+                ? uiText("Se verifică…")
                 : activating
-                  ? "Activează contul și intră"
-                  : "Intră în cont"}
+                  ? uiText("Activează contul și intră")
+                  : uiText("Intră în cont")}
               <ArrowRight />
             </Button>
           </form>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiText(error)}</p>}
         {token ? (
-          <a href="/admin/">Am deja cont</a>
+          <a href={site("/admin/")}>{uiText("Am deja cont")}</a>
         ) : (
-          <a href="/admin/recover/">Am uitat parola</a>
+          <a href={site("/admin/recover/")}>{uiText("Am uitat parola")}</a>
         )}
       </div>
     </div>

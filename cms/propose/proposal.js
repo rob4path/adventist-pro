@@ -1,6 +1,6 @@
 import { analyzeLinks, linkNames, maxLinks } from "/proposal-links.js";
 (() => {
-  const t = (ro, en) => (document.documentElement.lang === "en" ? en : ro);
+  const t = (ro, en) => (document.documentElement.lang === "ro" ? ro : en);
   const form = document.querySelector("#proposal");
   const more = document.querySelector("#more-links");
   const add = document.querySelector("#add-link");
@@ -129,7 +129,7 @@ import { analyzeLinks, linkNames, maxLinks } from "/proposal-links.js";
     submit.disabled = true;
     title.textContent = t("Se trimite…", "Sending…");
     try {
-      const response = await fetch("/api/proposals", {
+      const response = await fetch(form.action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

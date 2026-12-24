@@ -167,6 +167,7 @@ export type EventRow = {
   created: string;
 };
 export type State = {
+  edition: import("./countries").Edition;
   pendingProposals: number;
   backupExpires?: number | null;
   revision: number;
@@ -206,7 +207,7 @@ export function allowed(
 }
 export function ready(p: Project) {
   if (!p.summary || !p.detail)
-    return "Completează rezumatul și descrierea în română.";
+    return "Completează rezumatul și descrierea în limba principală.";
   if (!p.preview) return "Adaugă o imagine de prezentare.";
   if (
     (p.platforms.includes("Web") || p.platforms.includes("Email")) !==

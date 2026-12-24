@@ -6,9 +6,10 @@ export function proposalMessage(
   to: string,
   id: number,
   proposal: ProposalData,
+  base = "https://" + cms,
 ): EmailMessageBuilder {
   const subject = "Adventist Pro · Propunere nouă #" + id;
-  const url = "https://" + cms + "/admin/proposals/" + id + "/";
+  const url = base + "/admin/proposals/" + id + "/";
   const kind = proposal.kind === "submit" ? "Proiect propriu" : "Recomandare";
   const platforms = [...new Set(proposal.links.map(platform))].join(" · ");
   // Keep the submitter's private contact, free-form description and external links in the CMS.
@@ -51,9 +52,10 @@ export async function notifyProposal(
   to: string,
   id: number,
   data: ProposalData,
+  base?: string,
 ) {
   try {
-    await mail.send(proposalMessage(to, id, data));
+    await mail.send(proposalMessage(to, id, data, base));
   } catch (error) {
     // Delivery must never change the submission response or disclose the recipient.
     const code =

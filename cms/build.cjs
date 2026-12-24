@@ -13,7 +13,27 @@ for (const name of [
   "promotion",
 ])
   fs.copyFileSync(src + "scripts/" + name + ".js", "dist/" + name + ".js");
-require("./symbols.cjs")(read("scripts/site-ui.js"));
+require("./symbols.cjs")(
+  read("scripts/site-ui.js").replace(
+    "'adventist.pro.saved.v1'",
+    "'adventist.pro.saved.v1'+countryBase",
+  ),
+);
+const language = read("scripts/language.js")
+  .replace(
+    "const assetBase = document.documentElement.lang === 'en' ? '/assets/' : 'assets/';",
+    "const countryBase=location.pathname.match(/^\\/c\\/[a-z]{2}(?=\\/)/)?.[0]||'';const assetBase=countryBase+'/assets/';",
+  )
+  .replace("'adventist.pro.language';", "'adventist.pro.language'+countryBase;")
+  .replace(
+    "'adventist.pro.languageScroll';",
+    "'adventist.pro.languageScroll'+countryBase;",
+  )
+  .replace(
+    "'/en' + location.pathname",
+    "countryBase+'/en' + location.pathname.slice(countryBase.length)",
+  );
+fs.writeFileSync("dist/language.js", language);
 fs.writeFileSync(
   "dist/promotion.js",
   read("scripts/promotion.js").replace(
@@ -112,7 +132,7 @@ if (!cardCode || !cardCss) throw Error("Missing catalog cover renderer");
 fs.writeFileSync(
   "shared/card-art.js",
   [
-    'const assetBase = "/assets/";',
+    'import {site} from "../admin/base"; const assetBase = site("/assets/");',
     cardCode,
     "export {coverArt};",
     "export const cardStyles = " + JSON.stringify(cardCss),

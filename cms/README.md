@@ -67,3 +67,21 @@ npx wrangler deploy --dry-run
 ```
 
 Testele folosesc o bază SQLite în memorie și nu modifică baza locală sau serviciile din cloud.
+
+## Administrarea mai multor țări
+
+Migrarea 0012 adaugă registrul țărilor, domeniile, referințele către fișiere și jurnalul global. Tabelele inițiale rămân ale României. Salvează o copie a bazei D1 înaintea modificărilor de schemă. Pentru restaurare păstrează și obiectele din R2, inclusiv fișierele folosite în proiecte importate.
+
+Titularul contului principal deschide `/admin/countries/` pe gazda centrală. Creează țara, alege limba și responsabilul și transmite manual linkul unic de activare valabil șapte zile. Pentru codul `de`, adresa inițială este `/c/de/`. Folosește `/c/de/admin/` pentru management și `/c/de/admin/team/` pentru reînnoirea invitației. Contul global intră prin sesiunea centrală, iar o sesiune locală are prioritate. Un rol local de superadministrator nu conferă drepturi globale.
+
+Fiecare echipă își gestionează conținutul, aspectul, textele, notificările și participarea la biblioteca internațională din propriul panou. În `country/` activează explicit partajarea. În `library/` se pot copia numai proiecte publicate de surse active. Copia păstrează textele sursă și referințele imaginilor, fără sincronizare. Nu șterge obiectele R2 la arhivarea unui proiect. Notificările necesită o adresă eligibilă în Cloudflare Email Routing. Interfața publică are traduceri suplimentare pentru germană, franceză și italiană și folosește engleza ca limbă de rezervă. Traducerile proiectelor sunt editoriale. În panourile internaționale, browserele în alte limbi decât româna afișează în engleză accesul, navigarea și acțiunile principale. Unele mesaje și comenzi avansate rămân în română.
+
+În D1, fiecare țară nouă folosește propriile tabele cu prefixul `country_<cod>_`. Aplicația rezolvă gazda sau calea înaintea autentificării. Folosește numai SQL controlat de aplicație și valori legate prin `bind`. Pentru modificări ulterioare ale schemei actualizează lista și șablonul din `api/edition-db.ts` și aplică modificările și țărilor existente. Verifică `checks/countries.ts`. Monitorizează consumul cumulat al aceluiași Worker, al bazei D1 și al spațiului R2.
+
+### Conectarea domeniilor
+
+Adresele pe cale funcționează fără servicii suplimentare. Nu pune chei în Git sau în interfața client.
+
+- Pentru subdomenii automate în zona techandfriends.ro, configurează ACCOUNT_ID și ZONE_ID în Worker și secretul DOMAIN_TOKEN cu drepturile limitate pentru [Worker Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Verifică înregistrările existente înaintea activării. Exemplul pentru Germania este adventistpro-de.techandfriends.ro.
+- Pentru un domeniu extern configurează în prealabil [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/start/getting-started/) și [Worker ca origine](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/start/advanced-settings/worker-as-origin/). Izolează rutarea de alte site-uri din zonă. Configurează ZONE_ID, destinația CNAME SAAS_TARGET și secretul SAAS_TOKEN limitat la administrarea Custom Hostnames. Verifică planul și limitele contului înainte de activare.
+- În Țări → Domenii înscrie gazda exactă, de exemplu www.exemplu.de. Transmite proprietarului doar înregistrările DNS afișate pentru acel domeniu. Apasă „Verifică domeniul” după propagare. Aplicația acceptă o adresă externă numai după confirmarea domeniului și a certificatului TLS. Fără configurarea serviciului, adresa rămâne rezervată. Revocă legătura înainte de transferul sau renunțarea la domeniu.

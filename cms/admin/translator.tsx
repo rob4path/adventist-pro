@@ -1,3 +1,4 @@
+import { languages, type Language } from "../shared/countries";
 import { useState, useRef } from "react";
 import { Copy, ClipboardPaste, ArrowRight, Check } from "lucide-react";
 import { Button, Modal } from "./ui";
@@ -11,10 +12,12 @@ import {
 import type { Project } from "../shared/model";
 
 export function Translator({
+  primary,
   p,
   apply,
   close,
 }: {
+  primary: Language;
   p: Project;
   apply: (draft: Project, lang: Locale) => void;
   close: () => void;
@@ -31,7 +34,7 @@ export function Translator({
   const fields = translationFields(p, target),
     missing = fields.filter((f) => !f.current);
   const selected = all ? fields : missing;
-  const prompt = makePrompt(p.title, target, selected);
+  const prompt = makePrompt(p.title, target, selected, languages[primary]);
   const promptBox = useRef<HTMLTextAreaElement>(null),
     response = useRef<HTMLTextAreaElement>(null);
   const reset = () => {
@@ -69,8 +72,8 @@ export function Translator({
                   reset();
                 }}
               >
-                <option value="en">Română → English</option>
-                <option value="ro">English → Română</option>
+                <option value="en">{languages[primary]} → English</option>
+                <option value="ro">English → {languages[primary]}</option>
               </select>
             </label>
             {!fields.length ? (
@@ -189,7 +192,10 @@ export function Translator({
         ) : (
           <>
             <div>
-              <h3>3. Verifică traducerea · {target.toUpperCase()}</h3>
+              <h3>
+                3. Verifică traducerea ·{" "}
+                {(target === "ro" ? primary : target).toUpperCase()}
+              </h3>
               <p>
                 Alege textele de aplicat. Traducerile existente sunt protejate
                 implicit. Câmpurile omise rămân neschimbate.

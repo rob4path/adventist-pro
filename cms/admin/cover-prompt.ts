@@ -1,3 +1,4 @@
+import { site } from "./base";
 import type { Project } from "../shared/model";
 
 export const examples = [
@@ -38,7 +39,7 @@ export const examples = [
   },
 ];
 export type Example = (typeof examples)[number];
-export const asset = (file: string) => "/assets/projects/" + file;
+export const asset = (file: string) => site("/assets/projects/") + file;
 export function sources(p: Pick<Project, "url" | "stores">) {
   return [
     { field: "Web", label: "Site", url: p.url, mobile: false },

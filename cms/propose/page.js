@@ -5,9 +5,13 @@ const icon = (name) =>
   ".svg#" +
   name +
   '"></use></svg>';
-export function proposalPage(lang, languageToggle) {
+export function proposalPage(
+  lang,
+  languageToggle,
+  translate = (ro, english) => ro,
+) {
   const en = lang === "en",
-    t = (ro, english) => (en ? english : ro);
+    t = (ro, english) => (en ? english : translate(ro, english));
   const home = en ? "/en/" : "/";
   const title = t("Propune un proiect", "Suggest a project");
   const hint = t(

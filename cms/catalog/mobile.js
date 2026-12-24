@@ -4,7 +4,10 @@
   const setup = () => {
     if (!narrow.matches) return;
     narrow.removeEventListener("change", setup);
-    const en = document.documentElement.lang === "en";
+    const en =
+      document.documentElement.dataset.secondary === "1" ||
+      (!document.documentElement.dataset.country &&
+        document.documentElement.lang === "en");
     const dock = document.createElement("nav");
     dock.className = "catalog-dock";
     dock.setAttribute(
@@ -12,16 +15,16 @@
       en ? "Quick navigation" : "Navigare rapidă",
     );
     dock.hidden = true;
-    const name = en ? "Categories" : "Categorii";
+    const name = en ? "Categories" : t("Categorii");
     dock.innerHTML = `
-    <button type="button">${icon("search")}${en ? "Search" : "Caută"}</button>
+    <button type="button">${icon("search")}${en ? "Search" : t("Caută")}</button>
     <button type="button" aria-haspopup="dialog">${icon("grid")}${name}</button>
-    <button type="button">${icon("bookmark")}${en ? "Saved" : "Salvate"}</button>
-    <a href="${en ? "/en" : ""}/propune/">${icon("heart")}${en ? "Suggest" : "Propune"}</a>`;
+    <button type="button">${icon("bookmark")}${en ? "Saved" : t("Salvate")}</button>
+    <a href="${countryBase}${en ? "/en" : ""}/propune/">${icon("heart")}${en ? "Suggest" : t("Propune")}</a>`;
     const sheet = document.createElement("dialog");
     sheet.className = "category-sheet";
     sheet.setAttribute("aria-label", name);
-    sheet.innerHTML = `<div><h2>${name}</h2><button type="button" aria-label="${en ? "Close" : "Închide"}">${icon("x")}</button></div><section></section>`;
+    sheet.innerHTML = `<div><h2>${name}</h2><button type="button" aria-label="${en ? "Close" : t("Închide")}">${icon("x")}</button></div><section></section>`;
     document.body.append(dock, sheet);
     const [find, choose, bookmarks] = dock.querySelectorAll("button");
     const list = sheet.querySelector("section");

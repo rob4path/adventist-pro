@@ -1,7 +1,10 @@
+import { countryHtml, countryCatalog } from "./country-page";
+import { mediaObject } from "./tenant";
 import { withAdminLink } from "../shared/footer.js";
 import { catalog, page } from "./render.js";
 import type { Env } from "./auth";
 export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
+  const t = env.tenant!;
   const path = new URL(req.url).pathname;
   const match =
     /^\/(en\/)?(?:catalog\.js|proiecte\/([a-z0-9-]+)(\/)?|assets\/projects\/(upload-[a-f0-9-]+\.(?:webp|png)))$/.exec(
@@ -10,13 +13,14 @@ export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
   if (!match || !["GET", "HEAD"].includes(req.method))
     return new Response("Pagina nu există.", { status: 404 });
   const [, prefix, id, slash, file] = match;
-  if (id && !slash) return Response.redirect(new URL(path + "/", req.url), 301);
-  const key = new Request(new URL(path, req.url));
+  if (id && !slash)
+    return Response.redirect(new URL(t.prefix + path + "/", req.url), 301);
+  const key = new Request(new URL(t.prefix + path, req.url));
   const cache = (caches as unknown as { default: Cache }).default;
   const hit = await cache.match(key);
   if (hit) return hit;
   if (file) {
-    const blob = await env.MEDIA.get(file);
+    const blob = await env.MEDIA.get(await mediaObject(t, file));
     if (!blob) return new Response("Imagine inexistentă", { status: 404 });
     const res = new Response(blob.body, {
       headers: {
@@ -56,6 +60,9 @@ export async function serve(req: Request, env: Env, ctx: ExecutionContext) {
       ? page(data[0], JSON.parse(categories), lang)
       : catalog(data, JSON.parse(categories), JSON.parse(promotion), lang);
   }
+  body = id
+    ? countryHtml(body!, t, !!prefix, true)
+    : countryCatalog(body!, t, !!prefix);
   const headers = {
     "Content-Type": (id ? "text/html" : "text/javascript") + "; charset=utf-8",
     "Cache-Control": "public, max-age=0, s-maxage=30, must-revalidate",

@@ -1,3 +1,6 @@
+import { uiText } from "./locale";
+import { site, currentPath } from "./base";
+import { Globe2, Palette, LibraryBig } from "lucide-react";
 import { paths, projectPath, filters, useRoute } from "./routes";
 import { Dashboard } from "./dashboard";
 import { Account } from "./account";
@@ -48,6 +51,7 @@ import { allowed, type Row, type State } from "../shared/model";
 import { api, Button, Modal, type Run } from "./ui";
 import { ConfirmationProvider, discardChanges, useConfirm } from "./confirm";
 import "./styles.css";
+const International = React.lazy(() => import("./international"));
 const Team = React.lazy(() =>
   import("./manage").then((m) => ({ default: m.Team })),
 );
@@ -102,7 +106,7 @@ function Item({ state, row, drag, open, action }: ItemProps) {
         onClick={open}
       >
         {image ? (
-          <img alt="" src={"/assets/projects/" + image} />
+          <img alt="" src={site("/assets/projects/") + image} />
         ) : (
           <span className="blank">
             <LayoutGrid />
@@ -123,18 +127,18 @@ function Item({ state, row, drag, open, action }: ItemProps) {
       </div>
       <span className={"badge " + (row.live ? "live" : "draft")}>
         {row.deleted
-          ? "În coș"
+          ? uiText("În coș")
           : row.live
             ? row.changed
-              ? "Publicat + ciornă"
-              : "Publicat"
-            : "Ciornă"}
+              ? uiText("Publicat + ciornă")
+              : uiText("Publicat")
+            : uiText("Ciornă")}
       </span>
       <div className="actions">
         {row.live && (
-          <Button variant="ghost" title="Vezi pagina publică" asChild>
+          <Button variant="ghost" title={uiText("Vezi pagina publică")} asChild>
             <a
-              href={"/proiecte/" + p.id + "/"}
+              href={site("/proiecte/") + p.id + "/"}
               target="_blank"
               rel="noreferrer"
             >
@@ -152,7 +156,7 @@ function Item({ state, row, drag, open, action }: ItemProps) {
           !allowed(me, "edit", row) &&
           allowed(me, "publish", row) && (
             <Button
-              title="Publică această ciornă"
+              title={uiText("Publică această ciornă")}
               onClick={() => action("publish")}
             >
               <Check />
@@ -161,7 +165,7 @@ function Item({ state, row, drag, open, action }: ItemProps) {
         {row.live && allowed(me, "publish", row) && (
           <Button
             variant="ghost"
-            title="Arhivează în Ciorne"
+            title={uiText("Arhivează în Ciorne")}
             data-action="archive"
             onClick={() => action("withdraw")}
           >
@@ -241,7 +245,7 @@ function App() {
     if (
       ticket ||
       location.hash === "#login" ||
-      location.pathname.startsWith("/admin/recover") ||
+      currentPath().startsWith("/admin/recover") ||
       location.hash.startsWith("#reset=")
     ) {
       login(true);
@@ -250,7 +254,7 @@ function App() {
     api("state")
       .then(set)
       .catch((e) => {
-        if (e.status === 401) login(true);
+        if (e.status === 401 || e.status === 403) login(true);
         else fail(e.message);
       });
   }, []);
@@ -320,6 +324,9 @@ function App() {
       : []),
     ...(canReview(me) ? [["Propuneri", Inbox] as const] : []),
     ...(me.root ? [["Echipă", Users] as const] : []),
+    ...(allowed(me, "create") ? [["Bibliotecă", LibraryBig] as const] : []),
+    ...(me.root ? [["Identitate", Palette] as const] : []),
+    ...(state.edition.platform ? [["Țări", Globe2] as const] : []),
     ["Activitate", History],
     ["Contul meu", UserRound],
   ] as const;
@@ -414,7 +421,7 @@ function App() {
     compact = false,
   ) => (
     <a
-      href={paths[name]}
+      href={site(paths[name])}
       className="nav-link"
       key={name}
       aria-current={section === name}
@@ -432,7 +439,7 @@ function App() {
       }}
     >
       <Icon />
-      {compact && name === "Prezentare generală" ? "Acasă" : name}
+      {uiText(compact && name === "Prezentare generală" ? "Acasă" : name)}
       {name === "Propuneri" && state.pendingProposals > 0 && (
         <span className="pending-count">{state.pendingProposals}</span>
       )}
@@ -440,7 +447,11 @@ function App() {
   );
   const utilities = (
     <div className="actions">
-      {state.local && me.email === me.ownerEmail ? (
+      {state.edition.bridge ? (
+        <Button asChild>
+          <a href="/admin/countries/">{uiText("Toate țările")}</a>
+        </Button>
+      ) : state.local && me.email === me.ownerEmail ? (
         <small>Local</small>
       ) : (
         <Button
@@ -455,7 +466,7 @@ function App() {
             else void leave();
           }}
         >
-          <LogOut /> Ieșire
+          <LogOut /> {uiText("Ieșire")}
         </Button>
       )}
       <Button
@@ -466,8 +477,8 @@ function App() {
         {light ? <Moon /> : <Sun />}
       </Button>
       <Button asChild>
-        <a href="/" target="_blank" rel="noreferrer">
-          Vezi site-ul <ExternalLink />
+        <a href={site("/")} target="_blank" rel="noreferrer">
+          {uiText("Vezi site-ul")} <ExternalLink />
         </a>
       </Button>
     </div>
@@ -480,14 +491,16 @@ function App() {
           adventist<span>.pro</span>
         </div>
 
-        <nav id="sections" aria-label="Administrare">
+        <nav id="sections" aria-label={uiText("Administrare")}>
           {menu.map((item) => sectionLink(item))}
         </nav>
         <div className="mobile-tools">{utilities}</div>
         <div className="profile">
           <div className="avatar">{me.email[0].toUpperCase()}</div>
           <div>
-            <strong>{me.name}</strong>
+            <strong>
+              {state.edition.platform ? "Administrator global" : me.name}
+            </strong>
             <small>{me.email}</small>
           </div>
         </div>
@@ -495,11 +508,32 @@ function App() {
       <main>
         <header>
           <span>
-            Administrare <span className="slash">/</span> {section}
+            {uiText("Administrare")} <span className="slash">/</span>{" "}
+            {uiText(section)}
           </span>
           {utilities}
         </header>
         <article>
+          {(state.edition.code !== "ro" || state.edition.platform) && (
+            <div className="edition-tag">
+              <Globe2 />
+              {state.edition.name}{" "}
+              <span>· {state.edition.lang.toUpperCase()}</span>
+              {state.edition.bridge ? (
+                <a href="/admin/countries/">{uiText("Toate țările")}</a>
+              ) : state.edition.platform && section !== "Țări" ? (
+                <button
+                  onClick={() => {
+                    const open = () => go(paths.Țări);
+                    if (editorDirty) ask(discardChanges(open));
+                    else open();
+                  }}
+                >
+                  Gestionează țările
+                </button>
+              ) : null}
+            </div>
+          )}
           {error && <p role="alert">{error}</p>}
           {notice && (
             <div role="status">
@@ -507,7 +541,9 @@ function App() {
               {notice}
             </div>
           )}
-          <React.Suspense fallback={<p role="status">Se încarcă…</p>}>
+          <React.Suspense
+            fallback={<p role="status">{uiText("Se încarcă…")}</p>}
+          >
             {denied ? (
               <div className="panel stack">
                 <h2>Pagină indisponibilă</h2>
@@ -525,13 +561,34 @@ function App() {
                 go={go}
                 refresh={async () => set(await api("state"))}
               />
+            ) : ["Țări", "Identitate", "Bibliotecă"].includes(section) ? (
+              <International
+                key={section}
+                section={section}
+                state={state}
+                run={run}
+                go={go}
+              />
             ) : section === "Contul meu" ? (
-              <Account state={state} />
+              state.edition.bridge ? (
+                <div className="panel stack">
+                  <h1>Cont global</h1>
+                  <p>
+                    Parola și recuperarea contului se gestionează din panoul
+                    global.
+                  </p>
+                  <Button asChild>
+                    <a href="/admin/account/">Deschide contul global</a>
+                  </Button>
+                </div>
+              ) : (
+                <Account state={state} />
+              )
             ) : edit ? (
               <Editor
                 key={id}
                 tab={tab}
-                lang={lang}
+                lang={state.edition.lang === "en" ? "ro" : lang}
                 language={(value) =>
                   go(
                     projectPath(id!, tab) + (value === "en" ? "?lang=en" : ""),
@@ -566,7 +623,7 @@ function App() {
               <Team state={state} run={run} />
             ) : section === "Activitate" ? (
               <>
-                <h1>Activitate recentă</h1>
+                <h1>{uiText("Activitate recentă")}</h1>
                 <div className="panel stack">
                   {state.history.map((h) => (
                     <div className="bar" key={h.seq}>
@@ -578,7 +635,7 @@ function App() {
                     </div>
                   ))}
                   {!state.history.length && (
-                    <p>Nu există activitate recentă.</p>
+                    <p>{uiText("Nu există activitate recentă.")}</p>
                   )}
                 </div>
               </>
@@ -586,7 +643,7 @@ function App() {
               <>
                 <div className="bar">
                   <div>
-                    <h1>Proiecte</h1>
+                    <h1>{uiText("Proiecte")}</h1>
                     <p>
                       {list.length} în catalog ·{" "}
                       {list.filter((x) => x.live).length} publicate ·{" "}
@@ -598,7 +655,7 @@ function App() {
                       variant="primary"
                       onClick={() => go(projectPath(""))}
                     >
-                      <Plus /> Proiect nou
+                      <Plus /> {uiText("Proiect nou")}
                     </Button>
                   )}
                 </div>
@@ -615,7 +672,7 @@ function App() {
                           )
                         }
                       >
-                        {name}{" "}
+                        {uiText(name)}{" "}
                         <span>
                           {state.rows.filter((r) => matches(r, name)).length}
                         </span>
@@ -625,7 +682,7 @@ function App() {
                   <label className="search">
                     <Search />
                     <input
-                      placeholder="Caută un proiect…"
+                      placeholder={uiText("Caută un proiect…")}
                       value={query}
                       onChange={(e) => search(e.target.value)}
                     />
@@ -696,16 +753,18 @@ function App() {
           aria-current={!quick.some(([n]) => n === section)}
         >
           <Menu />
-          Meniu
+          {uiText("Meniu")}
         </button>
       </nav>
       {menuOpen && (
-        <Modal title="Meniu" close={() => toggleMenu(false)}>
+        <Modal title={uiText("Meniu")} close={() => toggleMenu(false)}>
           <nav className="admin-sheet" aria-label="Toate secțiunile">
             {menu.map((item) => sectionLink(item))}
           </nav>
           <div className="mobile-user">
-            <strong>{me.name}</strong>
+            <strong>
+              {state.edition.platform ? "Administrator global" : me.name}
+            </strong>
             <small>{me.email}</small>
             {utilities}
           </div>

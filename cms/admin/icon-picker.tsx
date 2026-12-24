@@ -1,3 +1,4 @@
+import { site } from "./base";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -92,7 +93,11 @@ const tabs = ["Pictograme", "Emoji", "Imagine"];
 function SymbolPreview({ value }: { value: string }) {
   if (value.startsWith("upload-"))
     return (
-      <img alt="" className="symbol-art" src={"/assets/projects/" + value} />
+      <img
+        alt=""
+        className="symbol-art"
+        src={site("/assets/projects/") + value}
+      />
     );
   if (value.startsWith("glyph:"))
     return (

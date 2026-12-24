@@ -1,3 +1,5 @@
+import { uiText } from "./locale";
+import { site } from "./base";
 import { paths, type Go } from "./routes";
 import { analyzeLinks, linkNames, recognize } from "../shared/links.js";
 import { useEffect, useState } from "react";
@@ -18,9 +20,9 @@ import { api, Button, Modal, type Run } from "./ui";
 import { useConfirm } from "./confirm";
 
 const tabs = {
-  pending: "În așteptare",
-  accepted: "Acceptate",
-  rejected: "Respinse",
+  pending: uiText("În așteptare"),
+  accepted: uiText("Acceptate"),
+  rejected: uiText("Respinse"),
 };
 const date = (v: string) =>
   new Date(v.replace(" ", "T") + "Z").toLocaleString("ro-RO", {
@@ -28,7 +30,7 @@ const date = (v: string) =>
     timeStyle: "short",
   });
 const kind = (p: Proposal) =>
-  p.data.kind === "submit" ? "Proiect propriu" : "Recomandare";
+  p.data.kind === "submit" ? uiText("Proiect propriu") : uiText("Recomandare");
 export function Proposals({
   proposalId,
   go,
@@ -142,8 +144,12 @@ export function Proposals({
     <>
       <div className="bar">
         <div>
-          <h1>Propuneri</h1>
-          <p>Verifică recomandările și proiectele înscrise în catalog.</p>
+          <h1>{uiText("Propuneri")}</h1>
+          <p>
+            {uiText(
+              "Verifică recomandările și proiectele înscrise în catalog.",
+            )}
+          </p>
         </div>
         <div className="actions">
           <Button
@@ -154,7 +160,11 @@ export function Proposals({
             <RefreshCw /> Reîncarcă
           </Button>
           <Button asChild>
-            <a href="/propune/" target="_blank" rel="noopener noreferrer">
+            <a
+              href={site("/propune/")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Formular public <ArrowUpRight />
             </a>
           </Button>
@@ -212,7 +222,7 @@ export function Proposals({
           {(offset > 0 || page.more) && (
             <div className="actions">
               <Button disabled={!offset} onClick={() => move(offset - 20)}>
-                <ChevronLeft /> Înapoi
+                <ChevronLeft /> {uiText("Înapoi")}
               </Button>
               Pagina {offset / 20 + 1}
               <Button disabled={!page.more} onClick={() => move(offset + 20)}>
@@ -269,7 +279,7 @@ export function Proposals({
             </div>
             {selected.data.email && (
               <div>
-                <small>Contact privat</small>
+                <small>{uiText("Contact privat")}</small>
                 {selected.data.email}
               </div>
             )}
@@ -287,7 +297,9 @@ export function Proposals({
                     value={category}
                     onChange={(e) => choose(e.target.value)}
                   >
-                    <option value="">Alege categoria proiectului</option>
+                    <option value="">
+                      {uiText("Alege categoria proiectului")}
+                    </option>
                     {state.categories.map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.name}
@@ -326,7 +338,7 @@ export function Proposals({
                     <p>Proiectul este în Coș.</p>
                   ) : (
                     <Button variant="primary" onClick={() => edit(draft)}>
-                      Deschide proiectul <ChevronRight />
+                      {uiText("Deschide proiectul")} <ChevronRight />
                     </Button>
                   ))}
               </>

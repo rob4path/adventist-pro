@@ -1,3 +1,4 @@
+import { site } from "./base";
 import React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
@@ -102,7 +103,7 @@ export function Modal({
 export { slugify } from "../shared/model";
 export async function api(cmd: string, data?: any) {
   const res = await fetch(
-    "/admin/api/" + cmd,
+    site("/admin/api/") + cmd,
     data === undefined
       ? {}
       : {

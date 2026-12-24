@@ -1,3 +1,6 @@
+import { uiText } from "./locale";
+import { site } from "./base";
+import { languages } from "../shared/countries";
 import { effectiveAccess, roleSummary, scopeLabel } from "./roles";
 import { Permissions, CopyPrivate } from "./account";
 import { useConfirm } from "./confirm";
@@ -131,12 +134,12 @@ export function Settings({ state, run }: Props) {
       <div className="bar">
         <h1>Catalog</h1>
         <Button variant="primary" disabled={saving} onClick={() => persist()}>
-          Salvează modificările
+          {uiText("Salvează modificările")}
         </Button>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="stack panel">
-        <h2>Proiect promovat</h2>
+        <h2>{uiText("Proiect promovat")}</h2>
         <label className="choice">
           <input
             type="checkbox"
@@ -151,7 +154,7 @@ export function Settings({ state, run }: Props) {
             value={promo.projectId}
             onChange={(e) => change({ ...promo, projectId: e.target.value })}
           >
-            <option value="">Alege proiectul</option>
+            <option value="">{uiText("Alege proiectul")}</option>
             {state.rows
               .filter((r) => r.live)
               .map((r) => (
@@ -163,7 +166,7 @@ export function Settings({ state, run }: Props) {
         </label>
         <div className="cols">
           <Field
-            label="Etichetă RO"
+            label={"Etichetă " + state.edition.lang.toUpperCase()}
             value={promo.appLabel}
             onChange={(appLabel) => change({ ...promo, appLabel })}
           />
@@ -191,7 +194,7 @@ export function Settings({ state, run }: Props) {
       </div>
       <div className="panel stack">
         <div className="bar">
-          <h2>Categorii</h2>
+          <h2>{uiText("Categorii")}</h2>
           <Button
             onClick={() =>
               set([
@@ -228,7 +231,7 @@ export function Settings({ state, run }: Props) {
             {groups.map((g, i) => (
               <SortRow key={g.key} id={g.key} name={g.name}>
                 <Field
-                  label="Română"
+                  label={languages[state.edition.lang]}
                   value={g.name}
                   onChange={(name) =>
                     update(i, {
@@ -302,7 +305,7 @@ export function Settings({ state, run }: Props) {
               : "Modificările sunt vizibile pe site după salvare."}
           </small>
           <Button variant="primary" disabled={saving} onClick={() => persist()}>
-            Salvează modificările
+            {uiText("Salvează modificările")}
           </Button>
         </div>
       </div>
@@ -385,7 +388,7 @@ export function Team({ state, run }: Props) {
             summary,
         );
         recipient(m!.email.trim());
-        invite(location.origin + "/admin/#invite=" + res.token);
+        invite(location.origin + site("/admin/#invite=") + res.token);
       }
     } catch (e) {
       if (confirmed || cmd === "revoke" || cmd === "dropRole") throw e;
@@ -413,8 +416,8 @@ export function Team({ state, run }: Props) {
       label: activeMember
         ? "Acordă acces complet"
         : existing
-          ? "Reînnoiește invitația"
-          : "Generează invitația",
+          ? uiText("Reînnoiește invitația")
+          : uiText("Generează invitația"),
       onConfirm: () =>
         act(
           activeMember ? "assign" : "invite",
@@ -449,7 +452,7 @@ export function Team({ state, run }: Props) {
     <>
       <div className="bar">
         <div>
-          <h1>Echipă și roluri</h1>
+          <h1>{uiText("Echipă și roluri")}</h1>
           <p>
             Alege ce poate face fiecare persoană și la ce proiecte are acces.
           </p>
@@ -460,7 +463,7 @@ export function Team({ state, run }: Props) {
             member({ email: "", role: "", scope: "assigned", assigned: [] })
           }
         >
-          <UserPlus /> Invită o persoană
+          <UserPlus /> {uiText("Invită o persoană")}
         </Button>
       </div>
       <section className="panel members">
@@ -524,7 +527,7 @@ export function Team({ state, run }: Props) {
                   · {scopeLabel(x)}
                 </small>
                 <details className="access-summary">
-                  <summary>Vezi accesul</summary>
+                  <summary>{uiText("Vezi accesul")}</summary>
                   <p>
                     {roleSummary(
                       effectiveAccess(x, state.roles),
@@ -579,7 +582,7 @@ export function Team({ state, run }: Props) {
                             email: x.email,
                             url:
                               location.origin +
-                              "/admin/recover/#reset=" +
+                              site("/admin/recover/#reset=") +
                               result.code,
                           });
                         },
@@ -608,7 +611,7 @@ export function Team({ state, run }: Props) {
       </section>
       <div className="bar">
         <div>
-          <h2>Roluri</h2>
+          <h2>{uiText("Roluri")}</h2>
           <p>
             Modificările unui rol se aplică tuturor persoanelor care îl
             folosesc.
@@ -619,7 +622,7 @@ export function Team({ state, run }: Props) {
             role({ id: crypto.randomUUID(), name: "", rights: [] })
           }
         >
-          <Plus /> Rol nou
+          <Plus /> {uiText("Rol nou")}
         </Button>
       </div>
       <div className="cols roles">
@@ -663,14 +666,14 @@ export function Team({ state, run }: Props) {
             {step === 1 ? (
               <>
                 <Field
-                  label="Adresa de e-mail"
+                  label={uiText("Adresa de e-mail")}
                   type="email"
-                  placeholder="nume@exemplu.ro"
+                  placeholder={uiText("nume@exemplu.ro")}
                   disabled={existing}
                   value={m.email}
                   onChange={(email) => member({ ...m, email })}
                 />
-                <span className="caption">Ce poate face?</span>
+                <span className="caption">{uiText("Ce poate face?")}</span>
                 <div className="choices">
                   <button
                     type="button"
@@ -801,8 +804,12 @@ export function Team({ state, run }: Props) {
                       member({ ...m, scope: e.target.value as Member["scope"] })
                     }
                   >
-                    <option value="assigned">Doar proiectele selectate</option>
-                    <option value="own">Doar proiectele proprii</option>
+                    <option value="assigned">
+                      {uiText("Doar proiectele selectate")}
+                    </option>
+                    <option value="own">
+                      {uiText("Doar proiectele proprii")}
+                    </option>
                     <option value="all">
                       Toate proiectele, inclusiv cele viitoare
                     </option>
@@ -812,12 +819,12 @@ export function Team({ state, run }: Props) {
                   <>
                     <div className="stack">
                       <div className="bar">
-                        <strong>Proiecte noi</strong>
+                        <strong>{uiText("Proiecte noi")}</strong>
                         <Button
                           disabled={titles.length >= 12}
                           onClick={() => add([...titles, ""])}
                         >
-                          <PlusCircle /> Adaugă un titlu
+                          <PlusCircle /> {uiText("Adaugă un titlu")}
                         </Button>
                       </div>
                       {titles.map((v, i) => (
@@ -887,7 +894,7 @@ export function Team({ state, run }: Props) {
                                 }
                               />
                               {x.draft.title}
-                              {!x.live && <small>Ciornă</small>}
+                              {!x.live && <small>{uiText("Ciornă")}</small>}
                             </label>
                           ))}
                         {!active.some((x) =>
@@ -965,7 +972,7 @@ export function Team({ state, run }: Props) {
                       fail("");
                     }}
                   >
-                    Înapoi
+                    {uiText("Înapoi")}
                   </Button>
                   <Button
                     variant="primary"
@@ -979,9 +986,9 @@ export function Team({ state, run }: Props) {
                   >
                     {existing
                       ? m.expires
-                        ? "Reînnoiește invitația"
-                        : "Salvează accesul"
-                      : "Generează invitația"}
+                        ? uiText("Reînnoiește invitația")
+                        : uiText("Salvează accesul")
+                      : uiText("Generează invitația")}
                   </Button>
                 </div>
               </>
@@ -994,7 +1001,7 @@ export function Team({ state, run }: Props) {
         <Modal title={editing ? "Editează rolul" : "Rol nou"} close={close}>
           <div className="stack">
             <Field
-              label="Denumirea rolului"
+              label={uiText("Denumirea rolului")}
               placeholder="De exemplu, Redactor"
               value={r.name}
               onChange={(name) => role({ ...r, name })}
@@ -1102,7 +1109,7 @@ export function Team({ state, run }: Props) {
                   else void act("role", { data: r });
                 }}
               >
-                Salvează rolul
+                {uiText("Salvează rolul")}
               </Button>
             </div>
           </div>

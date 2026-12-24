@@ -12,7 +12,13 @@ function customSymbol(name) {
     );
   }
   if (/^upload-[a-f0-9-]+\.png$/.test(name))
-    return '<img class="icon" alt="" src="/assets/projects/' + name + '">';
+    return (
+      '<img class="icon" alt="" src="' +
+      countryBase +
+      "/assets/projects/" +
+      name +
+      '">'
+    );
   if (name.startsWith("glyph:")) {
     const span = document.createElement("span");
     span.className = "icon glyph";

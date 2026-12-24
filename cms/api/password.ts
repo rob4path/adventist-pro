@@ -4,7 +4,11 @@ import { z } from "zod";
 import type { Context } from "hono";
 import { digest, ensure, identity, local, type Env } from "./auth";
 export function sessionCookie(req: Request, env: Env) {
-  return local(req, env) ? "dev-adventist-session" : "__Host-adventist-session";
+  const code = env.tenant?.country.code;
+  return (
+    (local(req, env) ? "dev-adventist-session" : "__Host-adventist-session") +
+    (code && code !== "ro" ? "-" + code : "")
+  );
 }
 const utf8 = new TextEncoder();
 const encode = (buf: ArrayBuffer) =>
@@ -19,11 +23,7 @@ export async function password(
 ) {
   const { DB, AUTH_LIMIT, PASSWORD_LIMIT } = c.env;
   const demo = local(c.req.raw, c.env);
-  ensure(
-    demo ||
-      new URL(c.req.url).origin ===
-        "https://adventistpro-cms.techandfriends.ro",
-  );
+  ensure(demo || (!!c.env.tenant && new URL(c.req.url).protocol === "https:"));
   const ip = { key: c.req.header("cf-connecting-ip") || "local" };
   if (
     (AUTH_LIMIT && !(await AUTH_LIMIT.limit(ip)).success) ||
@@ -89,7 +89,11 @@ export async function password(
     ensure((await identity(c.req.raw, c.env, getCookie(c, cookie))) === email);
   const key = await crypto.subtle.importKey(
     "raw",
-    utf8.encode(pepper),
+    utf8.encode(
+      c.env.tenant && c.env.tenant.country.code !== "ro"
+        ? pepper + ":" + c.env.tenant.country.code
+        : pepper,
+    ),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"],
